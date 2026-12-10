@@ -1,0 +1,35 @@
+# Unity: carpetas que Unity vuelve a generar sola (pesan mucho)
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Mm]emoryCaptures/
+[Rr]ecordings/
+
+# Archivos de VS Code y Visual Studio que crea Unity
+*.csproj
+*.sln
+*.suo
+*.user
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+.vs/
+
+# Juegos compilados: se suben a Releases, no al repositorio
+*.apk
+*.aab
+*.exe
+*.app
+*.unitypackage
+
+# Sistema
+.DS_Store
+Thumbs.db
