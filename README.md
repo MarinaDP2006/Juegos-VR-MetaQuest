@@ -22,7 +22,8 @@ Juegos-VR-MetaQuest/
 │   └── ...          Scripts y proyecto de Unity
 ├── Marvel/
 ├── StarTrek/
-└── HTTYD/
+├── HTTYD/
+└── Dune/
 ```
 
 Cada carpeta de juego tiene la misma estructura, así que todos se instalan y se juegan igual.
