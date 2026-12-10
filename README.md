@@ -8,6 +8,7 @@ Juegos de realidad virtual de mis fandoms favoritos, creados con Unity y VS Code
 | [Marvel](Marvel/) | Marvel (MCU) | Meta Quest (VR) | Sin empezar |
 | [Star Trek](StarTrek/) | Star Trek | Meta Quest (VR) | Sin empezar |
 | [HTTYD](HTTYD/) | Cómo entrenar a tu dragón | Meta Quest (VR) | Sin empezar |
+| [Dune](Dune/) | Dune (películas) | Meta Quest (VR) | Sin empezar |
 
 ## Cómo está organizado
 
