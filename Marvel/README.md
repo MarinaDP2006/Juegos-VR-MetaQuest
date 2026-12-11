@@ -1,6 +1,10 @@
 # MARVEL VR EXPERIENCE
 Experiencia de realidad virtual nativa para Meta Quest ambientada en el universo cinematográfico de Marvel (MCU). Este README recoge el **diseño acordado**, no una afirmación de que todas las funciones estén implementadas o probadas.
 
+## Plataforma: Roblox Studio VR
+
+Decisión del 11-12-2026: Marvel Experience se desarrolla en **Roblox Studio con VR**, no en Unity para Meta Quest. Motivo: Nina no puede instalar en su Meta Quest. Dune y HTTYD siguen en Unity para Meta Quest y son los que se probarán en visor (con ayuda de un amigo para instalarlos). Marvel no usa el KitComun de Unity.
+
 El juego tendrá tres mundos principales de tamaño medio y con límites de exploración:
 1. **Tierra:** Nueva York y Wakanda.
 2. **Asgard.**
