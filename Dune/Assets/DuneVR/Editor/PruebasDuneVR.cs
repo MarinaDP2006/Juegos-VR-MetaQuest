@@ -62,6 +62,7 @@ namespace DuneVR.Herramientas
         static int fallos;
         static string escenaPrueba;
 
+        [MenuItem("Dune VR/Pruebas/Probar el mapa en Play")]
         public static void ProbarEnPlay() => ProbarEscena(ConstructorDuneVR.RutaEscena);
 
         /// <summary>Vistas del mapa completo de Arrakis para las capturas (se añaden al reanudar tras la recarga).</summary>
@@ -79,6 +80,7 @@ namespace DuneVR.Herramientas
             VistasExtra.Add(("canones_sur", new Vector3(-560f, 60f, -40f), new Vector3(-560f, 10f, 160f)));
         }
 
+        [MenuItem("Dune VR/Pruebas/Probar la creación de personaje en Play")]
         public static void ProbarCreacion() => ProbarEscena(ConstructorDuneVR.RutaEscenaCreacion);
 
         static void ProbarEscena(string ruta)
@@ -141,11 +143,13 @@ namespace DuneVR.Herramientas
                     posiciones[Nombre(r)] = r.transform.position;
                 Linea("NPC robot en escena: " + posiciones.Count);
                 Capturas("a");
+                ComprobarLocomocion();
             }
             else if (fase == 2 && t > 13.0)
             {
                 fase = 3;
                 MedirNpcs();
+                MedirLocomocion();
                 ExtraPrueba?.Invoke(informe);
                 Capturas("b");
                 Terminar();
@@ -191,6 +195,49 @@ namespace DuneVR.Herramientas
             }
             Linea("NPC que se han movido: " + andan);
             if (posiciones.Count > 0 && escenaPrueba == ConstructorDuneVR.RutaEscena && andan == 0) Fallo("ningún NPC anda");
+        }
+
+        // ------------------------------------------------------------ locomoción (parte c)
+        static Vector3 puntoCaida;
+
+        static void ComprobarLocomocion()
+        {
+            var j = JugadorVR.Instancia;
+            if (j == null || j.Raiz == null) { Fallo("no hay rig del jugador"); return; }
+            var loco = UnityEngine.Object.FindFirstObjectByType<LocomocionDune>();
+            Linea("Locomoción: " + (loco != null ? loco.Resumen : "sin LocomocionDune"));
+            if (loco == null) Fallo("falta LocomocionDune");
+            bool Activo(string nombre) => j.Raiz.GetComponentsInChildren<Behaviour>(true).Any(b => b.GetType().Name == nombre && b.isActiveAndEnabled);
+            bool andar = Activo("ContinuousMoveProvider"), girar = Activo("SnapTurnProvider") || Activo("ContinuousTurnProvider");
+            bool tele = Activo("TeleportationProvider"), gravedad = Activo("GravityProvider");
+            Linea("  andar: " + andar + " · girar: " + girar + " · teletransporte: " + tele + " · gravedad: " + gravedad);
+            if (!andar) Fallo("no hay movimiento continuo con el joystick");
+            if (!girar) Fallo("no hay giro");
+            if (tele) Fallo("el teletransporte debería estar apagado por defecto");
+            Linea("  correr: " + (UnityEngine.Object.FindFirstObjectByType<Correr>() != null));
+
+            var nav = UnityEngine.Object.FindFirstObjectByType<NavMeshArrakis>();
+            var tri = UnityEngine.AI.NavMesh.CalculateTriangulation();
+            Linea("Navegación NPC: " + (nav != null ? nav.datos.Length : 0) + " zonas, " + tri.vertices.Length + " vértices");
+            if (tri.vertices.Length == 0) Fallo("no hay malla de navegación");
+
+            // gravedad: dejo al jugador a 2 m sobre una duna y miro si baja al suelo
+            float x = 30f, z = 230f;
+            puntoCaida = new Vector3(x, ConstructorDuneVR.AlturaMundo(x, z), z);
+            j.Raiz.position = puntoCaida + Vector3.up * 2f;
+            Physics.SyncTransforms();
+        }
+
+        static void MedirLocomocion()
+        {
+            var j = JugadorVR.Instancia;
+            if (j == null) return;
+            float suelo = Terrain.activeTerrain != null ? Terrain.activeTerrain.SampleHeight(j.Raiz.position) + Terrain.activeTerrain.transform.position.y : puntoCaida.y;
+            float h = j.Raiz.position.y - suelo;
+            Linea("Jugador sobre la duna: " + h.ToString("0.00") + " m del suelo (empezó a 2 m)");
+            if (Mathf.Abs(h) > 0.5f) Fallo("la gravedad no deja al jugador en el suelo");
+            int porMalla = UnityEngine.Object.FindObjectsByType<RutinaNPC>().Count(r => r.PorMalla);
+            Linea("NPC que van por la malla de navegación: " + porMalla);
         }
 
         // ------------------------------------------------------------ prueba de la creación de personaje

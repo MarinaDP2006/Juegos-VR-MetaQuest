@@ -95,6 +95,7 @@ namespace DuneVR.Herramientas
             NpcsCasas();
             MapaArrakis(zonas);
             Sistemas(sol, zonas, armas);
+            Navegacion();
 
             EditorSceneManager.SaveScene(escena, RutaEscena);
             var lista = EditorBuildSettings.scenes.Where(s => s.path != RutaEscena).ToList();
@@ -616,6 +617,7 @@ namespace DuneVR.Herramientas
             Guardar(velo, CarpetaMat + "/Velo.mat");
             s.AddComponent<VelaPantalla>().plantillaVelo = velo;
             s.AddComponent<Correr>();
+            s.AddComponent<LocomocionDune>();
             s.AddComponent<RuidoPisadas>();
             s.AddComponent<TrajeDestilador>();
             s.AddComponent<ExposicionCalor>().sol = sol;

@@ -64,6 +64,7 @@ namespace DuneVR.Herramientas
             var s = new GameObject("Sistemas");
             s.transform.SetParent(raiz, false);
             s.AddComponent<JugadorVR>();
+            s.AddComponent<LocomocionDune>();
             var velo = AssetDatabase.LoadAssetAtPath<Material>(CarpetaMat + "/Velo.mat");
             if (velo != null) s.AddComponent<VelaPantalla>().plantillaVelo = velo;
             var cp = s.AddComponent<CreacionPersonaje>();

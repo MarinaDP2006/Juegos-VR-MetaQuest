@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace DuneVR
 {
@@ -93,17 +94,64 @@ namespace DuneVR
             }
         }
 
-        /// <summary>Devuelve true al llegar.</summary>
+        /// <summary>Devuelve true al llegar. Va por la malla de navegación si la hay (rodea muros y muebles)
+        /// y pisa el suelo: dunas, rampas y escalones. Sin malla, va en línea recta.</summary>
         bool Andar(Vector3 destino)
         {
-            Vector3 d = destino - transform.position;
-            d.y = 0f;
-            if (d.magnitude < 0.15f) return true;
-            Girar(destino, 5f);
-            transform.position += d.normalized * Mathf.Min(velocidad * Time.deltaTime, d.magnitude);
+            Vector3 plano = destino - transform.position;
+            plano.y = 0f;
+            if (plano.magnitude < 0.15f) { ruta = null; return true; }
+
+            if (ruta == null || (destinoRuta - destino).sqrMagnitude > 0.25f || Time.time > recalcular)
+            {
+                destinoRuta = destino;
+                camino ??= new NavMeshPath();
+                recalcular = Time.time + 3f;
+                ruta = null;
+                if (NavMesh.SamplePosition(transform.position, out var a, 2f, NavMesh.AllAreas) &&
+                    NavMesh.SamplePosition(destino, out var b, 2f, NavMesh.AllAreas) &&
+                    NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, camino) &&
+                    camino.status == NavMeshPathStatus.PathComplete && camino.corners.Length > 1)
+                {
+                    ruta = camino.corners;
+                    esquina = 1;
+                }
+                PorMalla = ruta != null;
+            }
+
+            Vector3 siguiente = destino;
+            if (ruta != null)
+            {
+                while (esquina < ruta.Length - 1 && Plano(ruta[esquina] - transform.position).magnitude < 0.3f) esquina++;
+                siguiente = esquina < ruta.Length - 1 ? ruta[esquina] : destino;
+            }
+            Vector3 d = Plano(siguiente - transform.position);
+            if (d.sqrMagnitude < 0.0001f) return false;
+            Girar(transform.position + d, 5f);
+            Vector3 nueva = transform.position + d.normalized * Mathf.Min(velocidad * Time.deltaTime, d.magnitude);
+            nueva.y = AlturaSuelo(nueva, transform.position.y);
+            transform.position = nueva;
             caminando = true;
             return false;
         }
+
+        static Vector3 Plano(Vector3 v) { v.y = 0f; return v; }
+
+        /// <summary>Altura del suelo bajo el punto: la malla de navegación o, si no, un rayo hacia abajo.</summary>
+        float AlturaSuelo(Vector3 p, float actual)
+        {
+            if (NavMesh.SamplePosition(p, out var h, 0.6f, NavMesh.AllAreas)) return h.position.y;
+            if (Physics.Raycast(p + Vector3.up * 1.2f, Vector3.down, out var r, 3f, ~0, QueryTriggerInteraction.Ignore)
+                && !r.collider.transform.IsChildOf(transform)) return r.point.y;
+            return actual;
+        }
+
+        public bool PorMalla { get; private set; }
+        NavMeshPath camino;
+        Vector3[] ruta;
+        int esquina;
+        Vector3 destinoRuta;
+        float recalcular;
 
         bool caminando;
 
