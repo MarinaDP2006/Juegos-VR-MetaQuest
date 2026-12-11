@@ -71,7 +71,7 @@ Los scripts del juego que no tengan `.asmdef` propio ven el kit sin hacer nada (
 
 Aplazados hasta tener un juego probado: **MenuAjustes**, **MenuPausa** y **GuiaPrimerArranque** (dependen de opciones distintas en cada juego: Dune guarda desde la base y no tiene menú de comodidad; Arcane y Marvel guardan desde Ajustes; Marvel tiene dos idiomas). La detección sentado/de pie tampoco es común: solo Dune la exige automática.
 
-Dune todavía usa sus propias copias (`DuneVR.EntradaVR`, `GestorPartida`, `Arma`); pasarlo al kit queda pendiente hasta que el prototipo esté probado.
+Dune ya enlaza el paquete (ver `Dune/Packages/manifest.json`), pero todavía usa sus propias copias (`DuneVR.EntradaVR`, `GestorPartida`, `Arma`); pasarlo al kit queda pendiente hasta que el prototipo esté probado.
 
 ## Estado
 
