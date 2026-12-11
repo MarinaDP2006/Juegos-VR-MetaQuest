@@ -1,26 +1,30 @@
-# Ideas para mejorar Arcane VR con ChatGPT, Copilot y Claude
+# Apoyo al desarrollo · Arcane Experience
 
-Copia y pega estas peticiones tal cual. Funcionan mejor si antes le pasas el script del que se habla.
+Este documento contiene ejemplos de encargos técnicos que pueden utilizarse con herramientas de asistencia al desarrollo. Se refieren exclusivamente a la creación y mantenimiento del proyecto en Unity.
 
-## Ambiente
-- «En mi proyecto Unity 6 (URP, plantilla VR, Meta Quest) quiero música de fondo distinta en Piltover y en Zaun que cambie con un fundido según la altura del jugador. Amplía `AmbienteZona.cs` con dos AudioSource.»
-- «Añade a Zaun partículas de humo verde que suben de los tanques de química. Que vayan bien en Meta Quest (pocas partículas, sin sombras).»
-- «Haz que las ventanas de Piltover se enciendan una a una al anochecer con un script ligero para Quest.»
+**No describen funciones de inteligencia artificial dentro del videojuego.** Arcane Experience no tendrá chatbots, diálogos generados, personajes conversacionales basados en IA ni generación automática de misiones. Los diálogos, respuestas, misiones y reacciones estarán escritos y programados previamente.
 
-## Interacción
-- «Quiero que al coger un bote de pintura y pulsar el gatillo se pinte en las paredes de Zaun, como un grafiti (decals o quads), con el XR Interaction Toolkit 3.»
-- «Que el núcleo hextech del taller se pueda coger y que, al acercarlo al anillo, encaje solo y se encienda toda la sala.»
-- «Añade un botón físico en el ascensor que se pulse con la mano (XR Poke Interactor) para subir o bajar.»
+Antes de utilizar cualquiera de estas pautas, consulta el [README](README.md) y la [guía de desarrollo](GUIA.md). No se deben ejecutar cambios que contradigan las decisiones confirmadas.
 
-## Escenarios nuevos
-- «Crea en `ConstructorArcaneVR.cs` un nuevo método `ElPuente()` con el puente de Piltover sobre el abismo de Zaun: pasarela larga, farolas hextech y vistas hacia abajo.»
-- «Añade una zona "La última gota" (bar de Zaun): barra, taburetes, luces moradas y una máquina de discos.»
-- «Haz un tejado de Piltover al que se llegue por una escalera, con vistas al atardecer.»
+## Revisión del proyecto
 
-## Con amigos
-- «¿Cómo hago multijugador local para 2–4 personas con Meta Quest en Unity 6 sin pagar servidores? Compara Netcode for GameObjects con relay gratis y Photon Fusion (plan gratuito).»
+- «Revisa la estructura actual del proyecto Unity y enumera las escenas, scripts, recursos y sistemas que existen. No modifiques archivos ni supongas que algo está implementado si no puedes verificarlo».
+- «Compara esta implementación con el README de Arcane Experience. Señala diferencias y funciones pendientes sin añadir mecánicas nuevas».
+- «Analiza este error de compilación de Unity. Explica la causa y propone la corrección mínima sin cambiar el diseño del juego».
 
-## Si algo falla
-- «Unity me da este error al importar los scripts: (pega el error). Este es el script: (pega el script).»
-- «La app se cierra al abrirse en las Quest. Este es el logcat: (pega el registro). ¿Qué falta en la configuración de OpenXR?»
-- «Va a menos de 72 FPS en las Quest 2. Dame una lista de ajustes de URP y de la escena para mejorar el rendimiento.»
+## Sistemas y programación
+
+- «Implementa este comportamiento de NPC mediante una máquina de estados y condiciones programadas. Utiliza únicamente estados, animaciones y reacciones descritos en el diseño. No uses modelos generativos ni servicios de IA».
+- «Organiza los diálogos predeterminados en recursos de datos y selecciónalos mediante condiciones explícitas de campaña, personaje y acontecimientos».
+- «Revisa el sistema de guardado para que respete una única partida y el guardado manual desde Ajustes. No añadas ranuras».
+- «Comprueba que las interacciones con objetos y máquinas utilicen los mandos de Meta Quest y XR Interaction Toolkit, sin hand tracking».
+
+## Entornos y rendimiento
+
+- «Revisa la escena de Piltover y señala mejoras de rendimiento compatibles con Meta Quest. No alteres su identidad visual ni añadas localizaciones no aprobadas».
+- «Revisa la escena de Zaun y comprueba iluminación, materiales, geometría y rendimiento en el visor».
+- «Analiza el rendimiento de las escenas para Quest 2, Quest 3 y Quest 3S. Distingue problemas medidos de recomendaciones pendientes de probar».
+
+## Regla de seguridad del diseño
+
+Las herramientas de asistencia pueden ayudar a escribir o revisar código durante el desarrollo. Eso no significa que se integren en el producto. **El videojuego final utilizará lógica programada y contenido predeterminado, no inteligencia artificial generativa.**
