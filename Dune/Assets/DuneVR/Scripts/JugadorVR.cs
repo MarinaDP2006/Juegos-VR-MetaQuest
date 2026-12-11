@@ -78,8 +78,8 @@ namespace DuneVR
 
         void Update()
         {
-            Colocar(UnityEngine.XR.XRNode.LeftHand, ManoIzquierda, new Vector3(-0.2f, -0.4f, 0.3f));
-            Colocar(UnityEngine.XR.XRNode.RightHand, ManoDerecha, new Vector3(0.2f, -0.4f, 0.3f));
+            Colocar(UnityEngine.XR.XRNode.LeftHand, ManoIzquierda, new Vector3(-0.17f, -0.2f, 0.42f));
+            Colocar(UnityEngine.XR.XRNode.RightHand, ManoDerecha, new Vector3(0.17f, -0.2f, 0.42f));
         }
 
         void Colocar(UnityEngine.XR.XRNode nodo, Transform mano, Vector3 sinMando)

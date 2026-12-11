@@ -31,6 +31,15 @@ namespace KitComun
         float fase, pesoAndar, semilla;
         Vector3 ultimaPos;
         Vector2 cabezaActual;
+        float amplitud = 1f;
+
+        /// <summary>Velocidad sobre el suelo medida en el último fotograma (m/s).</summary>
+        public float Velocidad { get; private set; }
+        /// <summary>0-1: fracción reciente del tiempo en que se desplaza sin dar pasos (debería ser casi 0).</summary>
+        public float Patinaje { get; private set; }
+        /// <summary>Resumen legible para pruebas y depuración.</summary>
+        public string Estado => (pesoAndar > 0.5f ? "andando " + Velocidad.ToString("0.0") + " m/s" : accion.ToString())
+                                + (mirarA != null ? ", mirando a " + mirarA.name : "");
 
         void Awake()
         {
@@ -65,8 +74,13 @@ namespace KitComun
             ultimaPos = transform.position;
             if (mov.magnitude > 1f) mov = Vector3.zero;   // teletransporte (el acompañante se reúne con el jugador): no es un paso
             float velocidad = mov.magnitude / dt;
+            Velocidad = Mathf.Lerp(Velocidad, velocidad, 1f - Mathf.Exp(-10f * dt));
             pesoAndar = Mathf.MoveTowards(pesoAndar, velocidad > 0.12f ? 1f : 0f, dt * 4f);
-            fase += mov.magnitude / (zancada * Mathf.Max(0.3f, robot.Escala)) * Mathf.PI * 2f;
+            Patinaje = Mathf.Lerp(Patinaje, Velocidad > 0.3f && pesoAndar < 0.5f ? 1f : 0f, 1f - Mathf.Exp(-1.5f * dt));
+            // al correr la zancada se alarga y las piernas se abren más: los pies siguen sin resbalar
+            float rapido = Mathf.Clamp01((Velocidad - 1.6f) / 2.4f);
+            amplitud = Mathf.Lerp(amplitud, 1f + 0.45f * rapido, 1f - Mathf.Exp(-6f * dt));
+            fase += mov.magnitude / (zancada * amplitud * Mathf.Max(0.3f, robot.Escala)) * Mathf.PI * 2f;
             if (pesoAndar <= 0f) fase = Mathf.MoveTowardsAngle(fase * Mathf.Rad2Deg, 0f, dt * 180f) * Mathf.Deg2Rad;
 
             for (int i = 0; i < pesos.Length; i++)
@@ -107,6 +121,7 @@ namespace KitComun
         {
             if (p <= 0f) return;
             float s = Mathf.Sin(fase), c = Mathf.Cos(fase);
+            p *= amplitud;
             // ángulos en X: negativo lleva el miembro hacia delante, positivo hacia atrás (rodilla y codo se doblan así)
             Sumar(Vestuario.Hueso.MusloI, -26f * s, 0f, 0f, p);
             Sumar(Vestuario.Hueso.MusloD, 26f * s, 0f, 0f, p);

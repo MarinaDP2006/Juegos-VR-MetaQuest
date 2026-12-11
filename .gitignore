@@ -46,3 +46,22 @@ Thumbs.db
 */img/**/*.webp
 */img/**/*.avif
 *.zip
+
+# Dune: lo genera «Dune VR › Construir prototipo» (se rehace igual en cada ordenador)
+Dune/Assets/DuneVR/Escenas/
+Dune/Assets/DuneVR/Escenas.meta
+Dune/Assets/DuneVR/Materiales/
+Dune/Assets/DuneVR/Materiales.meta
+Dune/Assets/DuneVR/Mallas/
+Dune/Assets/DuneVR/Mallas.meta
+Dune/Assets/DuneVR/Prefabs/
+Dune/Assets/DuneVR/Prefabs.meta
+Dune/Assets/DuneVR/Personajes/
+Dune/Assets/DuneVR/Personajes.meta
+Dune/Assets/DuneVR/Texturas/
+Dune/Assets/DuneVR/Texturas.meta
+# Muestras de Unity (XR Interaction Toolkit) y recursos de TextMeshPro: los importa el constructor o el menú de Unity
+Dune/Assets/Samples/
+Dune/Assets/Samples.meta
+Dune/Assets/TextMesh Pro/
+Dune/Assets/TextMesh Pro.meta

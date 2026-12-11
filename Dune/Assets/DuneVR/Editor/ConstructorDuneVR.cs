@@ -27,13 +27,14 @@ namespace DuneVR.Herramientas
     /// El pipeline integrado está en desuso desde Unity 6.5 y no se admite. Antes, ejecuta
     /// «Dune VR › Configurar URP para Quest» una vez por proyecto.
     /// </summary>
-    public static class ConstructorDuneVR
+    public static partial class ConstructorDuneVR
     {
         const string Carpeta = "Assets/DuneVR";
         const string CarpetaMat = Carpeta + "/Materiales";
         const string CarpetaMallas = Carpeta + "/Mallas";
         const string CarpetaPrefabs = Carpeta + "/Prefabs";
-        const string RutaEscena = Carpeta + "/Escenas/DuneVR_Prototipo.unity";
+        public const string RutaEscena = Carpeta + "/Escenas/DuneVR_Prototipo.unity";
+        public const string RutaEscenaCreacion = Carpeta + "/Escenas/DuneVR_CreacionPersonaje.unity";
         const int CapaSinRayos = 2;   // "Ignore Raycast": NPC y armas no cuentan como suelo ni como sombra
 
         // mar de dunas
@@ -54,6 +55,14 @@ namespace DuneVR.Herramientas
         [MenuItem("Dune VR/Construir prototipo")]
         public static void Construir()
         {
+            if (!PruebasDuneVR.MuestrasImportadas)
+            {
+                // el XR Origin (andar, girar, teletransporte, agarrar) viene en la muestra Starter Assets del XR Interaction Toolkit
+                PruebasDuneVR.ImportarMuestras();
+                SessionState.SetBool(ClaveConstruirTrasImportar, true);
+                Debug.Log("Dune VR: he importado las muestras del XR Interaction Toolkit. La escena se construye sola al terminar de compilar.");
+                return;
+            }
             if (!ComprobarRequisitos()) return;
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             azar = new System.Random(1965);
@@ -87,6 +96,16 @@ namespace DuneVR.Herramientas
             EditorBuildSettings.scenes = lista.ToArray();
             AssetDatabase.SaveAssets();
             Debug.Log("Dune VR: prototipo construido en " + RutaEscena + ". Dale a Play o a Build And Run.");
+        }
+
+        const string ClaveConstruirTrasImportar = "DuneVR.ConstruirTrasImportar";
+
+        [InitializeOnLoadMethod]
+        static void ContinuarTrasImportar()
+        {
+            if (!SessionState.GetBool(ClaveConstruirTrasImportar, false)) return;
+            SessionState.EraseBool(ClaveConstruirTrasImportar);
+            EditorApplication.delayCall += () => { if (PruebasDuneVR.MuestrasImportadas) Construir(); };
         }
 
         /// <summary>URP activo y recursos de TextMeshPro importados; si falta algo, lo explica y no construye.</summary>
@@ -165,7 +184,7 @@ namespace DuneVR.Herramientas
                 var rig = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
                 rig.transform.position = pos;
                 var gestor = TipoPorNombre("XRInteractionManager");
-                if (gestor != null && UnityEngine.Object.FindObjectsByType(gestor, FindObjectsSortMode.None).Length == 0)
+                if (gestor != null && UnityEngine.Object.FindObjectsByType(gestor).Length == 0)
                     new GameObject("XR Interaction Manager").AddComponent(gestor);
                 return;
             }
