@@ -34,7 +34,7 @@ Las otras dos islas serán:
 - **Isla Melodía.**
 - **Isla de los Dragones.**
 
-Tendrán dimensiones algo menores que Berk, aunque conservarán espacios suficientes para explorar. Cada una contará con sus propias especies de dragones, habitantes, vegetación y entorno. Su clima será normal y no tendrá variaciones meteorológicas dinámicas.
+Tendrán dimensiones algo menores que Berk, aunque conservarán espacios suficientes para explorar. Cada una contará con sus propias especies salvajes, habitantes, vegetación y entorno. Su clima será normal y no tendrá variaciones meteorológicas dinámicas. Algunas especies seleccionables para el dragón vinculado podrán estar disponibles en más de una isla; esto no cambia la regla de que las especies de dragones salvajes serán exclusivas de cada isla.
 
 El océano no será una zona de exploración libre: se utilizará para desplazarse entre las tres islas. Los viajes estarán disponibles desde el principio y se realizarán mediante dragón o mediante **un mismo barco**, que será siempre el transporte marítimo del jugador.
 
@@ -63,11 +63,12 @@ Los dragones serán una parte central de la experiencia.
 
 ### Especies y selección
 
-- Habrá **al menos 20 especies**, exclusivamente de las películas animadas.
+- Habrá **entre 10 y 15 especies seleccionables**, procedentes exclusivamente de las películas animadas.
+- Las especies se organizarán utilizando las **siete clases oficiales**: Strike, Tracker, Sharp, Boulder, Tidal, Mystery y Stoker. Las clases sirven para organizar las especies, no para imponer diferencias de estadísticas al jugador.
+- El jugador podrá elegir desde el principio cualquiera de las especies incluidas en la selección, aunque esa especie no haya tenido un jinete concreto en las películas.
 - El jugador elegirá su dragón al principio de la aventura y establecerá el vínculo con él mediante interacción y entrenamiento.
 - El jugador solo podrá tener **un dragón vinculado**, siguiendo la relación entre Hipo y Desdentao.
-- La selección jugable estará restringida a los dragones concretos que montan los personajes de las películas animadas. No se incluirán como opciones los dragones libres o no montados por esos personajes.
-- La lista definitiva de dragones seleccionables y la distribución de especies por isla quedan pendientes de concretar.
+- La lista definitiva de especies y su clasificación quedarán pendientes de concretar.
 
 ### Confianza, cuidado y comportamiento
 
@@ -76,19 +77,13 @@ La confianza se desarrollará mediante:
 - Alimentarlo directamente.
 - Cuidarlo, incluido su entrenamiento.
 
-El dragón podrá acompañar al jugador sin que este tenga que montarlo. Tendrá características individuales, como velocidad, fuerza, resistencia y habilidades especiales, además de respuestas propias al contacto físico y a los movimientos del jugador.
+El dragón podrá acompañar al jugador sin que este tenga que montarlo. Las especies tendrán capacidades jugables similares para mantener un alcance de desarrollo manejable; no habrá diferencias complejas de estadísticas entre ellas. El dragón vinculado podrá acompañar, proteger al jugador, ayudar durante los combates y reaccionar a sus acciones mediante comportamientos programados.
 
-Sus rutinas autónomas estarán limitadas a:
-- Dormir.
-- Comer.
-- Volar.
-- Descansar.
-- Relacionarse con otros dragones mediante gruñidos o señales de presencia.
-- Defender su territorio.
+Los dragones tendrán comportamientos sencillos y limitados, programados según las situaciones previstas, como dormir, comer, volar, descansar, huir, atacar o defender su territorio. No se implementarán sistemas complejos de comportamiento autónomo.
 
-También existirán dragones salvajes que podrán atacar, huir o defenderse. No habrá reproducción ni crías, ni combates entre dragones.
+Los dragones salvajes tendrán **especies exclusivas de cada isla**. No habrá reproducción ni crías, ni combates entre dragones.
 
-Las monturas podrán personalizarse. No habrá accesorios adicionales para los dragones.
+Las monturas podrán personalizarse. La personalización se limitará a la montura y no añadirá un sistema abierto de accesorios para los dragones.
 
 ## 5. Personajes y NPC
 
@@ -115,7 +110,7 @@ Los personajes tendrán rutinas sencillas y autónomas:
 
 Los diálogos serán predeterminados y contextuales según la misión, el personaje y las acciones del jugador. Los personajes no conservarán memoria de interacciones anteriores.
 
-El jugador podrá interactuar físicamente con ellos mediante gestos, saludos, objetos y acciones. Tendrán voces originales creadas para el juego, sin imitar directamente a los actores.
+El jugador podrá interactuar físicamente con ellos mediante gestos, saludos y acciones como entregar objetos. Las respuestas y diálogos serán predeterminados; no habrá conversaciones generadas libremente ni memoria de interacciones anteriores. Tendrán voces originales creadas para el juego, sin imitar directamente a los actores.
 
 El límite será de **menos de 30 NPC en total para todo el juego**, no por isla. Los dragones se consideran criaturas y quedan fuera de ese límite.
 
@@ -126,7 +121,7 @@ Habrá tres campañas:
 2. Campaña de Isla Melodía.
 3. Campaña de Isla de los Dragones.
 
-Cada campaña tendrá **entre 10 y 15 misiones**, con una duración prevista de 30 a 45 minutos por misión. El jugador podrá explorar libremente entre misiones y repetir las misiones completadas. No habrá objetivos secundarios opcionales.
+Cada campaña tendrá **entre 10 y 15 misiones**, con una duración prevista de 30 a 45 minutos por misión. El jugador podrá explorar libremente entre misiones y repetir las misiones completadas. Durante determinadas misiones, algunas zonas podrán estar restringidas. No habrá objetivos secundarios opcionales.
 
 Las misiones podrán centrarse en:
 - Exploración.
@@ -135,7 +130,7 @@ Las misiones podrán centrarse en:
 
 Quedan excluidas como categorías de misión el descubrimiento de especies, el entrenamiento, el rescate de dragones, la protección de asentamientos, la búsqueda de objetos y la investigación.
 
-Las decisiones del jugador podrán modificar acontecimientos y consecuencias durante la aventura, pero habrá **un único final común**, no finales alternativos. Las misiones concretas, sus objetivos y las consecuencias que podrán cambiar quedan pendientes de diseño.
+Las decisiones del jugador podrán producir cambios en determinadas misiones y sus resultados, sin alterar de forma extensa o permanente el mundo. Habrá **un único final común**, no finales alternativos. Las misiones concretas, sus objetivos y las consecuencias específicas quedan pendientes de diseño.
 
 ## 7. Movimiento, vuelo y transporte
 
@@ -144,6 +139,8 @@ El jugador podrá:
 - Correr mediante joystick.
 - Saltar mediante joystick.
 - Volar libremente con su dragón por las zonas habilitadas.
+
+El dragón será fundamental para los desplazamientos y para completar los objetivos de las misiones; su uso no será un elemento meramente opcional.
 
 El vuelo combinará controles mediante mandos y movimientos físicos del jugador. Se incluirán ajustes de comodidad para reducir el mareo en realidad virtual.
 
@@ -224,8 +221,8 @@ La experiencia será VR nativa y exclusivamente para un jugador. Se podrá jugar
 Este README recoge el **diseño acordado**, no una afirmación de que sus sistemas estén implementados o probados.
 
 Queda pendiente concretar:
-- El listado definitivo de dragones seleccionables y su correspondencia con los personajes de las películas animadas.
-- La distribución de especies y personajes por isla.
+- El listado definitivo de las 10-15 especies seleccionables y su clasificación dentro de las siete clases oficiales.
+- La distribución de especies salvajes exclusivas, especies seleccionables compartidas y personajes por isla.
 - El contenido y los objetivos de las 30-45 misiones previstas.
 - Las consecuencias concretas de las decisiones que desembocan en el final común.
 - El diseño detallado de controles de vuelo, combate e interacción.
