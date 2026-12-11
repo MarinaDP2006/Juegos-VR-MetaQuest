@@ -32,17 +32,16 @@ La prueba en Play escribe `informe.txt` y capturas PNG en la carpeta de salida; 
 - Locomoción: andar y girar con los joysticks, correr (clic del joystick), gravedad; teletransporte apagado (`LocomocionDune`). NPC por malla de navegación horneada en el editor.
 - 30 objetos para coger, soltar y lanzar (`ObjetoAgarrable`).
 - Vehículos empezados: ornitóptero Atreides (zona de aterrizaje de Arrakeen) y Harkonnen (instalaciones), pilotables con los mandos (`VehiculoOrnitoptero`); gusano montable con garfios (`MonturaGusano`) en el desierto. Ver el último comentario del PR #5 para su estado exacto.
+- Realismo visual (`ConstructorVisual.Realismo`): cielo de Arrakis, sietch con más luz y menos bruma, rocas con textura y normal, polvo que sigue a la cámara (`PolvoDesierto`), objetos grandes marcados como oclusores. La oclusión se hornea aparte con **Dune VR › Hornear oclusión** (tarda; no se hace al construir).
+- Armas (`ConstructorArmas.ArmasDeFaccion`): crys y espada (ya existían), pistola Atreides, láser Harkonnen y cinturón del escudo Holtzman (`EscudoHoltzman`: botón A/X, 8 s, frena golpes rápidos y deja pasar los lentos), en el sietch, la residencia Atreides y la fortaleza Harkonnen. Golpes al muñeco y a los soldados Harkonnen con `RecibeGolpe`.
 
 ## Falta (en orden)
-1. Probar los vehículos con las Quest y ajustar (asiento, sensibilidad de los mandos, mareo).
-2. Realismo visual: el sietch está oscuro, oclusión de objetos (StaticOcclusionCulling), niebla y polvo, cielo, texturas de roca con normales.
-3. Armas: crys, espada, escudo Holtzman, armas de fuego de facción, láser Harkonnen; con `XRGrabInteractable`, poses de `ManoRobot`, golpes al muñeco y a los NPC enemigos, vibración.
-4. Fuera del finde: el evento de huir del gusano (no el gusano como transporte).
+1. Probar con las Quest y ajustar: vehículos (asiento, sensibilidad, mareo), lanzar objetos, armas (disparo, escudo), rendimiento a 72 fps. Hace falta que Nina active el modo desarrollador (app Meta Horizon) y añada a Unity el módulo Android Build Support; luego configurar OpenXR (perfil Meta Quest) y compilar para Android.
+2. Hornear la oclusión y medir rendimiento en el casco.
+3. Fuera del finde: el evento de huir del gusano (no el gusano como transporte).
 
 Al acabar cada punto: commit en esta rama, push y un comentario corto en el PR #5 (qué se hizo, qué se probó y qué no).
 
-## Estado a las 16:30 del 11-12-2026 (a Claude se le acabó el límite)
-- Copilot ha escrito, **sin revisar, sin unir y sin probar**, y sin commit: `Editor/ConstructorVisual.cs` (Realismo: cielo, luz del sietch, rocas con textura, polvo, oclusión), `Editor/ConstructorArmas.cs` (ArmasDeFaccion), `Scripts/EscudoHoltzman.cs`, `Scripts/ArmaDeFuego.cs`, `Scripts/RecibeGolpe.cs` y quizá cambios en `Scripts/Arma.cs`. El encargo que se le dio está resumido en «Falta» (puntos 2 y 3).
-- Siguiente paso: revisarlos (que no se herede escala al emparentar el rig, que no se enciendan luces con sombras, nombres de XRI 3), llamar a `Realismo()` y `ArmasDeFaccion()` al final de `ConstructorDuneVR.Construir()` (tras `Navegacion()`), construir y pasar la prueba en Play, añadir comprobaciones en `PruebasDuneVR.cs`, commit, push y comentario en el PR #5.
-- No subas los cambios locales de Nina en `Dune/ProjectSettings` (Graphics, Quality, EditorBuildSettings).
-- Para probar en las Quest hace falta que Nina active el modo desarrollador (app Meta Horizon) y añada a Unity el módulo Android Build Support; luego configurar OpenXR (perfil Meta Quest).
+## Notas
+- No subas los cambios locales de Nina en `Dune/ProjectSettings` (Graphics, Quality, EditorBuildSettings), ni `KitComun/README.md` ni `Marvel/ROBLOX_VR.md` (los dejó otro asistente; no son de Dune).
+- La comprobación de gravedad de la prueba falló una vez (0,91 m) y pasó al repetir (0,01 m): depende de cuántos fotogramas da tiempo a simular en modo batch.

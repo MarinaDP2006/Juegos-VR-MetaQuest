@@ -59,7 +59,7 @@ namespace DuneVR.Herramientas
             Poner(a, "m_UseSRPBatcher", true);
             Poner(a, "m_MainLightShadowsSupported", true);
             Poner(a, "m_MainLightShadowmapResolution", 2048);
-            Poner(a, "m_ShadowDistance", 50f);
+            Poner(a, "m_ShadowDistance", 60f);
             Poner(a, "m_ShadowCascadeCount", 2);
             Poner(a, "m_SoftShadowsSupported", false);
             Poner(a, "m_AdditionalLightsRenderingMode", 1);   // por píxel
