@@ -22,7 +22,7 @@ Recreación de localizaciones vistas en las películas del MCU. La selección de
 - Chrysler Building.
 - Brooklyn Bridge.
 
-La lista definitiva y el nivel de detalle se concretarán durante la producción. El entorno tendrá calles, edificios e interiores explorables; los interiores tendrán menos de tres plantas. Habrá menos de 50 civiles simultáneos, tráfico, vehículos y transporte público. Ultrón y Doctor Doom tendrán bases o territorios propios.
+La lista definitiva y el nivel de detalle se concretarán durante la producción. El entorno tendrá calles, edificios e interiores explorables; los interiores tendrán menos de tres plantas. Habrá **menos de 30 NPC simultáneos en el entorno**, incluyendo civiles y personajes no jugables; también habrá tráfico, vehículos y transporte público. Ultrón y Doctor Doom tendrán bases o territorios propios.
 
 **Héroes seleccionables:**
 - Los Vengadores.
@@ -63,7 +63,7 @@ Zonas previstas:
 - Mazmorras.
 - Patio de entrenamiento.
 
-El pueblo tendrá NPC con rutinas y actividades. También aparecerán los Tres Guerreros y un número reducido de habitantes.
+El pueblo tendrá NPC con rutinas y actividades. También aparecerán los Tres Guerreros y un número reducido de habitantes. Se mantendrá el límite general de menos de 30 NPC simultáneos por entorno.
 
 **Personajes seleccionables:** Thor y Loki.
 Thanos aparecerá únicamente en determinadas misiones. Odin será antagonista en la campaña de Loki. No se visitarán otros reinos ni se añadirán criaturas, fauna o ejércitos ajenos a lo definido.
@@ -78,7 +78,7 @@ Zonas previstas:
 - Sala temporal.
 - Acceso al Árbol.
 
-Habrá un máximo de cinco analistas aleatorios. Loki y Mobius serán NPC interactivos. La TVA no será un mundo de combate, no tendrá villano ni acontecimientos especiales.
+Habrá un máximo de cinco analistas aleatorios. Loki y Mobius serán NPC interactivos. La TVA no será un mundo de combate, no tendrá villano ni acontecimientos especiales. Se aplicará el límite general de menos de 30 NPC simultáneos por entorno.
 
 Desde la TVA se podrá:
 - Elegir destino y campaña.
@@ -90,9 +90,7 @@ Desde la TVA se podrá:
 ## 2. Campañas y misiones
 Cada héroe jugable tendrá una campaña personalizada y diferenciada, con misiones, acontecimientos, progresión, diálogos y final propios.
 
-- Nueva York: entre **20 y 40 misiones principales en total**, compartidas entre sus campañas.
-- Wakanda: entre **20 y 40 misiones principales en total**.
-- Asgard: entre **20 y 40 misiones principales en total**.
+- Cada campaña tendrá **entre 10 y 15 misiones principales**.
 - No habrá misiones secundarias.
 - El jugador podrá elegir el orden de las misiones disponibles y repetirlas.
 - Habrá enfrentamientos finales contra villanos.
