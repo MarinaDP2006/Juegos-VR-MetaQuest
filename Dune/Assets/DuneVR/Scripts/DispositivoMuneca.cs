@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Text;
+using TMPro;
 using UnityEngine;
 using UnityEngine.XR;
 
@@ -16,7 +17,7 @@ namespace DuneVR
     {
         [Tooltip("Armas que se pueden sacar (sus prefabs los crea el constructor).")]
         public Arma[] prefabs = new Arma[0];
-        public TextMesh texto;
+        public TMP_Text texto;
         public GameObject panel;
         [Tooltip("Coseno del ángulo entre la cara del dispositivo y la cabeza a partir del cual se enciende.")]
         public float umbralMirada = 0.55f;

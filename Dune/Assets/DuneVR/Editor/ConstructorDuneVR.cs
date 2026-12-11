@@ -2,9 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 
 namespace DuneVR.Herramientas
@@ -19,6 +21,10 @@ namespace DuneVR.Herramientas
     /// y siluetas legibles a distancia, pensado para Quest 2/3/3S.
     ///
     /// Usa el XR Origin de la plantilla VR de Unity (XR Interaction Toolkit), como Arcane.
+    ///
+    /// Solo URP: los materiales usan Universal Render Pipeline/Lit, Simple Lit, Unlit y Particles/Unlit.
+    /// El pipeline integrado está en desuso desde Unity 6.5 y no se admite. Antes, ejecuta
+    /// «Dune VR › Configurar URP para Quest» una vez por proyecto.
     /// </summary>
     public static class ConstructorDuneVR
     {
@@ -34,7 +40,12 @@ namespace DuneVR.Herramientas
         static readonly Vector3 CentroRefugio = new Vector3(46f, 0f, 160f);
         static readonly Vector3 CentroEspecia = new Vector3(-35f, 0f, 235f);
 
-        static Shader sombreador;
+        const string ShaderLit = "Universal Render Pipeline/Lit";
+        const string ShaderSimple = "Universal Render Pipeline/Simple Lit";
+        const string ShaderUnlit = "Universal Render Pipeline/Unlit";
+        const string ShaderParticulas = "Universal Render Pipeline/Particles/Unlit";
+
+        static Shader sombreador, sombreadorSimple;
         static Transform raiz;
         static System.Random azar;
         static Material roca, rocaClara, rocaSietch, arena, arenaEspecia, especia, traje, capa, piel, metal, crys, lampara, invisible;
@@ -42,12 +53,13 @@ namespace DuneVR.Herramientas
         [MenuItem("Dune VR/Construir prototipo")]
         public static void Construir()
         {
+            if (!ComprobarRequisitos()) return;
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             azar = new System.Random(1965);
+            matParticula = null;
             foreach (var c in new[] { CarpetaMat, CarpetaMallas, CarpetaPrefabs, Carpeta + "/Escenas" }) Directory.CreateDirectory(c);
-            sombreador = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
-            if (Shader.Find("Universal Render Pipeline/Lit") == null)
-                Debug.LogWarning("Dune VR: no encuentro URP. La plantilla VR de Unity lo trae; sin él los materiales usarán el sombreador Standard.");
+            sombreador = Shader.Find(ShaderLit);
+            sombreadorSimple = Shader.Find(ShaderSimple);
             Materiales();
 
             Scene escena = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -76,17 +88,37 @@ namespace DuneVR.Herramientas
             Debug.Log("Dune VR: prototipo construido en " + RutaEscena + ". Dale a Play o a Build And Run.");
         }
 
+        /// <summary>URP activo y recursos de TextMeshPro importados; si falta algo, lo explica y no construye.</summary>
+        static bool ComprobarRequisitos()
+        {
+            if (GraphicsSettings.defaultRenderPipeline == null || Shader.Find(ShaderLit) == null)
+            {
+                EditorUtility.DisplayDialog("Dune VR",
+                    "El proyecto no usa URP.\n\nEjecuta primero «Dune VR › Configurar URP para Quest» (instala URP si falta y crea el asset de Quest).", "Vale");
+                return false;
+            }
+            if (AssetDatabase.FindAssets("t:TMP_Settings").Length == 0)
+            {
+                EditorUtility.DisplayDialog("Dune VR",
+                    "Faltan los recursos de TextMeshPro.\n\nVe a Window › TextMeshPro › Import TMP Essential Resources y vuelve a construir.", "Vale");
+                return false;
+            }
+            return true;
+        }
+
         // ------------------------------------------------------------ materiales (PaletaDune)
         static void Materiales()
         {
-            roca = Mat("Roca erosionada", PaletaDune.Roca, 0.08f);
-            rocaClara = Mat("Roca clara", PaletaDune.RocaClara, 0.1f);
-            rocaSietch = Mat("Roca del sietch", PaletaDune.RocaSietch, 0.12f);
-            arena = Mat("Arena", PaletaDune.Arena, 0.18f);
-            arenaEspecia = Mat("Arena con especia", PaletaDune.ArenaZonaEspecia, 0.2f);
+            // superficies mates y grandes (roca, arena, tela): Simple Lit, más barato que Lit en Quest
+            // metal, crys, piel y emisivos: Lit
+            roca = MatMate("Roca erosionada", PaletaDune.Roca, 0.08f);
+            rocaClara = MatMate("Roca clara", PaletaDune.RocaClara, 0.1f);
+            rocaSietch = MatMate("Roca del sietch", PaletaDune.RocaSietch, 0.12f);
+            arena = MatMate("Arena", PaletaDune.Arena, 0.18f);
+            arenaEspecia = MatMate("Arena con especia", PaletaDune.ArenaZonaEspecia, 0.2f);
             especia = Mat("Especia", PaletaDune.Especia, 0.3f, 0f, PaletaDune.Especia, 1.6f);
             traje = Mat("Traje destilador", PaletaDune.TrajeDestilador, 0.35f);
-            capa = Mat("Capa", PaletaDune.Capa, 0.05f);
+            capa = MatMate("Capa", PaletaDune.Capa, 0.05f);
             piel = Mat("Piel", PaletaDune.Piel, 0.3f);
             metal = Mat("Metal funcional", PaletaDune.MetalFuncional, 0.45f, 0.6f);
             crys = Mat("Diente de gusano (crys)", PaletaDune.Crys, 0.7f);
@@ -210,7 +242,7 @@ namespace DuneVR.Herramientas
             col.size = new Vector3(0.7f, 1.1f, 0.7f);
             var mp = muneco.gameObject.AddComponent<MunecoPractica>();
             mp.cuerpo = cuerpo;
-            mp.marcador = Texto(muneco, "Golpes: 0", new Vector3(0f, 2.2f, 0f), 0.12f, PaletaDune.TextoHUD, Quaternion.identity).GetComponent<TextMesh>();
+            mp.marcador = Texto(muneco, "Golpes: 0", new Vector3(0f, 2.2f, 0f), 0.12f, PaletaDune.TextoHUD, Quaternion.identity).GetComponent<TextMeshPro>();
 
             Texto(g, "SIETCH TABR", new Vector3(0f, 6.2f, -37f), 0.8f, PaletaDune.TextoSecundarioHUD, Quaternion.identity);
 
@@ -604,7 +636,7 @@ namespace DuneVR.Herramientas
             d.lineas = lineas;
             d.entrega = entrega;
             var b = Texto(npc.transform, nombre, new Vector3(0f, 2.15f, 0f), 0.07f, PaletaDune.TextoHUD, Quaternion.identity);
-            d.bocadillo = b.GetComponent<TextMesh>();
+            d.bocadillo = b.GetComponent<TextMeshPro>();
             b.SetActive(false);
         }
 
@@ -615,7 +647,10 @@ namespace DuneVR.Herramientas
             s.transform.SetParent(raiz, false);
             s.AddComponent<JugadorVR>();
             s.AddComponent<GestorPartida>();
-            s.AddComponent<VelaPantalla>();
+            var velo = MatTransparente(ShaderUnlit, Color.clear, null);
+            velo.SetFloat("_ZTest", (float)CompareFunction.Always);   // el velo tapa todo, aunque haya algo a menos de 20 cm
+            Guardar(velo, CarpetaMat + "/Velo.mat");
+            s.AddComponent<VelaPantalla>().plantillaVelo = velo;
             s.AddComponent<Correr>();
             s.AddComponent<RuidoPisadas>();
             s.AddComponent<TrajeDestilador>();
@@ -670,15 +705,12 @@ namespace DuneVR.Herramientas
             UnityEngine.Object.DestroyImmediate(fondo.GetComponent<Collider>());
             fondo.transform.SetParent(panel.transform, false);
             fondo.transform.localScale = new Vector3(0.17f, 0.105f, 1f);
-            var mf = new Material(Shader.Find("Sprites/Default")) { color = PaletaDune.FondoHUD };
+            var mf = MatTransparente(ShaderUnlit, PaletaDune.FondoHUD, null);
             Guardar(mf, CarpetaMat + "/Fondo_HUD.mat");
             fondo.GetComponent<MeshRenderer>().sharedMaterial = mf;
             var t = Texto(panel.transform, "", new Vector3(-0.08f, 0.048f, -0.001f), 0.0117f, PaletaDune.TextoHUD, Quaternion.identity);
-            var tm = t.GetComponent<TextMesh>();
-            tm.anchor = TextAnchor.UpperLeft;
-            tm.alignment = TextAlignment.Left;
-            tm.fontSize = 60;
-            tm.characterSize = 0.0117f * 10f / 60f;
+            var tm = t.GetComponent<TextMeshPro>();
+            tm.alignment = TextAlignmentOptions.TopLeft;
             tm.richText = true;
             dm.texto = tm;
             dm.panel = panel;
@@ -690,7 +722,7 @@ namespace DuneVR.Herramientas
             w.transform.SetParent(raiz, false);
             w.transform.position = new Vector3(0f, -60f, 320f);
             var gus = w.AddComponent<GusanoArena>();
-            gus.matPiel = Mat("Piel del gusano", PaletaDune.Gusano, 0.15f);
+            gus.matPiel = MatMate("Piel del gusano", PaletaDune.Gusano, 0.15f);
             gus.matBoca = Mat("Garganta del gusano", PaletaDune.GusanoBoca, 0.5f);
 
             var polvo = Particulas(w.transform, "Polvo", Vector3.zero);
@@ -778,7 +810,7 @@ namespace DuneVR.Herramientas
                     }
                 tex.Apply();
                 Guardar(tex, CarpetaMat + "/Mota_suave.asset");
-                matParticula = new Material(Shader.Find("Sprites/Default")) { mainTexture = tex };
+                matParticula = MatTransparente(ShaderParticulas, Color.white, tex);
                 Guardar(matParticula, CarpetaMat + "/Particulas.mat");
             }
             var o = new GameObject(nombre);
@@ -859,23 +891,24 @@ namespace DuneVR.Herramientas
 
         static GameObject Texto(Transform padre, string t, Vector3 pos, float tam, Color c, Quaternion rot)
         {
-            var o = new GameObject("Rótulo " + t.Split('\n')[0]);
+            // RectTransform desde el principio: TextMeshPro lo necesita y así no se pierde la posición
+            var o = new GameObject("Rótulo " + t.Split('\n')[0], typeof(RectTransform));
             o.transform.SetParent(padre, false);
             o.transform.localPosition = pos;
             o.transform.localRotation = rot;
-            var tm = o.AddComponent<TextMesh>();
+            // TextMeshPro en el mundo: nítido en VR y con su propio sombreador SDF (funciona en URP).
+            // «tam» es la altura de línea en metros, como con el TextMesh de antes: fontSize = tam * 10.
+            var tm = o.AddComponent<TextMeshPro>();
             tm.text = t;
-            tm.anchor = TextAnchor.MiddleCenter;
-            tm.alignment = TextAlignment.Center;
-            tm.characterSize = tam * 0.1f;
-            tm.fontSize = 100;
+            tm.fontSize = tam * 10f;
             tm.color = c;
-            var fuente = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (fuente != null)
-            {
-                tm.font = fuente;
-                o.GetComponent<MeshRenderer>().sharedMaterial = fuente.material;
-            }
+            tm.alignment = TextAlignmentOptions.Center;
+            tm.textWrappingMode = TextWrappingModes.NoWrap;
+            tm.overflowMode = TextOverflowModes.Overflow;
+            tm.rectTransform.sizeDelta = Vector2.zero;   // el texto se ancla en la posición del objeto
+            var r = tm.GetComponent<MeshRenderer>();
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
             return o;
         }
 
@@ -886,25 +919,51 @@ namespace DuneVR.Herramientas
         }
 
         // ------------------------------------------------------------ assets
+        /// <summary>Material opaco URP/Lit (metal, crys, piel, emisivos).</summary>
         static Material Mat(string nombre, Color color, float lisura, float metalico = 0f, Color? emision = null, float intensidad = 1f)
+            => Opaco(sombreador, nombre, color, lisura, metalico, emision, intensidad);
+
+        /// <summary>Material opaco URP/Simple Lit (roca, arena, tela): sin reflejos especulares, más barato en Quest.</summary>
+        static Material MatMate(string nombre, Color color, float lisura)
+            => Opaco(sombreadorSimple, nombre, color, lisura, 0f, null, 1f);
+
+        static Material Opaco(Shader shader, string nombre, Color color, float lisura, float metalico, Color? emision, float intensidad)
         {
             string ruta = CarpetaMat + "/" + Limpio(nombre) + ".mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(ruta);
-            if (m != null) return m;
-            m = new Material(sombreador);
-            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", color);
-            if (m.HasProperty("_Color")) m.SetColor("_Color", color);
-            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", lisura);
-            if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", lisura);
+            if (m != null && m.shader == shader) return m;
+            if (m != null) AssetDatabase.DeleteAsset(ruta);   // material viejo (Standard u otro sombreador): se rehace
+            m = new Material(shader);
+            m.SetColor("_BaseColor", color);
+            m.SetFloat("_Smoothness", lisura);
             if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", metalico);
             if (emision.HasValue)
             {
                 m.EnableKeyword("_EMISSION");
                 m.SetColor("_EmissionColor", emision.Value * intensidad);
-                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
             }
-            m.enableInstancing = true;
+            // URP no tiene GI en tiempo real que aprovechar aquí: la emisión solo se ve, no ilumina
+            m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
             AssetDatabase.CreateAsset(m, ruta);
+            return m;
+        }
+
+        /// <summary>Material URP transparente con mezcla alfa, sin escribir profundidad (HUD, velos, partículas).</summary>
+        static Material MatTransparente(string shader, Color color, Texture textura)
+        {
+            var m = new Material(Shader.Find(shader));
+            m.SetFloat("_Surface", 1f);   // transparente
+            m.SetFloat("_Blend", 0f);     // alfa
+            m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
+            m.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_ZWrite", 0f);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.renderQueue = (int)RenderQueue.Transparent;
+            m.SetColor("_BaseColor", color);
+            if (textura != null) m.SetTexture("_BaseMap", textura);
             return m;
         }
 

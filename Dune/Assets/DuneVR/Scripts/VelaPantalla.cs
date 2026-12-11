@@ -5,11 +5,15 @@ namespace DuneVR
 {
     /// <summary>
     /// Dos velos pegados a la cara: uno cálido para el calor y otro negro para los fundidos
-    /// (vuelta a un refugio). Usa un sombreador sin luz para que cueste casi nada en Quest.
+    /// (vuelta a un refugio). Usa un material URP Unlit transparente para que cueste casi nada en Quest.
+    /// El material lo crea el constructor en el editor: así entra en la build y no depende de Shader.Find.
     /// </summary>
     public class VelaPantalla : MonoBehaviour
     {
         public static VelaPantalla Instancia { get; private set; }
+
+        [Tooltip("Material URP Unlit transparente (Assets/DuneVR/Materiales/Velo.mat). Se copia para cada velo.")]
+        public Material plantillaVelo;
 
         Material matTinte, matNegro;
         float alfaNegro;
@@ -19,6 +23,12 @@ namespace DuneVR
 
         void Start()
         {
+            if (plantillaVelo == null)
+            {
+                Debug.LogError("Dune VR: VelaPantalla no tiene «plantillaVelo». Vuelve a ejecutar Dune VR › Construir prototipo.");
+                enabled = false;
+                return;
+            }
             var cabeza = JugadorVR.Instancia.Cabeza;
             matTinte = Crear(cabeza, "Velo de calor", 0.2f);
             matNegro = Crear(cabeza, "Velo negro", 0.19f);
@@ -26,7 +36,7 @@ namespace DuneVR
             matNegro.color = new Color(0f, 0f, 0f, 0f);
         }
 
-        static Material Crear(Transform cabeza, string nombre, float distancia)
+        Material Crear(Transform cabeza, string nombre, float distancia)
         {
             var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
             q.name = nombre;
@@ -37,8 +47,8 @@ namespace DuneVR
             var r = q.GetComponent<MeshRenderer>();
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             r.receiveShadows = false;
-            var m = new Material(Shader.Find("Sprites/Default"));
-            m.renderQueue = 4000;
+            var m = new Material(plantillaVelo) { name = nombre };
+            m.renderQueue = 4000;   // por encima de todo lo transparente
             r.sharedMaterial = m;
             return m;
         }

@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 
 namespace DuneVR
@@ -10,11 +11,13 @@ namespace DuneVR
     {
         public float velocidadMinima = 1.5f;
         public Transform cuerpo;
-        public TextMesh marcador;
+        public TMP_Text marcador;
 
         int golpes;
         float balanceo, ultimoGolpe = -10f;
         Vector3 direccion = Vector3.forward;
+        Quaternion rotacionReposo;
+        bool rotacionReposoInicializada;
 
         void OnTriggerEnter(Collider otro)
         {
@@ -32,10 +35,17 @@ namespace DuneVR
         void Update()
         {
             if (cuerpo == null) return;
+            if (!rotacionReposoInicializada)
+            {
+                rotacionReposo = cuerpo.localRotation;
+                rotacionReposoInicializada = true;
+            }
+
             balanceo = Mathf.Lerp(balanceo, 0f, 1f - Mathf.Exp(-3f * Time.deltaTime));
             float oscila = balanceo * Mathf.Cos((Time.time - ultimoGolpe) * 12f);
             Vector3 eje = Vector3.Cross(Vector3.up, direccion.sqrMagnitude > 0.001f ? direccion.normalized : Vector3.forward);
-            cuerpo.localRotation = Quaternion.AngleAxis(oscila, transform.InverseTransformDirection(eje));
+            Vector3 ejeLocal = cuerpo.parent != null ? cuerpo.parent.InverseTransformDirection(eje) : eje;
+            cuerpo.localRotation = rotacionReposo * Quaternion.AngleAxis(oscila, ejeLocal);
         }
     }
 }

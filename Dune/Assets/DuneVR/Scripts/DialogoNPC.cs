@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.XR;
 
@@ -13,7 +14,7 @@ namespace DuneVR
         public string nombre = "Habitante";
         [TextArea] public string[] lineas = new string[0];
         public float distancia = 2.2f;
-        public TextMesh bocadillo;
+        public TMP_Text bocadillo;
         [Tooltip("Objeto que entrega al acabar la conversación (opcional).")]
         public Arma entrega;
 

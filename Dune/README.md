@@ -207,7 +207,19 @@ Será una experiencia VR nativa, no un modo tradicional de pantalla plana.
 ## Tecnología prevista
 
 - Unity 6 LTS.
+- Universal Render Pipeline (URP), configurado para Quest.
 - OpenXR.
+
+### Abrir el prototipo
+
+La carpeta `Dune/` es el proyecto Unity; el código está en `Dune/Assets/DuneVR/`.
+
+1. Abre `Dune/` con Unity Hub.
+2. Window › TextMeshPro › Import TMP Essential Resources.
+3. Dune VR › Configurar URP para Quest.
+4. Dune VR › Construir prototipo.
+
+OpenXR (perfil Meta Quest, foveated rendering) se activa a mano en Project Settings › XR Plug-in Management.
 
 La implementación concreta de físicas, rendimiento, comportamientos y rutinas programadas de NPC, interacción, guardado y compatibilidad deberá probarse en los dispositivos objetivo. Los diálogos y reacciones serán predeterminados; no habrá conversaciones generadas por IA ni integración de IA generativa en el videojuego.
 
