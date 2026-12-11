@@ -1,80 +1,65 @@
 # Juegos VR · Meta Quest
-Juegos de realidad virtual de mis fandoms favoritos, creados con Unity y VS Code para jugar con mis amigos en las Meta Quest.
 
-| Juego | Fandom | Plataforma | Estado |
+Repositorio de cuatro proyectos de realidad virtual inspirados en universos cinematográficos y de animación. Los diseños están documentados para Meta Quest; la documentación de diseño no implica que los juegos estén implementados o compilados.
+
+## Proyectos
+
+| Juego | Universo | Plataforma objetivo | Estado documentado |
 |---|---|---|---|
-| [Arcane](Arcane/) | Arcane (League of Legends) | Meta Quest (VR) | En desarrollo |
-| [Marvel](Marvel/) | Marvel (MCU) | Meta Quest (VR) | Sin empezar |
-| [HTTYD](HTTYD/) | Cómo entrenar a tu dragón | Meta Quest (VR) | Sin empezar |
-| [Dune](Dune/) | Dune (películas) | Meta Quest (VR) | Sin empezar |
+| [Marvel Experience](Marvel/README.md) | Marvel Cinematic Universe | Meta Quest 2, 3 y 3S | Diseño documentado |
+| [Dune Experience](Dune/README.md) | Películas *Dune* de Denis Villeneuve | Meta Quest 2, 3 y 3S | Diseño documentado |
+| [Arcane Experience](Arcane/README.md) | Serie *Arcane* | Meta Quest 2, 3 y 3S | Diseño documentado |
+| [HTTYD Experience](HTTYD/README.md) | Películas animadas *Cómo entrenar a tu dragón* | Meta Quest 2, 3 y 3S | Diseño documentado |
 
-## Cómo está organizado
+Cada README individual recoge el concepto, los sistemas acordados, las decisiones pendientes y la tecnología prevista para ese juego.
 
-```text
-Juegos-VR-MetaQuest/
-├── README.md        Este índice
-├── KitComun/        Lo que comparten todos los juegos: menú de ajustes y guía del primer arranque
-├── Arcane/
-│   ├── README.md    Qué es, cómo instalarlo, controles y ajustes
-│   ├── GUIA.md      Guía completa: crear el proyecto, construirlo y compartirlo
-│   └── ...          Scripts y proyecto de Unity
-├── Marvel/
-├── HTTYD/
-└── Dune/
-```
+## Estructura del repositorio
 
-Cada carpeta de juego tiene la misma estructura, así que todos se instalan y se juegan igual.
+    Juegos-VR-MetaQuest/
+    ├── README.md
+    ├── KitComun/
+    │   └── README.md
+    ├── Marvel/
+    │   ├── README.md
+    │   └── assets/icon.webp
+    ├── Dune/
+    │   ├── README.md
+    │   └── assets/icon.webp
+    ├── Arcane/
+    │   ├── README.md
+    │   └── assets/icon.webp
+    └── HTTYD/
+        ├── README.md
+        └── assets/icon.webp
 
-## Descargar y jugar
-Los juegos ya compilados (`.apk` para Meta Quest) se publican en **[Releases](../../releases)**, no dentro del repositorio, porque pesan demasiado para Git.
+La estructura puede ampliarse a medida que se incorporen proyectos Unity, recursos, documentación técnica y compilaciones. Los iconos identifican cada proyecto; su presencia no significa que exista una versión jugable.
 
-1. Entra en **Releases** y abre la versión más reciente.
-2. Descarga el archivo de tu plataforma.
-3. Sigue los pasos de **Instalar** del README de ese juego.
+## Criterios comunes de alcance
 
-## Todos los juegos tienen
+- **Campañas:** cuando el juego se organiza en campañas, el objetivo general es de 10 a 15 misiones por campaña.
+- **NPC:** menos de 30 personajes no jugadores en total por juego. Las criaturas no se cuentan automáticamente como NPC.
+- **Plataforma:** Meta Quest 2, Meta Quest 3 y Meta Quest 3S.
+- **Realidad virtual:** experiencias diseñadas como juegos VR nativos, no como adaptaciones de pantalla plana.
+- **Estado:** los documentos distinguen entre diseño acordado, trabajo pendiente e implementación comprobada.
 
-- **Todo en español:** textos, menús, guías y voces.
-- **Personajes robot:** cada personaje del fandom es un robot con su ropa, su personalidad y su forma de moverse.
-- **Paredes de verdad:** las gafas detectan las paredes de tu habitación y el juego coloca sus paredes encima, así que puedes apoyarte sin miedo. Además, las paredes del juego no se atraviesan.
-- **Coger y mover objetos** con las manos o con los mandos.
-- **Detecta si andas de verdad o con el stick:** si caminas por la habitación, el juego te sigue; si usas el stick, puede activar el modo anti-mareo.
-- **Controles y movimientos propios:** cada juego se juega distinto (volar en dragón, pilotar una nave, poderes...).
+Las reglas comunes son límites de planificación, no prueba de que los sistemas estén construidos.
 
-- **Guía del primer arranque:** la primera vez que abres el juego te enseña los controles, el objetivo y los ajustes. Puedes volver a verla desde el menú.
-- **Ajustes de comodidad:**
-  - volumen de música y efectos;
-  - idioma;
-  - calidad gráfica;
-  - en VR, además: giro suave o por saltos, altura y modo anti-mareo.
+## Tecnologías previstas
 
-## Skills para las IA
-El repo trae 31 skills de desarrollo de videojuegos de [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) (licencia Apache 2.0). Son manuales que las IA leen solas cuando les pides algo de juegos, y un **router** elige cuáles tocan.
+Los proyectos utilizan como base prevista Unity 6 LTS, C#, OpenXR y XR Interaction Toolkit. La configuración y los sistemas concretos pueden variar según las necesidades de cada juego. Consulta el README individual antes de asumir que una función, paquete o ajuste es compartido.
 
-| Carpeta | La usan |
-|---|---|
-| `.claude/skills/` | Claude Code y GitHub Copilot (VS Code) |
-| `.agents/skills/` | Codex (ChatGPT) |
+## Kit común
 
-Qué hay:
-- **Router:** detecta que el proyecto es de Unity y elige las skills.
-- **Unity:** C#, físicas, animación, Input System, NavMesh, ScriptableObjects, compilación y tamaño del `.apk`.
-- **Disciplinas:**
-  - sensación de juego (*game feel*), diseño de niveles, IA de enemigos y aliados;
-  - diálogos, cámara, controles, físicas, audio, interfaz y guardado;
-  - generación procedural, shaders, rendimiento y creación de assets.
-- **Géneros:** shooter, RPG, puzles y supervivencia.
-- **Flujo de trabajo:** prototipo rápido y documentación del juego.
+La carpeta [KitComun](KitComun/README.md) documenta posibles componentes reutilizables. Solo se incorporarán como sistemas comunes aquellos que sean compatibles con los cuatro diseños. No se presupone que estén implementados ni que todos los juegos necesiten las mismas opciones.
 
-No hace falta llamarlas: pide lo que quieras («haz que el robot de Jinx camine con su estilo») y la IA carga la skill adecuada. **Son generales de videojuegos, no de VR**: para las paredes reales, las manos y el anti-mareo está el `KitComun`.
+## Compilaciones
 
-## Herramientas
-- **Unity 6 LTS** con Android Build Support (para Meta Quest)
-- **VS Code** con GitHub Copilot
-- **Claude** y **ChatGPT** para el código, las guías, las ideas y el lore
+Cuando exista una versión instalable, se podrá publicar en [Releases](../../releases). La documentación de diseño no garantiza que haya APK disponibles.
 
-## Crear un juego nuevo
-1. Copia la carpeta de un juego que no hayas empezado (por ejemplo `Marvel/`) y cámbiale el nombre.
-2. Rellena su `README.md` siguiendo la plantilla que ya trae.
-3. Crea el proyecto de Unity dentro y añade el `KitComun`.
-4. Añade una fila a la tabla de arriba.
+## Recursos de desarrollo
+
+El repositorio puede incluir guías, prompts, skills y documentación de apoyo. Su presencia sirve como material de referencia para el desarrollo y no acredita que una característica esté implementada.
+
+## Propiedad intelectual
+
+Marvel, *Dune*, *Arcane* y *Cómo entrenar a tu dragón*, junto con sus personajes, mundos, criaturas y elementos reconocibles, pertenecen a sus respectivos titulares. Estos proyectos son iniciativas de referencia no oficiales. Cualquier distribución pública o comercial requiere revisar los derechos, licencias y permisos aplicables.
