@@ -1,55 +1,134 @@
 # Arcane VR
 
-Recorre Piltover y Zaun con las Meta Quest.
+Experiencia de realidad virtual para Meta Quest ambientada en el universo de *Arcane*, con dos ciudades explorables, personajes robóticos interactivos y un protagonista personalizable.
 
-## Qué hay
+> **Estado del diseño:** este documento recoge las decisiones de concepto acordadas hasta el 11 de diciembre de 2026. No significa que todas estas funciones estén implementadas todavía en el prototipo.
 
-- **Piltover**: una plaza dorada al atardecer, con la torre del reloj, cúpulas de cobre, farolas hextech y un cristal flotando sobre la fuente.
-- **Taller hextech**: engranajes girando, planos y el núcleo azul en su anillo.
-- **Ascensor**: te subes a la plataforma y te baja a Zaun. Mientras bajas, la luz dorada se convierte en niebla verde.
-- **Zaun**: casas torcidas, tuberías, tanques de química brillando, neones que parpadean y grafitis.
-- **Objetos que se pueden coger**: cristales hextech, herramientas y botes de pintura.
+## Concepto acordado
 
-## Plataforma
+El objetivo es recrear **Piltover y Zaun** como entornos que el usuario pueda explorar e investigar en realidad virtual. Las ciudades tendrán identidad visual, cultural y tecnológica propia.
 
-Meta Quest 2, 3 y 3S. Es una app nativa de realidad virtual: no se abre en el navegador.
+### 1. Recreación de Piltover y Zaun
 
-## Instalar (para jugar)
+La dirección visual parte de referencias 2D: fotografías, vídeos y otros materiales visuales de las ciudades. Esas referencias servirán para estudiar y recrear sus espacios, arquitectura, objetos y ambientación dentro de una experiencia VR.
 
-1. En **[Releases](../../../releases)**, descarga `ArcaneVR.apk`.
-2. Activa el modo desarrollador en las gafas: en la app **Meta Horizon** del móvil, ve a **Dispositivos**, elige tus gafas y entra en **Ajustes del visor › Modo de desarrollador**.
-3. Conecta las gafas al PC por USB-C y, dentro de las gafas, acepta **Permitir depuración USB**.
-4. Arrastra el `.apk` a **Meta Quest Developer Hub** o instálalo con **SideQuest**.
-5. En las gafas, abre **Biblioteca de apps** y, en el desplegable, elige **Orígenes desconocidos**. Ahí está Arcane VR.
+La recreación contemplará, según corresponda a cada ciudad:
 
-## Controles
+- Arquitectura, calles, edificios, interiores y establecimientos.
+- Objetos cotidianos, decoración y elementos propios de sus habitantes.
+- Robots y otros personajes que viven en las ciudades.
+- Cultura, vestimenta y costumbres.
+- Tecnología, maquinaria y dispositivos.
+- Transportes.
+- Armas y herramientas.
+- Iluminación, sonidos y ambiente característicos.
 
-| Mando | Qué hace |
-|---|---|
-| Stick izquierdo | Andar |
-| Stick derecho | Girar |
-| Stick derecho hacia delante | Apuntar; al soltarlo te teletransportas |
-| Gatillo o grip | Coger objetos |
-| Ascensor | Ponte encima de la plataforma y quédate quieto un segundo y medio |
+**Piltover y Zaun deberán sentirse como lugares distintos**, no como una misma ciudad con cambios superficiales de color o iluminación.
 
-## Ajustes
+### 2. Personaje del jugador
 
-Desde el menú del juego (cuando se añada el `KitComun`):
-- volumen;
-- giro suave o por saltos;
-- altura;
-- modo anti-mareo.
+Antes de entrar al mundo, el usuario podrá crear su propio **personaje robot** mediante un creador de personajes.
 
-## Desarrollar
+Al terminar la creación tendrá que decidir:
 
-- **[GUIA.md](GUIA.md)**: crear el proyecto en Unity, configurarlo para Quest, construir el mundo con un botón y generar el `.apk`.
-- **[PROMPTS.md](PROMPTS.md)**: peticiones listas para ChatGPT, Copilot o Claude para añadir cosas nuevas.
+1. **Ciudad de pertenencia:** Piltover o Zaun.
+2. **Ocupación o dedicación:** la actividad que desempeñará dentro de esa ciudad.
+
+Estas elecciones influirán en la experiencia disponible: campaña, actividades, acceso a armas o herramientas e interacciones con los personajes de la ciudad elegida. Los detalles de las ocupaciones y sus consecuencias todavía están por definir.
+
+### 3. Campañas e interacciones según la ciudad
+
+Piltover y Zaun tendrán campañas diferenciadas. La ciudad elegida y la ocupación del personaje condicionarán la experiencia del jugador.
+
+La elección también determinará qué personajes de esa ciudad podrá encontrar y con cuáles podrá interactuar, así como los recursos y equipamiento que tendrá disponibles.
+
+No se han definido todavía los argumentos, misiones, objetivos ni el desarrollo concreto de cada campaña.
+
+### 4. Personajes robóticos interactivos
+
+Los personajes principales aparecerán recreados en versiones robóticas y podrán interactuar con el jugador.
+
+Cada uno deberá conservar una identidad reconocible mediante:
+
+- Personalidad y forma de comportarse diferenciadas.
+- Vestimenta y apariencia inspiradas en el personaje correspondiente.
+- Voz original creada para el juego, con una caracterización propia que evoque su personalidad sin copiar ni imitar directamente la voz de los actores.
+- Respuestas y animaciones acordes con su personalidad.
+
+No serán únicamente modelos de fondo: el usuario podrá acercarse e interactuar con ellos.
+
+### 5. Interacción física con manos
+
+La interacción será una parte central de la experiencia. El jugador controlará las manos robóticas de su avatar mediante seguimiento de manos y/o los controles compatibles de Meta Quest.
+
+Se busca que pueda:
+
+- Abrir y cerrar las manos, señalar, tocar, agarrar y soltar.
+- Coger, mover, examinar y dejar objetos.
+- Abrir y cerrar puertas.
+- Manipular herramientas, mecanismos, máquinas y dispositivos.
+- Recoger, equipar y utilizar armas cuando su personaje y actividad lo permitan.
+- Tocar e interactuar físicamente con los personajes mediante gestos y acciones diseñadas para ello.
+
+Los objetos, puertas, armas y personajes deberán ofrecer respuestas físicas y animaciones coherentes. Las interacciones concretas dependerán de cada elemento del entorno.
+
+### 6. Referencias de estilo e interacción
+
+Se han señalado estas referencias para orientar el diseño de la experiencia:
+
+- **Fist Hand:** referencia para las manos y la interacción física.
+- **Rampage Agents:** referencia para el estilo de interacción y combate en VR.
+- **VRChat:** referencia para avatares, gestos y comunicación/interacción con otros personajes.
+
+Son referencias de estilo y experiencia de uso; no implican copiar sus recursos, diseños ni sistemas.
+
+## Plataforma objetivo
+
+- Meta Quest 2.
+- Meta Quest 3.
+- Meta Quest 3S.
+
+La intención es desarrollar una aplicación nativa de realidad virtual, no una experiencia de navegador.
+
+## Tecnología prevista
+
+El repositorio plantea trabajar con:
+
+- Unity 6 LTS.
+- C#.
+- OpenXR.
+- XR Interaction Toolkit.
+
+La selección y configuración final de los sistemas de seguimiento de manos, físicas, animaciones e interacción se concretará durante el desarrollo.
+
+## Estado del repositorio
+
+El código y los documentos técnicos existentes constituyen una base/prototipo inicial. El concepto descrito arriba recoge el diseño acordado, pero **no debe interpretarse como una lista de funciones ya terminadas o verificadas en el juego**.
+
+Antes de considerar una función completada habrá que implementarla, probarla en las gafas y documentar su estado.
+
+## Instalación (si hay una versión publicada)
+
+1. Consulta **[Releases](../../../releases)** para comprobar si existe una versión instalable.
+2. Si hay un APK publicado, sigue las instrucciones de instalación indicadas para esa versión y dispositivo.
+
+## Desarrollo
+
+- **[GUIA.md](GUIA.md):** guía de creación y configuración del proyecto.
+- **[PROMPTS.md](PROMPTS.md):** prompts de apoyo para ampliar el proyecto.
+
+Estructura de referencia actual:
 
 ```text
 Arcane/
 ├── ArcaneVR/
-│   ├── Editor/ConstructorArcaneVR.cs   El menú «Arcane VR › Construir el mundo»
-│   └── Scripts/                        Ascensor, ambiente por zonas, giros, flotar y neones
+│   ├── Editor/ConstructorArcaneVR.cs
+│   └── Scripts/
 ├── GUIA.md
-└── PROMPTS.md
+├── PROMPTS.md
+└── README.md
 ```
+
+## Nota sobre propiedad intelectual
+
+*Arcane* y sus personajes, diseños y elementos reconocibles pertenecen a sus respectivos titulares. Las referencias visuales y conceptuales sirven para definir el diseño; la publicación o distribución de una recreación que utilice elementos protegidos requeriría las autorizaciones o licencias correspondientes. Los recursos y voces creados para el proyecto deberán ser originales y no presentarse como grabaciones oficiales ni como imitaciones de los actores.
