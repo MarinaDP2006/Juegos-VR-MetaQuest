@@ -1,0 +1,17 @@
+{
+  "name": "MarvelTVA",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Marvel": { "$path": "src/shared" }
+    },
+    "ServerScriptService": {
+      "MarvelServer": { "$path": "src/server" }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "MarvelClient": { "$path": "src/client" }
+      }
+    }
+  }
+}

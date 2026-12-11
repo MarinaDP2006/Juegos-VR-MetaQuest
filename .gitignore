@@ -33,3 +33,8 @@
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Roblox: lugares compilados con Rojo (se generan desde Marvel/roblox/src)
+*.rbxlx
+*.rbxl
+*.rbxlx.lock
