@@ -59,6 +59,8 @@ namespace DuneVR.Herramientas
             robotT.localPosition = new Vector3(0f, 0.16f, 0f);
             robotT.localRotation = Quaternion.Euler(0f, 180f, 0f);
             var robot = robotT.gameObject.AddComponent<RobotHumanoide>();
+            robot.medioCuerpo = true;
+            robot.Reconstruir();
             robotT.gameObject.AddComponent<AnimadorRobot>().accion = AnimadorRobot.Accion.Saludar;
 
             var s = new GameObject("Sistemas");

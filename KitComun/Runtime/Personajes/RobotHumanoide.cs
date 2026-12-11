@@ -9,6 +9,7 @@ namespace KitComun
     ///
     /// Se genera por código al activarse, también en el editor (se ve en la vista Scene sin darle a Play):
     /// esqueleto de 19 huesos, cuerpo de piezas suaves (torso, cabeza con visor, articulaciones) y la ropa del vestuario.
+    /// Puede mostrarse de cuerpo completo o solo de cintura hacia arriba.
     /// Todo se junta en un solo SkinnedMeshRenderer, así que un robot vestido cuesta unas pocas llamadas de dibujo.
     /// Lo generado no se guarda en la escena: se rehace al abrirla. Para moverlo, usa <see cref="AnimadorRobot"/>.
     /// </summary>
@@ -17,6 +18,8 @@ namespace KitComun
     public class RobotHumanoide : MonoBehaviour
     {
         public Vestuario vestuario;
+        [Tooltip("Muestra el robot de cintura hacia arriba. Útil para NPC que se desplazan sin piernas visibles.")]
+        public bool medioCuerpo;
 
         public bool Construido => generado != null;
         public Transform Hueso(Vestuario.Hueso h) => huesos != null ? huesos[(int)h] : null;
@@ -148,6 +151,14 @@ namespace KitComun
             float cad = f ? 1.12f : 1f;
             g.Agregar(M(GeneradorMallas.Torno(new[] { new Vector2(0.10f * w * cad, -0.09f), new Vector2(0.145f * w * cad, -0.03f), new Vector2(0.14f * w * cad, 0.05f), new Vector2(0.105f * w, 0.1f) }, 14, escalaZ: 0.72f)),
                 B(Vestuario.Hueso.Cadera), chasis, Vector3.zero, Quaternion.identity, Vector3.one * s);
+            if (medioCuerpo)
+            {
+                // remate redondeado bajo la cintura: la silueta acaba limpia, como una base flotante, sin hueco abierto
+                g.Agregar(M(GeneradorMallas.Esfera(0.12f * w * cad, 14)), B(Vestuario.Hueso.Cadera), cara,
+                    new Vector3(0f, -0.09f * s, 0f), Quaternion.identity, new Vector3(1f, 0.38f, 0.72f) * s);
+                g.Agregar(M(GeneradorMallas.Anillo(0.118f * w * cad, 0.012f, 0.03f, 0.72f)), B(Vestuario.Hueso.Cadera), ojos,
+                    new Vector3(0f, -0.105f * s, 0f), Quaternion.identity, Vector3.one * s);
+            }
             g.Agregar(M(GeneradorMallas.Torno(new[] { new Vector2(0.095f * w, -0.01f), new Vector2(0.105f * w, 0.06f), new Vector2(0.115f * w, 0.17f) }, 12, escalaZ: 0.72f)),
                 B(Vestuario.Hueso.Columna), juntas, Vector3.zero, Quaternion.identity, Vector3.one * s);
 
@@ -191,14 +202,17 @@ namespace KitComun
                 g.Agregar(M(GeneradorMallas.CajaBiselada(new Vector3(0.024f, 0.07f, 0.07f), 0.009f)), mano, juntas, new Vector3(-lado * 0.004f * s, -0.115f * s, 0.006f * s), Quaternion.Euler(-12f, 0f, 0f), Vector3.one * s);
                 g.Agregar(M(GeneradorMallas.Segmento(0.011f, 0.009f, 0.05f, 8)), mano, chasis, new Vector3(-lado * 0.006f * s, -0.03f * s, 0.04f * s), Quaternion.Euler(-35f, 0f, 0f), Vector3.one * s);
 
-                // pierna: cadera, muslo, rodilla con rodillera, espinilla, tobillo y pie
-                g.Agregar(M(GeneradorMallas.Esfera(0.068f * w, 12)), muslo, juntas, Vector3.zero, Quaternion.identity, Vector3.one * s);
-                g.Agregar(M(GeneradorMallas.Segmento(0.074f * w, 0.056f * w, 0.39f, 12)), muslo, chasis, new Vector3(0f, -0.015f * s, 0f), Quaternion.identity, Vector3.one * s);
-                g.Agregar(M(GeneradorMallas.Esfera(0.052f * w, 10)), pierna, juntas, Vector3.zero, Quaternion.identity, Vector3.one * s);
-                g.Agregar(M(GeneradorMallas.CajaBiselada(new Vector3(0.07f, 0.085f, 0.03f), 0.012f)), pierna, cara, new Vector3(0f, -0.02f * s, 0.05f * w * s), Quaternion.identity, Vector3.one * s);
-                g.Agregar(M(GeneradorMallas.Segmento(0.057f * w, 0.04f * w, 0.38f, 12)), pierna, chasis, new Vector3(0f, -0.015f * s, 0f), Quaternion.identity, Vector3.one * s);
-                g.Agregar(M(GeneradorMallas.Esfera(0.038f, 8)), pie, juntas, Vector3.zero, Quaternion.identity, Vector3.one * s);
-                g.Agregar(M(GeneradorMallas.CajaBiselada(new Vector3(0.095f, 0.06f, 0.24f), 0.02f)), pie, chasis, new Vector3(0f, -0.022f * s, 0.055f * s), Quaternion.identity, Vector3.one * s);
+                if (!medioCuerpo)
+                {
+                    // pierna: cadera, muslo, rodilla con rodillera, espinilla, tobillo y pie
+                    g.Agregar(M(GeneradorMallas.Esfera(0.068f * w, 12)), muslo, juntas, Vector3.zero, Quaternion.identity, Vector3.one * s);
+                    g.Agregar(M(GeneradorMallas.Segmento(0.074f * w, 0.056f * w, 0.39f, 12)), muslo, chasis, new Vector3(0f, -0.015f * s, 0f), Quaternion.identity, Vector3.one * s);
+                    g.Agregar(M(GeneradorMallas.Esfera(0.052f * w, 10)), pierna, juntas, Vector3.zero, Quaternion.identity, Vector3.one * s);
+                    g.Agregar(M(GeneradorMallas.CajaBiselada(new Vector3(0.07f, 0.085f, 0.03f), 0.012f)), pierna, cara, new Vector3(0f, -0.02f * s, 0.05f * w * s), Quaternion.identity, Vector3.one * s);
+                    g.Agregar(M(GeneradorMallas.Segmento(0.057f * w, 0.04f * w, 0.38f, 12)), pierna, chasis, new Vector3(0f, -0.015f * s, 0f), Quaternion.identity, Vector3.one * s);
+                    g.Agregar(M(GeneradorMallas.Esfera(0.038f, 8)), pie, juntas, Vector3.zero, Quaternion.identity, Vector3.one * s);
+                    g.Agregar(M(GeneradorMallas.CajaBiselada(new Vector3(0.095f, 0.06f, 0.24f), 0.02f)), pie, chasis, new Vector3(0f, -0.022f * s, 0.055f * s), Quaternion.identity, Vector3.one * s);
+                }
             }
         }
 
@@ -212,6 +226,7 @@ namespace KitComun
             foreach (var p in v.piezas)
             {
                 if (p == null) continue;
+                if (medioCuerpo && p.tipo == Vestuario.TipoPieza.Botas) continue;
                 var mat = MaterialesRobot.Obtener(p.color, Acabado(p.material));
                 Vector3 d = p.desplazamiento * s;
                 Vector3 e = Vector3.Scale(S, p.escala);
@@ -265,6 +280,7 @@ namespace KitComun
                     case Vestuario.TipoPieza.Capa:
                     {
                         float largo = p.dato > 0f ? p.dato : 0.85f;
+                        if (medioCuerpo) largo = Mathf.Min(largo, 0.3f);
                         g.Agregar(M(GeneradorMallas.Torno(new[] { new Vector2(0.31f * w, -largo), new Vector2(0.26f * w, -largo * 0.55f), new Vector2(0.215f * w, -0.05f), new Vector2(0.205f * w, 0.15f), new Vector2(0.17f * w, 0.26f), new Vector2(0.09f, 0.315f) },
                             18, 62f, 298f, 0.78f, false, true)), H(Vestuario.Hueso.Pecho), mat, d, Quaternion.identity, e);
                         break;
@@ -273,6 +289,7 @@ namespace KitComun
                     case Vestuario.TipoPieza.Tunica:
                     {
                         float largo = p.dato > 0f ? p.dato : 0.85f;
+                        if (medioCuerpo) largo = Mathf.Min(largo, 0.3f);
                         g.Agregar(M(GeneradorMallas.Torno(new[] { new Vector2(0.3f * w, -largo), new Vector2(0.21f * w, -largo * 0.45f), new Vector2(0.165f * w, 0f), new Vector2(0.13f * w, 0.12f) },
                             18, escalaZ: 0.82f, tapar: false, dobleCara: true)), H(Vestuario.Hueso.Cadera), mat, d, Quaternion.identity, e);
                         break;
@@ -292,7 +309,7 @@ namespace KitComun
                         break;
 
                     case Vestuario.TipoPieza.Nervaduras:
-                        Nervaduras(g, mat, w, s, d);
+                        Nervaduras(g, mat, w, s, d, medioCuerpo);
                         break;
 
                     case Vestuario.TipoPieza.Hombreras:
@@ -338,7 +355,7 @@ namespace KitComun
         }
 
         /// <summary>Costillas horizontales del destiltraje: pecho, brazos y piernas.</summary>
-        void Nervaduras(MallaArticulada g, Material mat, float w, float s, Vector3 d)
+        void Nervaduras(MallaArticulada g, Material mat, float w, float s, Vector3 d, bool soloTorso)
         {
             Transform B(Vestuario.Hueso h) => huesos[(int)h];
             var anillo = M(GeneradorMallas.Anillo(1f, 0.08f, 0.16f, 1f, 14));
@@ -354,8 +371,11 @@ namespace KitComun
                 bool izq = lado < 0;
                 for (int i = 0; i < 3; i++) R(B(izq ? Vestuario.Hueso.BrazoI : Vestuario.Hueso.BrazoD), -0.07f - i * 0.06f, (0.049f - i * 0.003f) * w, 1f, 0.09f);
                 for (int i = 0; i < 3; i++) R(B(izq ? Vestuario.Hueso.AntebrazoI : Vestuario.Hueso.AntebrazoD), -0.05f - i * 0.055f, (0.041f - i * 0.003f) * w, 1f, 0.08f);
-                for (int i = 0; i < 4; i++) R(B(izq ? Vestuario.Hueso.MusloI : Vestuario.Hueso.MusloD), -0.08f - i * 0.075f, (0.073f - i * 0.004f) * w, 1f, 0.1f);
-                for (int i = 0; i < 3; i++) R(B(izq ? Vestuario.Hueso.PiernaI : Vestuario.Hueso.PiernaD), -0.1f - i * 0.08f, (0.055f - i * 0.004f) * w, 1f, 0.1f);
+                if (!soloTorso)
+                {
+                    for (int i = 0; i < 4; i++) R(B(izq ? Vestuario.Hueso.MusloI : Vestuario.Hueso.MusloD), -0.08f - i * 0.075f, (0.073f - i * 0.004f) * w, 1f, 0.1f);
+                    for (int i = 0; i < 3; i++) R(B(izq ? Vestuario.Hueso.PiernaI : Vestuario.Hueso.PiernaD), -0.1f - i * 0.08f, (0.055f - i * 0.004f) * w, 1f, 0.1f);
+                }
             }
         }
 

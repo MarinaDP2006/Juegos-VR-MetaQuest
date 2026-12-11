@@ -653,6 +653,7 @@ namespace DuneVR.Herramientas
             rend.velocityScale = 0.04f;
             rend.lengthScale = 2f;
             tormenta.arena = arenaPs;
+            robot.medioCuerpo = true;
 
             var obj = s.AddComponent<ObjetivosPrototipo>();
             obj.objetivos = new[]

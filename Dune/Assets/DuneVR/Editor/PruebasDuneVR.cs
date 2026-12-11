@@ -189,6 +189,9 @@ namespace DuneVR.Herramientas
             foreach (var r in UnityEngine.Object.FindObjectsByType<KitComun.RobotHumanoide>())
             {
                 if (!posiciones.TryGetValue(Nombre(r), out var antes)) continue;
+                var malla = r.GetComponentInChildren<SkinnedMeshRenderer>();
+                if (!r.medioCuerpo || malla == null || malla.sharedMesh.bounds.min.y < 0.4f)
+                    Fallo(r.gameObject.name + " no tiene una silueta de medio cuerpo");
                 float d = Vector3.Distance(antes, r.transform.position);
                 var rut = r.GetComponent<RutinaNPC>();
                 string extra = "";
