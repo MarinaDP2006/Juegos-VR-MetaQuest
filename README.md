@@ -7,7 +7,6 @@ Repositorio de diseño y desarrollo de cuatro experiencias de realidad virtual n
 | --- | --- | --- | --- |
 | Marvel Experience | Marvel Cinematic Universe | Meta Quest 2, 3 y 3S | Diseño documentado |
 | Dune Experience | Películas *Dune* de Denis Villeneuve | Meta Quest 2, 3 y 3S | Diseño documentado |
-| Arcane Experience | Serie *Arcane* | Meta Quest 2, 3 y 3S | Diseño documentado |
 | HTTYD Experience | Películas animadas *Cómo entrenar a tu dragón* | Meta Quest 2, 3 y 3S | Diseño documentado |
 
 Cada README individual recoge el concepto, los sistemas acordados, las decisiones pendientes y la tecnología prevista para ese juego.
@@ -18,7 +17,6 @@ Cada README individual recoge el concepto, los sistemas acordados, las decisione
 - Diseño documentado de los cuatro juegos.
 - Bibliotecas de referencias visuales en los cuatro juegos: `REFERENCIAS_VISUALES.md`.
 - Iconos de cada proyecto en `assets/icon.webp`.
-- Código de prototipo en Arcane (`Arcane/ArcaneVR/`) y en Dune (`Dune/Assets/DuneVR/`, proyecto Unity con URP).
 - 31 skills de desarrollo de juegos en `.agents/skills/` y una copia idéntica en `.claude/skills/`.
 
 **No hay, en `main`:**
@@ -48,20 +46,6 @@ Juegos-VR-MetaQuest/
 │   ├── README.md
 │   ├── REFERENCIAS_VISUALES.md
 │   └── assets/icon.webp
-├── Arcane/
-│   ├── README.md
-│   ├── GUIA.md
-│   ├── PROMPTS.md
-│   ├── REFERENCIAS_VISUALES.md
-│   ├── assets/icon.webp
-│   └── ArcaneVR/
-│       ├── Editor/ConstructorArcaneVR.cs
-│       └── Scripts/
-│           ├── AmbienteZona.cs
-│           ├── Ascensor.cs
-│           ├── Flotar.cs
-│           ├── Girar.cs
-│           └── Parpadeo.cs
 └── HTTYD/
     ├── README.md
     ├── REFERENCIAS_VISUALES.md
