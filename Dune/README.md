@@ -47,13 +47,13 @@ Las tres facciones seleccionables serán:
 - **Casa Atreides.**
 - **Casa Harkonnen.**
 
-Cada facción tendrá una campaña propia de **10 misiones largas**, con **30 misiones principales en total** entre las tres campañas.
+Cada facción tendrá una campaña propia de **entre 10 y 15 misiones**, con **30 a 45 misiones principales en total** entre las tres campañas.
 
 Las campañas compartirán acontecimientos del universo de las películas, pero cada una los presentará desde la perspectiva de su facción. Los objetivos, la participación de los personajes y la experiencia del jugador serán diferentes según la campaña.
 
 ### Estructura de las misiones
 
-- 10 misiones por facción.
+- Entre 10 y 15 misiones por facción.
 - Duración prevista de 30 a 45 minutos por misión.
 - Cada misión tendrá varios objetivos; no se diseñará como una lista de tareas repetitivas.
 - Algunas misiones permitirán explorar libremente antes de cumplir sus objetivos.
@@ -63,7 +63,7 @@ Las campañas compartirán acontecimientos del universo de las películas, pero 
 - El combate aparecerá de forma puntual, cuando corresponda a la facción y al acontecimiento, y con un número reducido de enemigos.
 - Cada campaña tendrá un final diferente, conectado con los acontecimientos de las películas.
 
-El contenido y los objetivos concretos de cada una de las 30 misiones todavía deberán diseñarse. Este README no inventa ni presenta esos detalles como decisiones ya tomadas.
+El contenido y los objetivos concretos de las misiones todavía deberán diseñarse. Este README no inventa ni presenta esos detalles como decisiones ya tomadas.
 
 ## 3. Personaje del jugador
 
@@ -90,7 +90,7 @@ La ocupación determinará las habilidades iniciales. Todas las habilidades esta
 
 El jugador no controlará a Paul, Chani ni a otros personajes de las películas. El único personaje controlado directamente será el creado por el usuario.
 
-Habrá **menos de 40 NPC**, con un máximo previsto de 35. La selección inicial de personajes conocidos incluye:
+Habrá **menos de 30 NPC en total**. La selección inicial de personajes conocidos incluye:
 
 - **Casa Atreides:** Paul Atreides, Jessica, Duke Leto, Gurney Halleck, Duncan Idaho, Thufir Hawat y Dr. Yueh.
 - **Fremen:** Chani, Stilgar, Liet-Kynes, Jamis, Shishakli y Reverend Mother Ramallo.
@@ -98,7 +98,7 @@ Habrá **menos de 40 NPC**, con un máximo previsto de 35. La selección inicial
 - **Imperio:** Shaddam IV, Irulan y Reverend Mother Mohiam.
 - **Bene Gesserit:** Lady Margot Fenring.
 
-También habrá habitantes, trabajadores de especia, soldados y personal de las instalaciones, respetando el límite total de NPC.
+También habrá habitantes, trabajadores de especia, soldados y personal de las instalaciones, siempre dentro del límite total de menos de 30 NPC.
 
 Los personajes tendrán rutinas autónomas, como caminar, trabajar, entrenar y conversar entre ellos. Los diálogos serán predeterminados; no habrá generación libre de conversaciones.
 
@@ -206,7 +206,7 @@ La implementación concreta de físicas, rendimiento, IA de NPC, interacción, g
 
 Este documento describe el **diseño acordado** de DUNE VR. No significa que los escenarios, personajes, campañas, sistemas de supervivencia, vehículos o interacciones estén implementados.
 
-Queda pendiente diseñar en detalle los objetivos y acontecimientos de las 30 misiones, además de desarrollar y probar los sistemas descritos. Las características se marcarán como completadas únicamente después de su implementación y verificación en los visores.
+Queda pendiente diseñar en detalle los objetivos y acontecimientos de las campañas, además de desarrollar y probar los sistemas descritos. Las características se marcarán como completadas únicamente después de su implementación y verificación en los visores.
 
 ## Consideraciones sobre propiedad intelectual
 
