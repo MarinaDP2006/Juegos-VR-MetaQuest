@@ -10,7 +10,7 @@ El juego tendrá tres mundos principales de tamaño medio y con límites de expl
 2. **Asgard.**
 3. **TVA:** centro de gestión, selección de destinos y viajes.
 
-No será un mundo abierto gigantesco. No habrá creador de personaje: el jugador seleccionará un héroe disponible para cada mundo. El menú inicial será 3D e inmersivo y la TVA conectará las distintas campañas.
+No será un mundo abierto gigantesco. No habrá creador de personaje: el jugador seleccionará un héroe disponible para cada campaña. El menú inicial será 3D e inmersivo y la TVA conectará las distintas campañas.
 
 ## 1. Mundos y entornos
 
@@ -53,12 +53,12 @@ Zonas previstas:
 - Territorios montañosos de Jabari.
 - Zonas fronterizas y otros espacios relevantes de Wakanda.
 
-Habrá un máximo de **15 personajes en total** en el entorno. La selección definitiva de NPC queda pendiente; tendrán actividades y rutinas propias.
+Habrá un máximo de **15 personajes en total** en el entorno, incluyendo personajes jugables, NPC y antagonistas. La selección definitiva de NPC queda pendiente; tendrán actividades y rutinas propias.
 
 **Personajes seleccionables:**
-- T'Challa / Black Panther.
-- Shuri.
-- Okoye.
+- **T'Challa**, como Black Panther.
+- **Shuri**, como personaje jugable independiente, no como Black Panther.
+- **Okoye**, miembro de las Dora Milaje.
 
 Se podrán explorar el palacio y el laboratorio, además de utilizar naves y tecnología wakandiana cuando corresponda. El villano principal será **Namor**. Talokan no será una zona explorable independiente. El entorno incluirá fauna característica, vehículos, tecnología, trajes, armas y objetos wakandianos.
 
@@ -152,10 +152,11 @@ Se podrá jugar individualmente o permitir que un segundo jugador se una online 
 
 - Cada jugador controlará un héroe diferente.
 - Las misiones se adaptarán a dos héroes.
-- El cooperativo permitirá completar las campañas más rápidamente y el juego detectará la presencia del segundo jugador para ajustar la experiencia.
+- El juego detectará la presencia del segundo jugador y ajustará la experiencia.
+- El cooperativo permitirá completar las campañas más rápidamente.
 - Cada jugador conservará su propio progreso de campaña.
 
-El cooperativo será para dos jugadores.
+El cooperativo será opcional y para dos jugadores. El modo individual seguirá estando disponible.
 
 ## 7. Inventario y desbloqueables
 
