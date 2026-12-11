@@ -40,3 +40,9 @@ La prueba en Play escribe `informe.txt` y capturas PNG en la carpeta de salida; 
 4. Fuera del finde: el evento de huir del gusano (no el gusano como transporte).
 
 Al acabar cada punto: commit en esta rama, push y un comentario corto en el PR #5 (qué se hizo, qué se probó y qué no).
+
+## Estado a las 16:30 del 11-12-2026 (a Claude se le acabó el límite)
+- Copilot ha escrito, **sin revisar, sin unir y sin probar**, y sin commit: `Editor/ConstructorVisual.cs` (Realismo: cielo, luz del sietch, rocas con textura, polvo, oclusión), `Editor/ConstructorArmas.cs` (ArmasDeFaccion), `Scripts/EscudoHoltzman.cs`, `Scripts/ArmaDeFuego.cs`, `Scripts/RecibeGolpe.cs` y quizá cambios en `Scripts/Arma.cs`. El encargo que se le dio está resumido en «Falta» (puntos 2 y 3).
+- Siguiente paso: revisarlos (que no se herede escala al emparentar el rig, que no se enciendan luces con sombras, nombres de XRI 3), llamar a `Realismo()` y `ArmasDeFaccion()` al final de `ConstructorDuneVR.Construir()` (tras `Navegacion()`), construir y pasar la prueba en Play, añadir comprobaciones en `PruebasDuneVR.cs`, commit, push y comentario en el PR #5.
+- No subas los cambios locales de Nina en `Dune/ProjectSettings` (Graphics, Quality, EditorBuildSettings).
+- Para probar en las Quest hace falta que Nina active el modo desarrollador (app Meta Horizon) y añada a Unity el módulo Android Build Support; luego configurar OpenXR (perfil Meta Quest).
