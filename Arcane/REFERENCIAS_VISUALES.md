@@ -178,3 +178,18 @@ Las imágenes de Arcane encontradas son obras de producción o de artistas y con
 - [Extracto sobre diseño visual de Zaun y vehículos de Piltover — Polygon](https://www.polygon.com/books/486228/netflix-arcane-art-and-making-of-excerpt-book).
 
 **Ubicación prevista para futuras imágenes autorizadas:** `Arcane/assets/referencias/`. El concept art mostrado es externo y no se ha copiado a esa carpeta.
+
+
+### Referencias complementarias de arquitectura y atmósfera
+
+![Arquitectura Art Nouveau](https://commons.wikimedia.org/wiki/Special:FilePath/Art_Nouveau_architecture_buildings.jpg)
+
+- [Art Nouveau architecture buildings — Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Art_Nouveau_architecture_buildings.jpg). Referencia arquitectónica CC BY-SA 3.0/GFDL para estudiar ornamentación, hierro y verticalidad. Usar solo como apoyo formal para Piltover, no copiar edificios concretos.
+
+![Ciudad industrial nocturna](https://commons.wikimedia.org/wiki/Special:FilePath/Industrial_city_at_night.jpg)
+
+- [Industrial city at night — Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Industrial_city_at_night.jpg). Fotografía de Paolo Neo, dominio público. Referencia de densidad industrial, siluetas y luz nocturna; no representa literalmente Zaun.
+
+### Precaución de estilo
+
+Estas fotografías reales son referencias de materiales, composición y luz. El resultado debe conservar la identidad pictórica, las formas y el diseño de producción de Arcane; no sustituirlos por una ciudad industrial genérica.
