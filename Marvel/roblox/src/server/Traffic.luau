@@ -19,7 +19,23 @@ function Traffic.start(NY: any, count: number)
 		local dir = rng:NextNumber() < 0.5 and 1 or -1
 		-- Se circula por la derecha: el carril depende del sentido
 		local lane = dir * 3.4
-		local m = NY.taxi(folder, CFrame.new(), false)
+		-- Coches realistas de ServerStorage/ModelosCoches si los hay; si no, taxis
+		local models = game:GetService("ServerStorage"):FindFirstChild("ModelosCoches")
+		local m: Model
+		if models and #models:GetChildren() > 0 then
+			local list = models:GetChildren()
+			m = list[rng:NextInteger(1, #list)]:Clone()
+			for _, d in m:GetDescendants() do
+				if d:IsA("BaseScript") then
+					d:Destroy()
+				elseif d:IsA("BasePart") then
+					d.Anchored = true
+				end
+			end
+			m.Parent = folder
+		else
+			m = NY.taxi(folder, CFrame.new(), false)
+		end
 		table.insert(cars, {
 			model = m,
 			alongX = alongX,

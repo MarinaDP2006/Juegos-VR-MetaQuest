@@ -1,39 +1,44 @@
 -- Civiles de Nueva York que pasean por las aceras alrededor de las manzanas.
 -- Sin IA generativa: rutas fijas. Cuentan para el límite de < 30 NPC del juego.
-local Players = game:GetService("Players")
 
 local Civilians = {}
 
 local WALK_ANIM = "rbxassetid://507777826" -- animación de andar R15 por defecto de Roblox
-local SKIN = {
-	Color3.fromRGB(255, 220, 190), Color3.fromRGB(234, 184, 146), Color3.fromRGB(198, 140, 100),
-	Color3.fromRGB(150, 98, 66), Color3.fromRGB(105, 70, 50), Color3.fromRGB(70, 48, 36),
-}
-local CLOTHES = {
-	Color3.fromRGB(40, 44, 60), Color3.fromRGB(90, 30, 34), Color3.fromRGB(60, 70, 50),
-	Color3.fromRGB(150, 140, 120), Color3.fromRGB(30, 30, 30), Color3.fromRGB(70, 90, 120),
-}
+
+-- Sin muñecos de Roblox: los NPC salen SOLO de modelos realistas que se guardan
+-- en ServerStorage/ModelosNPC (personas con Humanoid de la Tienda de creadores,
+-- sin scripts). Si la carpeta está vacía, no aparece nadie.
+local ServerStorage = game:GetService("ServerStorage")
+
+local function templates(): { Model }
+	local list = {}
+	local folder = ServerStorage:FindFirstChild("ModelosNPC")
+	if folder then
+		for _, m in folder:GetChildren() do
+			if m:IsA("Model") and m:FindFirstChildOfClass("Humanoid") then
+				table.insert(list, m)
+			end
+		end
+	end
+	return list
+end
 
 local function makeCivilian(rng: Random, parent: Instance): Model?
-	local desc = Instance.new("HumanoidDescription")
-	local skin = SKIN[rng:NextInteger(1, #SKIN)]
-	local top = CLOTHES[rng:NextInteger(1, #CLOTHES)]
-	local legs = CLOTHES[rng:NextInteger(1, #CLOTHES)]
-	desc.HeadColor = skin
-	desc.LeftArmColor = top
-	desc.RightArmColor = top
-	desc.TorsoColor = top
-	desc.LeftLegColor = legs
-	desc.RightLegColor = legs
-	desc.HeightScale = rng:NextNumber(0.95, 1.08)
-	desc.BodyTypeScale = 0.3
-	desc.ProportionScale = 1
-	local ok, npc = pcall(function()
-		return Players:CreateHumanoidModelFromDescription(desc, Enum.HumanoidRigType.R15)
-	end)
-	if not ok then
-		warn("[Marvel] No se pudo crear un civil:", npc)
+	local list = templates()
+	if #list == 0 then
 		return nil
+	end
+	local npc = list[rng:NextInteger(1, #list)]:Clone()
+	-- Seguridad: ningún script de modelos descargados se ejecuta
+	for _, d in npc:GetDescendants() do
+		if d:IsA("BaseScript") then
+			d:Destroy()
+		end
+	end
+	for _, d in npc:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Anchored = false
+		end
 	end
 	npc.Name = "Civil"
 	npc.Parent = parent
