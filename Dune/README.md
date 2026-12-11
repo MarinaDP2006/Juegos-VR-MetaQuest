@@ -1,97 +1,191 @@
 # DUNE VR
 
-Experiencia de realidad virtual para Meta Quest ambientada en el universo de *Dune*, centrada en explorar Arrakis, sobrevivir en el desierto, conocer sus facciones e interactuar con sus personajes, tecnología y vehículos.
+Experiencia de realidad virtual nativa para Meta Quest ambientada en el universo cinematográfico de *Dune* de Denis Villeneuve. El juego se centra en explorar Arrakis, sobrevivir en el desierto, conocer sus facciones e interactuar físicamente con personajes, objetos, tecnología y vehículos.
 
-## Concepto acordado
+Este documento recoge el **diseño acordado**. No afirma que las funciones descritas estén ya implementadas o probadas.
 
-El objetivo es recrear **Arrakis** como un mundo explorable en realidad virtual. El jugador podrá crear su propio personaje, elegir su procedencia y función, relacionarse con distintas facciones, realizar misiones, sobrevivir a las condiciones del planeta y participar en actividades que incluyen exploración, pilotaje y combate.
+## Concepto general
 
-La experiencia combinará exploración a pie, desplazamiento mediante vehículos, supervivencia, interacción física y misiones vinculadas a las facciones.
+El jugador crea un personaje propio y elige una de tres facciones: **Fremen, Casa Atreides o Casa Harkonnen**. La elección determina la campaña, la base, la ocupación, el equipamiento, las habilidades y la perspectiva desde la que se viven los acontecimientos.
 
-### 1. Recreación del universo
+Habrá tres campañas diferentes, conectadas por acontecimientos compartidos del universo de las películas, pero con objetivos, experiencias y finales propios para cada facción.
 
-La recreación de Arrakis contemplará:
+El juego no será un MMO ni tendrá cooperativo online. Se desarrollará en zonas delimitadas y detalladas de Arrakis, no como una recreación gigantesca de mundo abierto.
 
-- **Desiertos y dunas:** grandes extensiones de arena, formaciones rocosas y zonas de difícil acceso.
-- **Entornos naturales:** montañas rocosas, zonas habitadas y otros paisajes característicos del planeta.
-- **Sietches y asentamientos Fremen.**
-- **Ciudades, palacios y territorios imperiales**, con arquitectura e identidad propias.
-- **Especia melange**, fauna, flora y otros recursos del planeta.
-- **Gusanos de arena**, con presencia y comportamiento acordes con el entorno.
-- **Vehículos y ornithópteros**, además de otros medios de transporte que correspondan.
-- **Tecnología y objetos** propios de las distintas culturas y facciones.
+## 1. Arrakis y sus localizaciones
 
-Los espacios deberán permitir la exploración a pie y el desplazamiento mediante vehículos, y transmitir las condiciones extremas y la identidad visual de Arrakis.
+La dirección visual y ambiental tomará como referencia las películas *Dune* (2021) y *Dune: Parte Dos* (2024).
 
-### 2. Personaje del jugador
+Se contemplan ocho grandes zonas:
 
-Antes de comenzar, el usuario podrá crear su propio personaje mediante un creador de personajes. La personalización incluirá:
+1. **Arrakeen:** ciudad, espacios de gobierno y zonas vinculadas a las distintas Casas.
+2. **Sietch Tabr:** asentamiento Fremen y sus espacios comunitarios y funcionales.
+3. **Cañones rocosos:** rutas, escondites y pasos entre formaciones rocosas.
+4. **Mar de dunas:** desierto abierto, desplazamientos a pie y encuentros con gusanos.
+5. **Campos de especia:** zonas de recolección y operaciones de extracción.
+6. **Instalaciones Harkonnen:** puestos de control, maquinaria y zonas de explotación de especia.
+7. **Refugios del desierto:** cuevas y refugios naturales.
+8. **Zona de aterrizaje:** llegada y salida de transportes y ornithópteros.
 
-- Apariencia física.
-- Vestimenta y accesorios.
-- **Procedencia o afiliación:** Fremen, Casa Atreides, Casa Harkonnen u otra facción que se incorpore al diseño.
-- **Ocupación o función:** por ejemplo, explorador, guerrero, piloto o miembro de una Casa.
-- Equipamiento y habilidades relacionados con las elecciones realizadas.
+No todas las zonas estarán disponibles de la misma manera en cada campaña. El acceso dependerá de la facción y de los acontecimientos del juego.
 
-La procedencia y la ocupación influirán en el equipamiento, las habilidades y la experiencia del jugador. Los efectos concretos de cada elección se definirán durante el diseño de las facciones, ocupaciones y misiones.
+### Bases de las facciones
 
-### 3. Facciones y personajes
+Cada facción tendrá **una única base propia**. No habrá una base común entre campañas.
 
-Aparecerán Paul Atreides, Chani, Jessica, Stilgar, Duncan Idaho y otros personajes relevantes de las distintas facciones del universo.
+- **Fremen:** Sietch Tabr.
+- **Casa Atreides:** instalaciones de la Casa en Arrakeen.
+- **Casa Harkonnen:** fortaleza e instalaciones de control en Arrakeen.
 
-Cada personaje deberá contar con:
+Desde la base correspondiente se podrán gestionar las misiones, el equipamiento y los viajes. También será el lugar desde el que se podrá guardar manualmente y repetir misiones.
 
-- Personalidad y comportamientos diferenciados.
-- Apariencia y vestimenta inspiradas en las películas.
-- Interacciones físicas con el jugador.
-- Conversaciones contextuales relacionadas con la misión asignada y la situación en la que se encuentre el jugador.
-- Voces originales creadas para el juego, sin imitar directamente las voces de los actores de las películas.
+## 2. Facciones y campañas
 
-Los personajes deberán participar en la experiencia y reaccionar de forma coherente con su facción, personalidad y contexto.
+Las tres facciones seleccionables serán:
 
-### 4. Supervivencia en Arrakis
+- **Fremen.**
+- **Casa Atreides.**
+- **Casa Harkonnen.**
 
-La supervivencia será una parte de la experiencia. Incluirá:
+Cada facción tendrá una campaña propia de **10 misiones largas**, con **30 misiones principales en total** entre las tres campañas.
 
-- Gestión del agua.
-- Uso del traje destilador y sus mecanismos.
-- Protección frente al calor.
-- Protección y respuesta ante tormentas de arena.
-- Recolección de especia y otros recursos.
-- Exploración de zonas peligrosas.
-- Encuentros con gusanos de arena.
-- Búsqueda y utilización de refugios para sobrevivir en el desierto.
+Las campañas compartirán acontecimientos del universo de las películas, pero cada una los presentará desde la perspectiva de su facción. Los objetivos, la participación de los personajes y la experiencia del jugador serán diferentes según la campaña.
 
-Los sistemas de supervivencia deberán integrarse en la exploración y las misiones, y aprovechar la interacción física propia de la realidad virtual.
+### Estructura de las misiones
 
-### 5. Actividades y jugabilidad
+- 10 misiones por facción.
+- Duración prevista de 30 a 45 minutos por misión.
+- Cada misión tendrá varios objetivos; no se diseñará como una lista de tareas repetitivas.
+- Algunas misiones permitirán explorar libremente antes de cumplir sus objetivos.
+- La dificultad será fija y fácil.
+- Las misiones completadas podrán repetirse desde la base.
+- La exploración y la supervivencia serán el centro de la experiencia.
+- El combate aparecerá de forma puntual, cuando corresponda a la facción y al acontecimiento, y con un número reducido de enemigos.
+- Cada campaña tendrá un final diferente, conectado con los acontecimientos de las películas.
+
+El contenido y los objetivos concretos de cada una de las 30 misiones todavía deberán diseñarse. Este README no inventa ni presenta esos detalles como decisiones ya tomadas.
+
+## 3. Personaje del jugador
+
+El jugador creará su propio personaje. La personalización incluirá:
+
+- Rostro.
+- Cuerpo.
+- Pelo.
+- Edad.
+
+No habrá selección ni grabación de voz y el juego no necesitará acceso al micrófono. La vestimenta dependerá de la facción elegida. Durante la experiencia VR, la representación visible del jugador se centrará en sus manos.
+
+### Ocupaciones
+
+Se podrá elegir una de estas tres ocupaciones:
+
+- **Explorador.**
+- **Piloto.**
+- **Guerrero.**
+
+La ocupación determinará las habilidades iniciales. Todas las habilidades estarán disponibles al máximo desde el inicio: no habrá progresión de estadísticas ni mejoras de habilidades durante las campañas.
+
+## 4. Personajes no jugables (NPC)
+
+El jugador no controlará a Paul, Chani ni a otros personajes de las películas. El único personaje controlado directamente será el creado por el usuario.
+
+Habrá **menos de 40 NPC**, con un máximo previsto de 35. La selección inicial de personajes conocidos incluye:
+
+- **Casa Atreides:** Paul Atreides, Jessica, Duke Leto, Gurney Halleck, Duncan Idaho, Thufir Hawat y Dr. Yueh.
+- **Fremen:** Chani, Stilgar, Liet-Kynes, Jamis, Shishakli y Reverend Mother Ramallo.
+- **Casa Harkonnen:** Barón Harkonnen, Feyd-Rautha, Glossu Rabban y Piter de Vries.
+- **Imperio:** Shaddam IV, Irulan y Reverend Mother Mohiam.
+- **Bene Gesserit:** Lady Margot Fenring.
+
+También habrá habitantes, trabajadores de especia, soldados y personal de las instalaciones, respetando el límite total de NPC.
+
+Los personajes tendrán rutinas autónomas, como caminar, trabajar, entrenar y conversar entre ellos. Los diálogos serán predeterminados; no habrá generación libre de conversaciones.
+
+En determinadas misiones, algunos NPC podrán acompañar al jugador. Mantendrán cierta distancia y actuarán mediante comportamientos predeterminados, sin mantener conversaciones libres con el jugador durante el acompañamiento.
+
+Las apariencias y vestimentas tomarán como referencia las películas. Las voces serán originales y no imitarán directamente las voces de los actores.
+
+## 5. Supervivencia en Arrakis
+
+La supervivencia ambiental formará parte de la exploración y las misiones.
+
+- **Agua:** estará disponible por defecto. No habrá sistema de obtención, consumo ni gestión de agua.
+- **Traje destilador:** estará disponible y no necesitará mantenimiento. Si recibe daños durante un ataque, se reparará automáticamente al cabo de unos segundos.
+- **Calor:** el jugador deberá tener en cuenta las condiciones del desierto y buscar protección cuando corresponda.
+- **Tormentas de arena:** serán acontecimientos ambientales que afectarán a la exploración.
+- **Especia:** se podrá encontrar y recolectar en las zonas correspondientes.
+- **Refugios:** se podrán utilizar refugios naturales y espacios protegidos.
+- **Gusanos de arena:** habrá encuentros programados en misiones y encuentros aleatorios.
+
+### Gusanos de arena
+
+Los encuentros aleatorios dependerán de cómo se pise la arena y de la intensidad de las pisadas. El jugador tendrá que aprender el movimiento rítmico que le enseñen personajes como Paul o Chani para desplazarse por las dunas con cuidado.
+
+Según la facción, el jugador aprenderá a evitar los gusanos o tendrá la posibilidad de montarlos. Habrá una experiencia específica para aprender la opción que corresponda a su facción. No se asigna aquí una capacidad concreta a cada facción más allá de esa regla general, hasta que se detalle su diseño.
+
+## 6. Actividades, vehículos y movimiento
 
 La experiencia incluirá:
 
-- Exploración a pie por Arrakis.
-- Desplazamiento mediante vehículos.
-- Pilotaje de ornithópteros.
-- Desplazamiento por las dunas.
-- Interacción con la cultura, los asentamientos y la tecnología Fremen.
-- Entrenamiento y combate, con enseñanzas que podrán proceder de la Casa Atreides, los Fremen u otra facción.
-- Misiones vinculadas a las distintas facciones.
-- Posibilidad de montar gusanos de arena si el jugador ha elegido pertenecer a la Casa Atreides.
+- Explorar Arrakis a pie.
+- Caminar y correr; el desplazamiento mediante joystick permitirá correr.
+- Trepar y escalar.
+- Recolectar especia.
+- Explorar asentamientos y zonas naturales.
+- Pilotar ornithópteros.
+- Montar gusanos de arena cuando corresponda a la facción.
 
-El entrenamiento y las posibilidades del jugador estarán relacionados con su procedencia, facción y ocupación. Los detalles de las misiones, el sistema de combate y las condiciones concretas para acceder a cada actividad quedan pendientes de desarrollo.
+Los ornithópteros estarán disponibles para utilizarse sin tener que desbloquearlos mediante misiones específicas. No habrá otros vehículos terrestres definidos; la otra forma de desplazamiento especial será montar un gusano cuando esté permitido.
 
-### 6. Interacción física en VR
+## 7. Armas y equipamiento
 
-La interacción será una parte esencial de la experiencia. El jugador utilizará manos físicas en realidad virtual para:
+El equipamiento se podrá cambiar libremente desde la base de la facción.
 
-- Manipular objetos, herramientas y armas.
-- Utilizar el traje destilador y sus mecanismos.
-- Recoger especia y otros recursos.
-- Pilotar vehículos y ornithópteros.
-- Manipular controles, puertas y mecanismos.
-- Interactuar mediante gestos con los personajes.
-- Participar en sistemas de combate adaptados a VR.
+Las armas previstas incluyen:
 
-Las acciones deberán tener respuestas visuales, físicas y de animación coherentes con lo que el jugador hace. Los controles de pilotaje, supervivencia y combate se diseñarán específicamente para que puedan utilizarse en realidad virtual.
+- Cuchillos crys.
+- Espadas.
+- Armas de proyectiles.
+- Armamento Harkonnen.
+
+La disponibilidad y presentación del equipamiento respetarán la facción elegida y el contexto de la campaña.
+
+## 8. Interacción física en VR e inventario
+
+La interacción se realizará mediante los mandos de Meta Quest. Los objetos se podrán:
+
+- Recoger y agarrar.
+- Soltar.
+- Lanzar.
+- Manipular físicamente.
+
+El inventario utilizará una mochila o un dispositivo situado en la muñeca. Desde ahí se podrán seleccionar armas, herramientas y objetos para hacerlos aparecer en las manos del jugador.
+
+También se manipularán físicamente los controles de los vehículos, los mecanismos, las puertas y los objetos que formen parte de las actividades.
+
+## 9. Guardado
+
+Habrá un único sistema de guardado dentro del propio juego, sin varios espacios independientes para crear partidas separadas por facción.
+
+- **Guardado automático:** al completar objetivos y misiones.
+- **Guardado manual:** desde la base de la facción.
+
+El sistema conservará el progreso de la partida en curso.
+
+## 10. Audio e idioma
+
+- Audio espacial.
+- Música ambiental diferente según la zona.
+- Idioma del juego: español.
+
+No se prevé acceso al micrófono ni uso de voz del jugador.
+
+## 11. Posición y comodidad en VR
+
+El juego detectará automáticamente si el usuario está sentado o de pie y ajustará la experiencia a esa posición. La altura se adaptará a los ajustes del visor.
+
+No se ha previsto un menú adicional de opciones de comodidad o accesibilidad para movimiento, altura o mareo.
 
 ## Plataforma objetivo
 
@@ -99,24 +193,25 @@ Las acciones deberán tener respuestas visuales, físicas y de animación cohere
 - Meta Quest 3.
 - Meta Quest 3S.
 
-La intención es desarrollar una aplicación nativa de realidad virtual, no una experiencia de navegador.
+Será una experiencia VR nativa, no un modo tradicional de pantalla plana.
 
 ## Tecnología prevista
 
-La tecnología y las herramientas de desarrollo todavía están por concretar.
+- Unity 6 LTS.
+- OpenXR.
+
+La implementación concreta de físicas, rendimiento, IA de NPC, interacción, guardado y compatibilidad deberá probarse en los dispositivos objetivo.
 
 ## Estado del proyecto
 
-Este documento recoge el **diseño acordado** para DUNE VR. No significa que los escenarios, facciones, personajes, sistemas de supervivencia, vehículos o interacciones estén ya implementados o probados.
+Este documento describe el **diseño acordado** de DUNE VR. No significa que los escenarios, personajes, campañas, sistemas de supervivencia, vehículos o interacciones estén implementados.
 
-Antes de considerar una característica terminada habrá que desarrollarla, probarla en las gafas y documentar su estado. Quedan por concretar, entre otros aspectos, las facciones adicionales disponibles, las ocupaciones, el equipamiento y las habilidades de cada elección, las misiones y los detalles de los sistemas de supervivencia y combate.
+Queda pendiente diseñar en detalle los objetivos y acontecimientos de las 30 misiones, además de desarrollar y probar los sistemas descritos. Las características se marcarán como completadas únicamente después de su implementación y verificación en los visores.
 
-## Instalación (si hay una versión publicada)
+## Consideraciones sobre propiedad intelectual
 
-1. Consulta **[Releases](../../../releases)** para comprobar si existe una versión instalable.
-2. Si hay un APK publicado, sigue las instrucciones de instalación indicadas para esa versión y dispositivo.
+*Dune*, sus personajes, nombres, diseños, escenarios y otros elementos protegidos pertenecen a sus respectivos titulares. La distribución pública de un juego que utilice propiedad intelectual protegida requiere las autorizaciones y licencias correspondientes. Las voces originales no eliminan la necesidad de obtener permisos sobre los elementos protegidos que se utilicen.
 
-## Desarrollo
+## Instalación
 
-- **GUIA.md:** guía de creación y configuración del proyecto.
-- **PROMPTS.md:** prompts de apoyo para ampliar el proyecto.
+Consulta **[Releases](../../../releases)** para comprobar si existe una versión instalable. No se afirma que haya un APK publicado mientras no exista una Release verificable.
