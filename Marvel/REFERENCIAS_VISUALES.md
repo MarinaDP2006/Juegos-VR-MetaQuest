@@ -215,3 +215,16 @@ Estas imágenes se muestran desde sus fuentes originales. La fotografía de Nuev
 - Consultar únicamente obras relacionadas con Asgard y la dirección MCU; no descargar ni redistribuir arte sin permiso.
 
 **Ubicación prevista para futuras imágenes autorizadas:** `Marvel/assets/referencias/`. Las imágenes enlazadas aquí no se han copiado a esa carpeta.
+
+
+### Referencias geográficas adicionales para Asgard y Wakanda
+
+![Cascada Múlafossur en las Islas Feroe](https://commons.wikimedia.org/wiki/Special:FilePath/M%C3%BAlafossur1.jpg)
+
+- [Múlafossur, Islas Feroe — Wikimedia Commons](https://commons.wikimedia.org/wiki/File:M%C3%BAlafossur1.jpg). Fotografía de Ekrem Canli, CC BY-SA 4.0. Referencia de caída de agua, acantilado y escala natural; útil para estudiar composición de cascadas y paisaje, no como localización de Wakanda.
+
+![Cascada en bosque oscuro](https://commons.wikimedia.org/wiki/Special:FilePath/Waterfall_hidden_in_dark_forest_foliage.jpg)
+
+- [Waterfall hidden in dark forest foliage — Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Waterfall_hidden_in_dark_forest_foliage.jpg). Fotografía de Jozef020, CC BY-SA 4.0. Referencia de vegetación densa, contraste y agua; no sustituye el arte oficial de Wakanda.
+
+**Asgard:** para montañas, piedra y escala nórdica, usar [Faroe Islands — Wikimedia Commons](https://commons.wikimedia.org/wiki/File:FaroeIslands.jpg) como referencia geográfica secundaria. No convertir paisajes reales en nuevas zonas del juego.
