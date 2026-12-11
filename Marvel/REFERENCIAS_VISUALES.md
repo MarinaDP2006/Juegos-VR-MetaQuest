@@ -184,3 +184,34 @@ Usar nombres descriptivos en minúsculas, sin espacios ni tildes. Las carpetas s
 ## 9. Derechos y uso
 
 Los enlaces sirven para estudiar diseño y dirección artística. No incorporar fotogramas, arte conceptual, fotografías promocionales ni diseños de terceros al repositorio público sin licencia o permiso. Crear assets originales y comprobar los derechos antes de distribuir el juego.
+
+
+## 11. Galería visual inicial (imágenes y referencias verificadas)
+
+Estas imágenes se muestran desde sus fuentes originales. La fotografía de Nueva York tiene licencia CC BY-SA 4.0; las referencias oficiales de Marvel se enlazan para consulta y no se redistribuyen en este repositorio.
+
+### Nueva York — skyline nocturno
+
+![Skyline nocturno de Nueva York](https://upload.wikimedia.org/wikipedia/commons/4/42/New_York_City_Skyline_at_night.jpg)
+
+- Autor: Jerry Steinfield. Licencia: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- Fuente: [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:New_York_City_Skyline_at_night.jpg).
+- Uso: distribución de luces urbanas, densidad del skyline y lectura nocturna. No representa literalmente una localización del juego.
+
+### Wakanda — referencia oficial de ambiente
+
+- [Black Panther / Wakanda — imagen publicada por Marvel's Avengers](https://pbs.twimg.com/media/E6mAnQpVgAI8lRn.jpg). [Publicación original](https://x.com/PlayAvengers/status/1416804977788342272).
+- Uso: relación entre vegetación, cascadas, arquitectura y escala. Imagen protegida; no copiar al repositorio ni usar como textura.
+
+### TVA — referencia de diseño de producción
+
+- [Interior de la TVA en Loki](https://img.netzwelt.de/dw1200_dh900_sw0_sh0_sx0_sy0_sr4x3_nu2/picture/original/2021/06/gigantische-zentrale-tva-loki-309465.jpeg).
+- Fuente editorial: [Netzwelt — explicación visual de la TVA](https://www.netzwelt.de/serien/loki/190198-loki-erklaert-nachschlagewerk-mcu-serie-disney-plus.html).
+- Uso: escala interior, repetición arquitectónica y paleta retroinstitucional. Imagen protegida; solo referencia enlazada.
+
+### Asgard
+
+- [Ryan Meinerding — portfolio](https://www.artstation.com/ryanmeinerding) y [Andrew Kim — Thor: The Dark World](https://www.andrewkimart.com/thor-the-dark-world).
+- Consultar únicamente obras relacionadas con Asgard y la dirección MCU; no descargar ni redistribuir arte sin permiso.
+
+**Ubicación prevista para futuras imágenes autorizadas:** `Marvel/assets/referencias/`. Las imágenes enlazadas aquí no se han copiado a esa carpeta.
