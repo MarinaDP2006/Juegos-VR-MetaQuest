@@ -1,40 +1,51 @@
-# HTTYD Experience · Catálogo de imágenes
+# HTTYD EXPERIENCE · Instrucciones para Muse
 
-Referencias exclusivamente de las películas animadas de *Cómo entrenar a tu dragón*. No utilizar la adaptación live-action como referencia visual. Las fotografías de paisajes reales sirven solo como inspiración geográfica y de materiales.
+## Encargo
 
-## 1. Berk
+Busca en Internet **imágenes reales ya existentes** que sirvan como referencias visuales para desarrollar este videojuego VR. No generes imágenes con IA, no crees más documentos y no cambies el diseño del juego. Descarga los archivos de imagen y organízalos dentro de esta carpeta `HTTYD/img/`, en las subcarpetas indicadas.
 
-- **Concept art de Berk y la aldea** — [HTTYD Wiki: Isle of Berk / Development Gallery](https://howtotrainyourdragon.fandom.com/wiki/Gallery:Isle_of_Berk_(Franchise)_/_Development). Incluye conceptos de aldea, costa, playas, muelles, casas y vistas desde el mar. Comprobar derechos antes de reutilizar.
-- **Paisaje costero y acantilados** — [Wikimedia Commons: Faroe Islands](https://commons.wikimedia.org/wiki/Category:Faroe_Islands). Fotografías de referencia de costas, acantilados y vegetación; descargar solo imágenes con licencia compatible.
-- **Cascadas y costa** — [Múlafossur, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:M%C3%BAlafossur,_Faroe_Islands.jpg). Revisar atribución/licencia en la ficha.
+La dirección artística debe ser **realista y cinematográfica, inspirada exclusivamente en las películas animadas de Cómo entrenar a tu dragón**. No utilices la adaptación live-action como referencia. Las imágenes de paisajes reales son referencias secundarias para estudiar geografía, relieve, vegetación, costas, materiales y luz; los diseños de dragones, personajes y escenarios deben proceder de las películas animadas.
 
-## 2. Isla Melodía
+## Qué buscar y dónde guardarlo
 
-- **Acantilados, formaciones rocosas y costa** — [Wikimedia Commons: Faroe Islands](https://commons.wikimedia.org/wiki/Category:Faroe_Islands). Seleccionar imágenes de costa rocosa y relieve; son referencias de paisaje real, no escenarios literales.
-- **Vegetación y bosques** — [Wikimedia Commons: Temperate forests](https://commons.wikimedia.org/wiki/Category:Temperate_forests). Comprobar licencia individual.
+1. **Berk** → `Berk/`
+   - Aldea vikinga, casas, Gran Salón, puerto y barcos.
+   - Arena de entrenamiento, bosques, montañas, cuevas, acantilados, playas y zonas de anidación.
+   - Vistas generales de la isla, costa y asentamiento.
+   - Inspiración paisajística secundaria: Islas Feroe e Irlanda del Norte, sin copiar lugares literalmente.
 
-## 3. Isla de los Dragones
+2. **Isla Melodía** → `Isla_Melodia/`
+   - Formas de costa, acantilados, formaciones rocosas y vegetación propias de la isla.
+   - Vistas generales y zonas diferenciadas de Berk.
+   - Busca primero arte conceptual de la película animada cuando exista.
 
-- **Paisajes agrestes, montañas y cuevas** — [Wikimedia Commons: Mountains](https://commons.wikimedia.org/wiki/Category:Mountains), [Caves](https://commons.wikimedia.org/wiki/Category:Caves) y [Sea cliffs](https://commons.wikimedia.org/wiki/Category:Sea_cliffs). Descargar imágenes con licencia compatible.
-- **Concept art de la trilogía animada** — [HTTYD Wiki: galerías de desarrollo](https://howtotrainyourdragon.fandom.com/wiki/Category:Development). Usar como índice de búsqueda visual y verificar la procedencia de cada archivo.
+3. **Isla de los Dragones** → `Isla_Dragones/`
+   - Montañas, cuevas, hábitats, zonas de anidación y paisajes agrestes.
+   - Vistas generales y referencias de entorno propias de la película animada.
 
-## 4. Dragones
+4. **Dragones** → `Dragones/`
+   - Referencias de las 10-15 especies seleccionables acordadas para el juego.
+   - Busca vistas completas, perfil, cabeza, alas, cola, patas, textura, colores y escala.
+   - Organiza por especie y por las siete clases oficiales: Strike, Tracker, Sharp, Boulder, Tidal, Mystery y Stoker.
+   - Incluye referencias de dragones salvajes y del dragón vinculado cuando corresponda.
+   - No inventes especies ni mezcles diseños live-action.
 
-- **Diseños y siluetas de dragones animados** — [HTTYD Wiki: Dragon Species](https://howtotrainyourdragon.fandom.com/wiki/Category:Dragon_Species). Índice para localizar especies y diseños de las películas; imágenes protegidas o con licencias de comunidad según ficha.
-- **Clases oficiales de dragones** — [HTTYD Wiki: Dragon Classes](https://howtotrainyourdragon.fandom.com/wiki/Category:Dragon_Classes). Usar para organizar referencias por las siete clases: Strike, Tracker, Sharp, Boulder, Tidal, Mystery y Stoker.
+5. **Personajes vikingos** → `Personajes_Vikingos/`
+   - Hipo, Astrid, Patán, Brutacio, Brutilda, Bocón, Estoico, Valka, Eret y Drago.
+   - Busca apariencia, vestuario, accesorios, equipo y siluetas de las películas animadas.
 
-## 5. Personajes, vestuario y objetos vikingos
+6. **Barcos y monturas** → `Barcos_Monturas/`
+   - El barco utilizado para viajes entre islas.
+   - Monturas y accesorios de dragón confirmados.
+   - No añadas vehículos ni accesorios inventados.
 
-- **Diseños de personajes animados** — [HTTYD Wiki: Character galleries](https://howtotrainyourdragon.fandom.com/wiki/Category:Character_Galleries). Consultar diseños de las películas animadas; comprobar derechos.
-- **Construcción vikinga, barcos y herramientas** — [Wikimedia Commons: Viking ships](https://commons.wikimedia.org/wiki/Category:Viking_ships) y [Viking Age clothing](https://commons.wikimedia.org/wiki/Category:Viking_Age_clothing). Referencia histórica secundaria, no sustituye los diseños de las películas.
+## Reglas de búsqueda y descarga
 
-## Clasificación recomendada dentro de esta carpeta
-
-- `Berk/` — aldea, Gran Salón, puerto, arena, bosques, montañas, cuevas y playas.
-- `Isla_Melodia/` — costa, acantilados, formaciones, vegetación y zonas propias.
-- `Isla_Dragones/` — montañas, cuevas, hábitats y zonas de anidación.
-- `Dragones/` — una subcarpeta por especie y clase.
-- `Personajes_Vikingos/` — personajes, vestuario y equipo.
-- `Barcos_Monturas/` — barco, monturas y accesorios confirmados.
-
-**Filtro obligatorio:** solo películas animadas. Excluir imágenes de la película live-action, aunque aparezcan mezcladas en resultados de búsqueda. Las galerías de fans no garantizan permiso de redistribución.
+- **Filtro obligatorio: películas animadas solamente.** Excluye la película live-action y sus diseños, aunque aparezcan mezclados en los resultados.
+- Prioriza material oficial de las películas animadas, arte de producción y portfolios de artistas para consulta visual. Comprueba los derechos de cada imagen.
+- Como el repositorio es público, **no subas fotogramas, concept art ni imágenes protegidas por copyright sin permiso de redistribución**. Para esas imágenes, deja el enlace a la fuente y anota titular/derechos; no copies el archivo.
+- Para fotografías abiertas y archivos descargables, guarda autor, URL original y licencia comprobada en `CREDITOS.md` dentro de cada subcarpeta. No inventes licencias.
+- No uses imágenes generadas por IA, fan art que contradiga las películas, duplicados ni imágenes con marcas de agua.
+- Usa nombres descriptivos, por ejemplo `berk_viking_village_panorama.jpg` o `dragon_species_profile_name.jpg`.
+- No modifiques ningún README general, documento de diseño ni código. Trabaja únicamente dentro de `HTTYD/img/`.
+- Al terminar, informa cuántas imágenes descargaste, cuáles quedaron solo como enlaces por copyright y qué categorías siguen sin referencias suficientes.

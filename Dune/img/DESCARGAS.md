@@ -1,46 +1,53 @@
-# Dune Experience · Catálogo de imágenes
+# DUNE EXPERIENCE · Instrucciones para Muse
 
-Referencias de las películas de Denis Villeneuve (*Dune*, 2021; *Dune: Part Two*, 2024) y fotografías abiertas para estudiar paisajes, materiales y escala. Los fotogramas y diseños oficiales son material protegido: se enlazan como referencia, no como archivos redistribuibles.
+## Encargo
 
-## 1. Arrakis y mar de dunas
+Busca en Internet **imágenes reales ya existentes** que sirvan como referencias visuales para desarrollar este videojuego VR. No generes imágenes con IA, no crees más documentos y no cambies el diseño del juego. Descarga los archivos de imagen y organízalos dentro de esta carpeta `Dune/img/`, en las subcarpetas indicadas.
 
-- **Dunas, desierto y tormentas** — [Wikimedia Commons: Sand dunes](https://commons.wikimedia.org/wiki/Category:Sand_dunes). Descargar fotografías con licencia compatible.
-- **Paisaje de Wadi Rum** — [Pexels: Wadi Rum](https://www.pexels.com/search/wadi%20rum/). Fotografías del paisaje jordano usado como referencia de localización; comprobar condiciones de la licencia Pexels.
-- **Fotogramas y escenarios de Arrakis** — [Dune (2021): galería de imágenes](https://dune.fandom.com/wiki/Category:Images_from_Dune_(2021_film)). Material de fans/fotogramas protegidos: consulta visual, no redistribuir.
+La dirección artística es **realista y cinematográfica**, inspirada exclusivamente en *Dune* (2021) y *Dune: Part Two* (2024), dirigidas por Denis Villeneuve. Las imágenes deben ayudar a estudiar la escala, composición, luz, materiales, arquitectura, vestuario, maquinaria, vehículos y criaturas de Arrakis.
 
-## 2. Arrakeen y arquitectura
+## Qué buscar y dónde guardarlo
 
-- **Palacio, ciudad y espacio urbano** — [Galería de imágenes de Dune (2021)](https://dune.fandom.com/wiki/Category:Images_from_Dune_(2021_film)). Incluye imágenes identificadas como Arrakeen y su palacio; consultar en la página.
-- **Concept art de Arrakeen** — [Ron Miller · Dune production archive](https://www.duneinfo.com/arrakis/ron-miller). Archivo de fotografías de producción y arte previo de la adaptación de Dune; revisar los créditos y permisos de cada imagen.
+1. **Arrakis y paisaje** → `Arrakis_Paisaje/`
+   - Mar de dunas, desierto abierto, horizontes y formaciones rocosas.
+   - Tormentas de arena, polvo, luz solar intensa, sombras y refugios.
+   - Fotografías reales de Wadi Rum y otros paisajes desérticos como referencias secundarias, no como sustitutos de Arrakis.
 
-## 3. Sietch Tabr, refugios y cañones
+2. **Arrakeen** → `Arrakeen/`
+   - Ciudad, palacio/centro de gobierno y arquitectura monumental.
+   - Instalaciones Atreides y zonas bajo control Harkonnen.
+   - Interiores, patios, murallas, hangares y zonas de aterrizaje.
 
-- **Fremen y asentamientos** — [Dune (2021): galería de imágenes](https://dune.fandom.com/wiki/Category:Images_from_Dune_(2021_film)). Buscar imágenes de Fremen, refugios y cuevas.
-- **Cuevas y formaciones rocosas reales** — [Wikimedia Commons: Caves](https://commons.wikimedia.org/wiki/Category:Caves) y [Wikimedia Commons: Canyons](https://commons.wikimedia.org/wiki/Category:Canyons). Descargar desde cada ficha individual y comprobar licencia.
+3. **Sietch Tabr** → `Sietch_Tabr/`
+   - Asentamiento Fremen, entradas, espacios comunitarios y almacenamiento.
+   - Cuevas, refugios, cañones y rutas rocosas.
+   - Materiales, iluminación interior y soluciones arquitectónicas integradas en la roca.
 
-## 4. Especia y maquinaria de extracción
+4. **Especia y maquinaria** → `Especia_Maquinaria/`
+   - Campos de especia y operaciones de recolección.
+   - Cosechadoras, carryalls, maquinaria industrial y equipos de extracción.
+   - Escala de maquinaria frente a personas y gusanos.
 
-- **Cosechadoras y operaciones de especia** — [Dune Wiki: imágenes de Dune (2021)](https://dune.fandom.com/wiki/Category:Images_from_Dune_(2021_film)). Incluye cosechadoras, carryalls y escenas de extracción; material protegido, solo referencia.
-- **Arte de producción y modelos** — [Ron Miller · Dune behind the scenes](https://www.duneinfo.com/arrakis/ron-miller). Incluye estudios de modelos y maquinaria de producción.
+5. **Ornithópteros** → `Ornithopteros/`
+   - Diseño exterior, alas, cabina, interior, aterrizaje y hangares.
+   - Diferentes ángulos y escalas de los ornithópteros de las películas.
 
-## 5. Ornithópteros y vehículos
+6. **Gusanos de arena** → `Gusanos/`
+   - Anatomía, boca, anillos, textura, escala y aparición en la arena.
+   - Comparaciones de tamaño con personas, vehículos y dunas.
 
-- **Ornithópteros de las películas** — [Dune Wiki: Images of ornithopters](https://dune.fandom.com/wiki/Category:Images_of_ornithopters). Incluye vistas, cabinas, alas y modelos de las películas; usar como referencia visual.
-- **Diseño de producción** — [Ron Miller · Dune archive](https://www.duneinfo.com/arrakis/ron-miller). Consultar los estudios de modelos y diseños.
+7. **Facciones y vestuario** → `Facciones_Vestuario/`
+   - Fremen, Casa Atreides, Casa Harkonnen y Corrino.
+   - Trajes destiladores, capas, uniformes, armaduras, armas y accesorios.
+   - Separar por facción cuando sea posible.
 
-## 6. Gusanos de arena
+## Reglas de búsqueda y descarga
 
-- **Shai-Hulud en las películas** — [Dune Wiki: Images from Dune (2021)](https://dune.fandom.com/wiki/Category:Images_from_Dune_(2021_film)) y [Dune Wiki: Images of the Deep Desert](https://dune.fandom.com/wiki/Category:Images_of_the_Deep_desert). Material protegido, solo referencia.
-- **Documentación de diseño cinematográfico** — [Art Directors Guild: presentación de Dune](https://assets.adg.org/media/submissions/2021-12-20_13-45-05/DUNE_ADG_PV_Presentation_v4.pdf). PDF de diseño de producción; consultar condiciones antes de reutilizar imágenes.
-
-## Clasificación recomendada dentro de esta carpeta
-
-- `Arrakis_Paisaje/` — dunas, tormentas, horizonte, rocas.
-- `Arrakeen/` — ciudad, palacio, instalaciones.
-- `Sietch_Tabr/` — asentamiento, interiores, refugios.
-- `Especia_Maquinaria/` — campos, cosechadoras, carryalls.
-- `Ornithopteros/` — vehículos, cabinas, alas, hangares.
-- `Gusanos/` — anatomía, escala, apariciones en arena.
-- `Facciones_Vestuario/` — Fremen, Atreides, Harkonnen y Corrino.
-
-**Licencias:** las galerías de fans y los fotogramas de las películas no equivalen a material libre. Para incorporar imágenes al repositorio público, usar fotografías abiertas o material con permiso explícito.
+- Prioriza material de las dos películas de Villeneuve y fotografías de referencia con licencia abierta.
+- Busca imágenes de alta resolución, sin marcas de agua y con suficiente detalle.
+- Como el repositorio es público, **no subas fotogramas, concept art ni imágenes protegidas por copyright sin permiso de redistribución**. Para esas imágenes, deja el enlace a la fuente y anota titular/derechos; no copies el archivo.
+- Para cada archivo descargable, crea o actualiza `CREDITOS.md` en su subcarpeta con autor, URL original y licencia comprobada. No inventes licencias.
+- Evita imágenes de otras adaptaciones de Dune si no corresponden a la dirección visual acordada, fan art inconsistente, duplicados y renders genéricos de ciencia ficción.
+- Usa nombres descriptivos, por ejemplo `arrakis_dune_field_wide.jpg`.
+- No modifiques ningún README general, documento de diseño ni código. Trabaja únicamente dentro de `Dune/img/`.
+- Al terminar, informa cuántas imágenes descargaste, cuáles quedaron solo como enlaces por copyright y qué categorías siguen sin referencias suficientes.
