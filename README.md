@@ -52,6 +52,27 @@ Los juegos ya compilados (`.apk` para Meta Quest) se publican en **[Releases](..
   - calidad gráfica;
   - en VR, además: giro suave o por saltos, altura y modo anti-mareo.
 
+## Skills para las IA
+
+El repo trae 31 skills de desarrollo de videojuegos de [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) (licencia Apache 2.0). Son manuales que las IA leen solas cuando les pides algo de juegos, y un **router** elige cuáles tocan.
+
+| Carpeta | La usan |
+|---|---|
+| `.claude/skills/` | Claude Code y GitHub Copilot (VS Code) |
+| `.agents/skills/` | Codex (ChatGPT) |
+
+Qué hay:
+- **Router:** detecta que el proyecto es de Unity y elige las skills.
+- **Unity:** C#, físicas, animación, Input System, NavMesh, ScriptableObjects, compilación y tamaño del `.apk`.
+- **Disciplinas:**
+  - sensación de juego (*game feel*), diseño de niveles, IA de enemigos y aliados;
+  - diálogos, cámara, controles, físicas, audio, interfaz y guardado;
+  - generación procedural, shaders, rendimiento y creación de assets.
+- **Géneros:** shooter, RPG, puzles y supervivencia.
+- **Flujo de trabajo:** prototipo rápido y documentación del juego.
+
+No hace falta llamarlas: pide lo que quieras («haz que el robot de Jinx camine con su estilo») y la IA carga la skill adecuada. **Son generales de videojuegos, no de VR**: para las paredes reales, las manos y el anti-mareo está el `KitComun`.
+
 ## Herramientas
 
 - **Unity 6 LTS** con Android Build Support (para Meta Quest)
