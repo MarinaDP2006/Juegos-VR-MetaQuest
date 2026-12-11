@@ -174,3 +174,28 @@ No utilizar como referencias el material promocional, fotogramas, modelos o arte
 ## 11. Derechos y uso
 
 Las películas, personajes, dragones y diseños reconocibles pertenecen a sus titulares. No subir fotogramas, arte conceptual ni imágenes de terceros al repositorio público sin licencia. Utilizar las fuentes para estudiar principios visuales y crear assets originales inspirados exclusivamente en las películas animadas.
+
+
+## 12. Galería visual inicial (paisaje reutilizable y referencias de animación)
+
+### Paisaje costero — referencia geográfica
+
+![Tindhólmur y Gáshólmur en las Islas Feroe](https://upload.wikimedia.org/wikipedia/commons/c/cc/Tindholmur_and_Gasholmur%2C_Faroe_Islands.jpg)
+
+- Fotografía: Erik Christensen, publicada en Wikimedia Commons por Arne List.
+- Licencia: [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) y GFDL.
+- Fuente: [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Tindholmur_and_Gasholmur,_Faroe_Islands.jpg).
+- Uso: siluetas de islotes, acantilados, mar y escala costera. Inspiración geográfica, no escenario literal ni imagen de película.
+
+### Berk y las películas animadas
+
+- [Shine Studio — secuencia de la película animada](https://www.shinestudio.com/project-pages/film/how-to-train-your-dragon-film-sequence).
+- [Cartoon Brew — evolución de la animación de la trilogía](https://www.cartoonbrew.com/interviews/interview-dean-deblois-and-simon-otto-talk-about-the-animation-evolution-in-how-to-train-your-dragon-trilogy-185385.html).
+- [Búsqueda visual de arte conceptual de la trilogía animada](https://www.google.com/search?tbm=isch&q=DreamWorks+How+to+Train+Your+Dragon+animated+concept+art).
+
+### Dragones animados
+
+- [Búsqueda visual de diseños de dragones de las películas animadas](https://www.google.com/search?tbm=isch&q=How+to+Train+Your+Dragon+animated+dragon+designs).
+- Utilizar las películas animadas como fuente primaria de proporciones, siluetas y coloración. Excluir material live-action.
+
+**Ubicación prevista para futuras imágenes autorizadas:** `HTTYD/assets/referencias/`. La fotografía geográfica se muestra desde Wikimedia Commons; no se han copiado fotogramas ni arte protegido de DreamWorks.
