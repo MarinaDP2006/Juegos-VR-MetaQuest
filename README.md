@@ -85,6 +85,16 @@ Las reglas comunes son límites de planificación, no prueba de que los sistemas
 ## Tecnologías previstas
 Los proyectos utilizan como base prevista Unity 6 LTS, C#, OpenXR y XR Interaction Toolkit. La configuración y los sistemas concretos pueden variar según las necesidades de cada juego. Consulta el README individual antes de asumir que una función, paquete o ajuste es compartido. La interacción prevista se basa en los mandos de Meta Quest y manos virtuales. No se presupone hand tracking ni micrófono como funciones comunes.
 
+## Estilo de interacción y visualización
+
+Referencia principal para interactuar en VR: **First Hand, de Meta**.
+
+- Es inspiración de interacción, física y visión, no una copia de su funcionamiento.
+- Andar, tocar, coger objetos con las manos e interactuar con robots como los de First Hand.
+- No se busca aspecto de personas reales ni estilo Roblox barato.
+- Estilo visual: Arcane y Marvel, animación estilo Arcane (Marvel también estilo Marvel Rivals); Dune y HTTYD, visualización como First Hand.
+- Los cuatro juegos comparten esa forma de interactuar y de verse en VR, como el tutorial First Hand, pero son juegos, no un tutorial.
+
 ## Kit común
 La carpeta `KitComun/` documenta posibles componentes reutilizables. Solo se incorporarán como sistemas comunes aquellos que sean compatibles con los cuatro diseños. No se presupone que estén implementados ni que todos los juegos necesiten las mismas opciones. `KitComun/` es un paquete local de Unity que cada juego enlaza desde su `Packages/manifest.json` (`"com.marinadp.kitcomun": "file:../../KitComun"`), sin copiarlo dentro del juego. Dune ya lo enlaza; su código está sin probar en visor.
 

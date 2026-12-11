@@ -2,6 +2,14 @@
 
 Esta carpeta documenta componentes que podrían reutilizarse entre los cuatro proyectos VR. **No significa que estos componentes estén programados, integrados o probados.** Antes de convertir una propuesta en código compartido, hay que comprobar que encaja con los requisitos de Marvel Experience, Dune Experience, Arcane Experience y HTTYD Experience.
 
+## Cómo quiero que sean los juegos
+
+- Inspiración: **First Hand, de Meta**, para cómo se siente interactuar en VR.
+- Qué coger de First Hand: andar, tocar, agarrar objetos con las manos, interactuar, física y visión en primera persona.
+- Qué NO hacer: no copiar First Hand, no hacer un First Hand de cada juego. Cada juego es su propio mundo, con su historia, sus personajes y su estilo.
+- Parecido, no igual: que al interactuar se sienta parecido, pero que cada juego se vea y se juegue como él mismo. Arcane y Marvel, animación estilo Arcane; Dune y HTTYD, visualización como First Hand.
+- Los robots de First Hand son la referencia para interactuar y agarrar, no una regla de que todos los personajes sean robots.
+
 ## Criterios para compartir componentes
 
 - Reutilizar infraestructura técnica, no imponer mecánicas o características a todos los juegos.
@@ -28,6 +36,7 @@ Estos nombres son propuestas de organización, no nombres de scripts o prefabs y
 No se incluirán como sistemas universales:
 
 - **Paredes reales o escaneo de habitaciones:** no forman parte de los requisitos confirmados de todos los juegos.
+- **Personajes robot:** ninguno de los cuatro proyectos comparte esa premisa como personajes. Los robots de First Hand solo son referencia de cómo interactuar y agarrar, no para convertir a los personajes en robots.
 - **Detección de caminar físicamente:** cada juego tiene su propio esquema de movimiento; no se presupone un detector común.
 - **Hand tracking:** la interacción prevista se basa en mandos y manos virtuales; no se debe asumir seguimiento de manos.
 - **Micrófono:** no es una función universal y algunos diseños lo descartan expresamente.
