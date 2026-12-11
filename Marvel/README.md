@@ -22,7 +22,7 @@ Recreación de localizaciones vistas en las películas del MCU. La selección de
 - Chrysler Building.
 - Brooklyn Bridge.
 
-La lista definitiva y el nivel de detalle se concretarán durante la producción. El entorno tendrá calles, edificios e interiores explorables; los interiores tendrán menos de tres plantas. Habrá **menos de 30 NPC simultáneos en el entorno**, incluyendo civiles y personajes no jugables; también habrá tráfico, vehículos y transporte público. Ultrón y Doctor Doom tendrán bases o territorios propios.
+La lista definitiva y el nivel de detalle se concretarán durante la producción. El entorno tendrá calles, edificios e interiores explorables; los interiores tendrán menos de tres plantas. Habrá tráfico, vehículos y transporte público. El límite global será de **menos de 30 NPC en total para todo el juego**, no por ciudad o entorno. Ultrón y Doctor Doom tendrán bases o territorios propios.
 
 **Héroes seleccionables:**
 - Los Vengadores.
@@ -44,7 +44,7 @@ Zonas previstas:
 - Territorios montañosos de Jabari.
 - Zonas fronterizas y otros espacios relevantes de Wakanda.
 
-Habrá un máximo de **15 personajes en total** en el entorno, incluyendo personajes jugables, NPC y antagonistas. La selección definitiva de NPC queda pendiente; tendrán actividades y rutinas propias.
+Habrá un máximo de **15 personajes en total** en el entorno, incluyendo personajes jugables, NPC y antagonistas. La selección definitiva de NPC queda pendiente; tendrán actividades y rutinas programadas.
 
 **Personajes seleccionables:**
 - **T'Challa**, como Black Panther.
@@ -63,7 +63,7 @@ Zonas previstas:
 - Mazmorras.
 - Patio de entrenamiento.
 
-El pueblo tendrá NPC con rutinas y actividades. También aparecerán los Tres Guerreros y un número reducido de habitantes. Se mantendrá el límite general de menos de 30 NPC simultáneos por entorno.
+El pueblo tendrá NPC con rutinas y actividades programadas. También aparecerán los Tres Guerreros y un número reducido de habitantes, respetando el límite global de menos de 30 NPC para todo el juego.
 
 **Personajes seleccionables:** Thor y Loki.
 Thanos aparecerá únicamente en determinadas misiones. Odin será antagonista en la campaña de Loki. No se visitarán otros reinos ni se añadirán criaturas, fauna o ejércitos ajenos a lo definido.
@@ -78,7 +78,7 @@ Zonas previstas:
 - Sala temporal.
 - Acceso al Árbol.
 
-Habrá un máximo de cinco analistas aleatorios. Loki y Mobius serán NPC interactivos. La TVA no será un mundo de combate, no tendrá villano ni acontecimientos especiales. Se aplicará el límite general de menos de 30 NPC simultáneos por entorno.
+Habrá un máximo de cinco analistas aleatorios. Loki y Mobius serán NPC interactivos. La TVA no será un mundo de combate, no tendrá villano ni acontecimientos especiales. Se aplicará el límite global de menos de 30 NPC para todo el juego.
 
 Desde la TVA se podrá:
 - Elegir destino y campaña.
@@ -97,12 +97,12 @@ Cada héroe jugable tendrá una campaña personalizada y diferenciada, con misio
 - La dificultad será fija y estará adaptada a cada campaña.
 - Las decisiones afectarán únicamente al final de la campaña.
 
-Los acompañantes controlados por IA podrán luchar, hablar, reaccionar y acompañar al jugador de forma autónoma cuando la misión lo requiera.
+Los acompañantes podrán luchar, hablar, reaccionar y acompañar al jugador mediante **comportamientos y respuestas programados**, cuando la misión lo requiera. No utilizarán inteligencia artificial generativa ni mantendrán conversaciones libres generadas por IA.
 
 ## 3. Personajes e interacciones
-Los personajes tendrán rutinas autónomas y contextuales: caminar, trabajar, entrenar, conversar y desplazarse por sus ubicaciones.
+Los personajes tendrán rutinas programadas y contextuales: caminar, trabajar, entrenar, conversar y desplazarse por sus ubicaciones.
 
-Los diálogos serán predeterminados, no generados libremente. Cambiarán según el héroe elegido, las acciones del jugador, los acontecimientos en tiempo real y las interacciones anteriores. Los personajes recordarán acciones e interacciones previas, pero no habrá memoria de regalos.
+Los diálogos serán predeterminados. Cambiarán según el héroe elegido, las acciones del jugador, los acontecimientos previstos en el juego y las interacciones anteriores. Los personajes recordarán acciones e interacciones previas, pero no habrá memoria de regalos. No habrá diálogos generados por inteligencia artificial ni conversaciones libres con modelos de IA.
 
 Las relaciones y la afinidad respetarán las relaciones canónicas del MCU y variarán según el héroe seleccionado. No se busca animación facial detallada ni animación corporal compleja, pero sí animaciones básicas para rutinas, desplazamientos y acciones. No habrá escenas cinemáticas tradicionales dentro de VR.
 
@@ -162,7 +162,7 @@ Será una experiencia VR nativa. No habrá modo tradicional de pantalla plana.
 - OpenXR.
 - XR Interaction Toolkit.
 
-La arquitectura de red, sincronización cooperativa, IA de personajes, físicas y sistemas de guardado se concretarán durante el desarrollo.
+La arquitectura de red, sincronización cooperativa, comportamientos programados de personajes, físicas y sistemas de guardado se concretarán durante el desarrollo. El juego no incorporará IA generativa, chatbots ni generación automática de diálogos.
 
 ## Instalación
 Consulta **[Releases](../../../releases)** para comprobar si existe una versión instalable. No se afirma que haya un APK publicado mientras no exista una Release verificable.
