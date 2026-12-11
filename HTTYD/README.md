@@ -1,102 +1,237 @@
-# Cómo entrenar a tu dragón VR
+# HTTYD EXPERIENCE
 
-Experiencia de realidad virtual para Meta Quest ambientada en el universo de *Cómo entrenar a tu dragón*, centrada en explorar el mundo vikingo, descubrir y entrenar dragones, realizar misiones e interactuar físicamente con el entorno.
+Experiencia de realidad virtual nativa para Meta Quest ambientada exclusivamente en el universo cinematográfico animado de *Cómo entrenar a tu dragón*. El juego combina exploración de islas, vínculo con un único dragón, vuelo, misiones e interacción física con el entorno.
 
-## Concepto acordado
+## 1. Concepto general
 
-El objetivo es recrear **la isla de Berk y hasta dos islas adicionales** en una experiencia VR explorable. El jugador podrá crear su propio personaje vikingo, conocer a los personajes principales, descubrir distintas especies de dragones y establecer vínculos con ellos para entrenarlos y volar.
+El jugador crea un vikingo originario de Berk y desarrolla su aventura a través de **tres campañas**, una por cada isla: Berk, Isla Melodía e Isla de los Dragones. Las tres islas están disponibles desde el principio y se puede viajar entre ellas durante la exploración.
 
-La experiencia combinará exploración, interacción física, entrenamiento de dragones, desplazamiento a pie y vuelo.
+La experiencia es individual. No incluye cooperativo, reproducción de dragones ni sistemas de progresión por niveles.
 
-### 1. Recreación del mundo
+## 2. Mundo y localizaciones
 
-El mundo incluirá:
-- **Isla de Berk:** casas, puerto, herrería, arena de entrenamiento y otros espacios característicos.
-- **Entornos naturales:** montañas, bosques, cuevas, acantilados, costas y paisajes del océano.
-- **Otras islas:** se incorporarán como máximo dos islas adicionales. Se investigarán los territorios del universo de *Cómo entrenar a tu dragón* para escoger las dos opciones más adecuadas para la exploración y las actividades del juego. Sus nombres y características concretas quedan pendientes de selección.
-- **Dragones:** al menos 20 especies diferentes, con características físicas, habilidades y comportamientos propios. No se busca llenar el mundo con cientos de dragones repetidos, sino ofrecer variedad reconocible entre especies.
-- **Elementos vikingos:** barcos, herramientas, armas, alimentos, construcciones y objetos cotidianos.
+### Berk
 
-Los escenarios deberán reflejar la identidad de cada isla y permitir recorrerlos tanto a pie como volando sobre un dragón.
+Berk será la isla principal: de tamaño mediano y con zonas delimitadas. Pertenece al archipiélago Bárbarico y tendrá una identidad visual inspirada en los paisajes de las películas animadas.
 
-### 2. Personaje del jugador
+Incluirá:
+- Aldea vikinga.
+- Arena de entrenamiento.
+- Puerto.
+- Gran Salón.
+- Bosques.
+- Montañas.
+- Cuevas.
+- Acantilados.
+- Playas.
+- Zonas de anidación de dragones.
 
-Antes de comenzar, el usuario podrá crear su propio **personaje vikingo** mediante un creador de personajes. La personalización contemplará:
-- Apariencia física.
+Berk tendrá variaciones meteorológicas y ciclos de día y noche. No se plantea un sistema de estaciones.
+
+### Islas adicionales
+
+Las otras dos islas serán:
+- **Isla Melodía.**
+- **Isla de los Dragones.**
+
+Tendrán dimensiones algo menores que Berk, aunque conservarán espacios suficientes para explorar. Cada una contará con sus propias especies de dragones, habitantes, vegetación y entorno. Su clima será normal y no tendrá variaciones meteorológicas dinámicas.
+
+El océano no será una zona de exploración libre: se utilizará para desplazarse entre las tres islas. Los viajes estarán disponibles desde el principio y se realizarán mediante dragón o mediante **un mismo barco**, que será siempre el transporte marítimo del jugador.
+
+La dirección ambiental tomará como referencia visual los paisajes de las Islas Feroe y de Irlanda del Norte, sin convertir esas localizaciones reales en escenarios literales del juego.
+
+## 3. Personaje y ocupaciones
+
+El jugador creará un personaje vikingo propio, siempre originario de Berk. El creador permitirá personalizar todos los elementos acordados:
+- Rostro, cuerpo y complexión.
+- Pelo y edad.
+- Género.
 - Vestimenta y accesorios.
-- **Procedencia o lugar de pertenencia:** Berk o una de las dos islas adicionales.
-- **Ocupación:** por ejemplo, entrenador, explorador o jinete.
 
-La procedencia y la ocupación formarán parte de la identidad del personaje dentro del mundo. Los detalles concretos de cada ocupación y sus posibles efectos en las misiones todavía deberán definirse.
+El protagonista no tendrá voz ni diálogos hablados. Se comunicará mediante respuestas y gestos predeterminados.
 
-### 3. Dragones
+Se podrá elegir una de estas tres ocupaciones:
+- Entrenador de dragones.
+- Explorador.
+- Jinete de dragones.
 
-Los dragones serán uno de los elementos centrales de la experiencia. El jugador podrá:
-- Encontrar y descubrir diferentes especies.
-- Observar sus características y comportamientos.
-- Acercarse a ellos e interactuar físicamente.
-- Acariciarlos y alimentarlos para ganarse su confianza.
-- Establecer esa confianza mediante la alimentación y las interacciones previstas, sin convertirlo en un proceso de espera artificial.
-- Entrenarlos y desarrollar un vínculo con ellos.
-- Montarlos y volar, con controles adaptados a la realidad virtual.
+La ocupación determinará las habilidades iniciales y modificará la forma de jugar, pero no desbloqueará campañas ni cambiará las misiones disponibles. Se elige al crear el personaje y no se cambia durante la partida. No habrá niveles ni mejoras de habilidades: el contenido y las capacidades previstas estarán disponibles desde el principio.
 
-Cada especie deberá tener una apariencia, unas características y unas respuestas propias. La variedad no se limitará al modelo visual: también deberá notarse en su comportamiento y en la forma de interactuar con ellos.
+## 4. Dragones
 
-### 4. Personajes principales
+Los dragones serán una parte central de la experiencia.
 
-Aparecerán Hipo, Astrid, Patán, Brutacio, Brutilda y los demás personajes relevantes del universo.
+### Especies y selección
 
-Cada personaje contará con:
-- Apariencia y vestimenta inspiradas en las películas.
-- Personalidad y comportamientos diferenciados.
-- Interacciones físicas con el jugador.
-- Conversaciones contextuales: por defecto, estarán relacionadas con la misión activa o con la exploración que el jugador esté realizando.
-- Voz original creada para el juego, sin imitar directamente las voces de los actores de las películas.
+- Habrá **al menos 20 especies**, exclusivamente de las películas animadas.
+- El jugador elegirá su dragón al principio de la aventura y establecerá el vínculo con él mediante interacción y entrenamiento.
+- El jugador solo podrá tener **un dragón vinculado**, siguiendo la relación entre Hipo y Desdentao.
+- La selección jugable estará restringida a los dragones concretos que montan los personajes de las películas animadas. No se incluirán como opciones los dragones libres o no montados por esos personajes.
+- La lista definitiva de dragones seleccionables y la distribución de especies por isla quedan pendientes de concretar.
 
-Los personajes no serán simples elementos decorativos: deberán poder participar en las misiones y reaccionar a las acciones del jugador de acuerdo con su personalidad y contexto.
+### Confianza, cuidado y comportamiento
 
-### 5. Actividades y jugabilidad
+La confianza se desarrollará mediante:
+- Acariciar al dragón.
+- Alimentarlo directamente.
+- Cuidarlo, incluido su entrenamiento.
 
-La experiencia incluirá:
-- Entrenamiento de dragones.
-- Descubrimiento e interacción con distintas especies.
-- Exploración de Berk, las otras dos islas seleccionadas y el océano.
-- Desplazamiento a pie por los escenarios.
-- Vuelo y desplazamiento montando dragones.
-- Misiones en Berk y en las otras islas.
-- Combates cuando se produzca un ataque y la misión correspondiente lo requiera.
+El dragón podrá acompañar al jugador sin que este tenga que montarlo. Tendrá características individuales, como velocidad, fuerza, resistencia y habilidades especiales, además de respuestas propias al contacto físico y a los movimientos del jugador.
 
-Cada campaña tendrá **entre 10 y 15 misiones**. El diseño base mantendrá **menos de 30 NPC por isla/entorno**, incluyendo personajes interactivos y habitantes no jugables. Los detalles concretos de las campañas y sus objetivos se definirán durante el diseño de misiones.
+Sus rutinas autónomas estarán limitadas a:
+- Dormir.
+- Comer.
+- Volar.
+- Descansar.
+- Relacionarse con otros dragones mediante gruñidos o señales de presencia.
+- Defender su territorio.
 
-Las actividades y los combates estarán vinculados al contexto de las misiones. No se plantea que el combate sea obligatorio o constante durante toda la exploración.
+También existirán dragones salvajes que podrán atacar, huir o defenderse. No habrá reproducción ni crías, ni combates entre dragones.
 
-### 6. Interacción física en VR
+Las monturas podrán personalizarse. No habrá accesorios adicionales para los dragones.
 
-La interacción será una parte esencial de la experiencia. El jugador utilizará manos físicas en realidad virtual para:
-- Tocar y acariciar dragones.
-- Coger, mover y soltar objetos.
-- Recoger y utilizar herramientas, armas y alimentos.
+## 5. Personajes y NPC
+
+Aparecerán los personajes confirmados:
+- Hipo.
+- Astrid.
+- Patán.
+- Brutacio.
+- Brutilda.
+- Bocón.
+- Estoico.
+- Valka.
+- Eret.
+- Drago.
+
+No se añadirán personajes de la tercera película a esta selección acordada. La presencia concreta de cada personaje dependerá de la campaña y de su contexto en las películas.
+
+Los personajes tendrán rutinas sencillas y autónomas:
+- Caminar.
+- Trabajar.
+- Conversar.
+- Cuidar de sus dragones.
+- Desplazarse por la isla.
+
+Los diálogos serán predeterminados y contextuales según la misión, el personaje y las acciones del jugador. Los personajes no conservarán memoria de interacciones anteriores.
+
+El jugador podrá interactuar físicamente con ellos mediante gestos, saludos, objetos y acciones. Tendrán voces originales creadas para el juego, sin imitar directamente a los actores.
+
+El límite será de **menos de 30 NPC en total para todo el juego**, no por isla. Los dragones se consideran criaturas y quedan fuera de ese límite.
+
+## 6. Campañas, misiones y exploración
+
+Habrá tres campañas:
+1. Campaña de Berk.
+2. Campaña de Isla Melodía.
+3. Campaña de Isla de los Dragones.
+
+Cada campaña tendrá **entre 10 y 15 misiones**, con una duración prevista de 30 a 45 minutos por misión. El jugador podrá explorar libremente entre misiones y repetir las misiones completadas. No habrá objetivos secundarios opcionales.
+
+Las misiones podrán centrarse en:
+- Exploración.
+- Combate cuando lo requiera la situación.
+- Viajes y desplazamientos entre islas.
+
+Quedan excluidas como categorías de misión el descubrimiento de especies, el entrenamiento, el rescate de dragones, la protección de asentamientos, la búsqueda de objetos y la investigación.
+
+Las decisiones del jugador podrán modificar acontecimientos y consecuencias durante la aventura, pero habrá **un único final común**, no finales alternativos. Las misiones concretas, sus objetivos y las consecuencias que podrán cambiar quedan pendientes de diseño.
+
+## 7. Movimiento, vuelo y transporte
+
+El jugador podrá:
+- Caminar.
+- Correr mediante joystick.
+- Saltar mediante joystick.
+- Volar libremente con su dragón por las zonas habilitadas.
+
+El vuelo combinará controles mediante mandos y movimientos físicos del jugador. Se incluirán ajustes de comodidad para reducir el mareo en realidad virtual.
+
+El jugador podrá aterrizar en zonas habilitadas. No se permitirá que los dragones transporten a otros personajes o NPC.
+
+Para los desplazamientos marítimos se utilizará siempre el mismo barco. También será posible viajar entre islas montando al dragón.
+
+## 8. Combate y equipamiento
+
+El equipamiento estará disponible desde el principio. Las armas serán:
+- Espadas.
+- Hachas.
+- Escudos.
+- Arcos.
+
+El jugador podrá combatir desde el dragón. Habrá un botón específico para que el dragón lance fuego durante el vuelo. Los dragones también podrán utilizar sus habilidades naturales cuando corresponda.
+
+No habrá combates entre dragones. Los enfrentamientos y ataques estarán vinculados a las situaciones y misiones que los requieran, no serán una actividad constante.
+
+## 9. Interacción física en VR
+
+La interacción se realizará mediante mandos y manos virtuales. No se utilizará seguimiento de manos ni micrófono.
+
+Acciones previstas:
+- Acariciar dragones.
+- Alimentarlos directamente.
+- Colocarles monturas.
+- Coger, mover y lanzar objetos.
 - Abrir y cerrar puertas.
 - Manipular mecanismos.
-- Utilizar transportes.
-- Interactuar con personajes y dragones mediante gestos.
-- Montar y controlar dragones mediante controles adaptados a VR.
+- Recoger alimentos.
+- Utilizar herramientas y armas.
+- Interactuar físicamente con el entorno.
 
-Las acciones deberán tener respuestas visuales, físicas y de animación coherentes con lo que el jugador hace. El sistema de vuelo tendrá que estar diseñado específicamente para que resulte manejable en realidad virtual.
+Los dragones reaccionarán al contacto físico y a los movimientos del jugador. El protagonista se comunicará mediante gestos y respuestas predeterminadas, sin órdenes por voz.
 
-## Plataforma objetivo
+## 10. Base, guardado y gestión
 
+Berk tendrá una base principal desde la que el jugador podrá gestionar:
+- El dragón vinculado.
+- Las monturas.
+- El equipamiento.
+- Las misiones.
+- Los mapas.
+- Los viajes entre islas.
+
+Habrá una única partida guardada. El juego combinará guardado automático y manual. El progreso de las misiones y del dragón se conservará al salir y volver a entrar en el juego.
+
+No habrá varias ranuras de partida ni progresión de niveles o estadísticas desbloqueables.
+
+## 11. Audio y dirección visual
+
+La dirección visual será realista y cinematográfica, inspirada exclusivamente en las películas animadas de *Cómo entrenar a tu dragón*. No se utilizará como referencia visual el live-action.
+
+- Voces originales creadas para el juego, sin imitar a los actores.
+- Español como único idioma.
+- No habrá música ambiental diferente por isla.
+- Cada especie de dragón tendrá sonidos propios.
+- Habrá ciclos de día y noche.
+
+## 12. Plataforma y tecnología
+
+Plataformas objetivo:
 - Meta Quest 2.
 - Meta Quest 3.
 - Meta Quest 3S.
 
-La intención es desarrollar una aplicación nativa de realidad virtual, no una experiencia de navegador.
+Tecnología prevista:
+- Unity 6 LTS.
+- C#.
+- OpenXR.
+- XR Interaction Toolkit.
 
-## Estado del proyecto
+La experiencia será VR nativa y exclusivamente para un jugador. Se podrá jugar sentado o de pie.
 
-El contenido de este documento recoge el **diseño acordado** para HTTYD VR. No significa que todas las funciones, escenarios, especies, personajes o interacciones estén ya implementados o probados.
+## 13. Estado del diseño
 
-Antes de considerar una característica terminada habrá que desarrollarla, probarla en las gafas y documentar su estado. Las dos islas adicionales, la selección definitiva de especies y los detalles de misiones, ocupaciones y controles se concretarán durante la planificación y el desarrollo.
+Este README recoge el **diseño acordado**, no una afirmación de que sus sistemas estén implementados o probados.
+
+Queda pendiente concretar:
+- El listado definitivo de dragones seleccionables y su correspondencia con los personajes de las películas animadas.
+- La distribución de especies y personajes por isla.
+- El contenido y los objetivos de las 30-45 misiones previstas.
+- Las consecuencias concretas de las decisiones que desembocan en el final común.
+- El diseño detallado de controles de vuelo, combate e interacción.
+- La organización y el contenido de la base principal.
+
+Cada característica deberá desarrollarse y probarse en los visores antes de considerarse terminada.
 
 ## Instalación (si hay una versión publicada)
 
@@ -107,3 +242,7 @@ Antes de considerar una característica terminada habrá que desarrollarla, prob
 
 - **GUIA.md:** guía de creación y configuración del proyecto.
 - **PROMPTS.md:** prompts de apoyo para ampliar el proyecto.
+
+## Propiedad intelectual
+
+*Cómo entrenar a tu dragón*, sus personajes, criaturas y elementos reconocibles pertenecen a sus respectivos titulares. Este documento describe un proyecto de referencia y no implica afiliación, autorización ni licencia oficial. Cualquier distribución pública o comercial requerirá revisar los derechos y permisos correspondientes.
