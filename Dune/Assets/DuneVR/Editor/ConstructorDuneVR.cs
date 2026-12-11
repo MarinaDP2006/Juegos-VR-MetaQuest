@@ -96,6 +96,7 @@ namespace DuneVR.Herramientas
             MapaArrakis(zonas);
             ObjetosSueltos();
             Vehiculos();
+            DesiertoProfundo();
             Sistemas(sol, zonas, armas);
             Navegacion();
             ArmasDeFaccion();

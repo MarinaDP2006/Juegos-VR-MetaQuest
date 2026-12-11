@@ -55,6 +55,7 @@ namespace DuneVR.Herramientas
             new Llano { c = new Vector2(300f, 700f), r0 = 16f, r1 = 34f, nivel = 0f },                         // refugio 3
             new Llano { c = new Vector2(-450f, 780f), r0 = 95f, r1 = 150f, nivel = 0.6f },                     // instalaciones Harkonnen
             new Llano { c = new Vector2(450f, 1120f), r0 = 270f, r1 = 340f, nivel = 0f },                      // Arrakeen
+            new Llano { c = new Vector2(-80f, 1180f), r0 = 150f, r1 = 250f, nivel = -5f },                    // cuenca Hagga, al pie de la Muralla Escudo
         };
 
         /// <summary>Altura del suelo de Arrakis en (x, z). Es la que se pinta en el Terrain y la que usan los objetos.</summary>
@@ -586,11 +587,13 @@ namespace DuneVR.Herramientas
 
             Cilindro(c, "Rueda de cangilones", new Vector3(0f, 15f, -55f), 4.5f, 2f, metal,
                 new Vector3(0f, 0f, 90f), false);
-            for (int i = 0; i < 6; i++)
+            // aro exterior y diez cangilones con la boca hacia fuera, como en las excavadoras de rueda reales
+            Cilindro(c, "Aro de la rueda", new Vector3(0f, 15f, -55f), 5.1f, 1.2f, oxido, new Vector3(0f, 0f, 90f), false);
+            for (int i = 0; i < 10; i++)
             {
-                float a = i * Mathf.PI * 2f / 6f;
-                var cangilon = Bloque(c, "Cangilon", new Vector3(0f, 15f + Mathf.Sin(a) * 4.35f, -55f + Mathf.Cos(a) * 4.35f),
-                    new Vector3(2.1f, 1.1f, 1.4f), oxido, false);
+                float a = i * Mathf.PI * 2f / 10f;
+                var cangilon = Bloque(c, "Cangilon", new Vector3(0f, 15f + Mathf.Sin(a) * 5.2f, -55f + Mathf.Cos(a) * 5.2f),
+                    new Vector3(2.4f, 1.2f, 1.6f), oxido, false);
                 cangilon.transform.localRotation = Quaternion.Euler(a * Mathf.Rad2Deg, 0f, 0f);
             }
 

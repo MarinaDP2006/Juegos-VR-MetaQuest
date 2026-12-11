@@ -40,7 +40,7 @@ La prueba en Play escribe `informe.txt` y capturas PNG en la carpeta de salida; 
 
 ## Falta (en orden)
 1. Comprobar en Play los haces de luz del sietch (se dieron la vuelta y se hicieron más tenues; aún sin captura nueva).
-2. Cosechadora de especia más fiel (rueda de cangilones, brazo de celosía, orugas) y distribución del mapa según el universo de Dune: Cuenca Hagga rodeada por la Muralla Escudo, desierto profundo con naves estrelladas y explosiones de especia, Aldea Harko.
+2. Hecho y probado en Play el 11-dic (PRUEBA OK, capturas vista_nave_estrellada, vista_explosion_especia, vista_cuenca_hagga, vista_cosechadora, vista_sietch_interior): `ConstructorDesierto.cs` con dos naves estrelladas, explosión de especia (columna con prewarm) y la Cuenca Hagga de la novela (llano hundido en (-80, 1180) al pie de la Muralla Escudo, con afloramientos y arena dura); rueda de la cosechadora con aro y 10 cangilones; rayos del sietch tenues y anchos abajo. La Aldea Harko es del videojuego Dune Awakening: no se recrea. Pendiente: dar forma de roca menos cúbica a los afloramientos.
 3. Probar con las Quest y ajustar: vehículos (asiento, sensibilidad, mareo), lanzar objetos, armas (disparo, escudo), rendimiento a 72 fps. Falta que Nina active el modo desarrollador (app Meta Horizon); después, Configurar URP para Quest, cambiar la plataforma a Android y Build And Run.
 4. La oclusión se estaba horneando en el editor de Nina (11-dic); comprobar que terminó y medir rendimiento en el casco.
 5. Fuera del finde: el evento de huir del gusano (no el gusano como transporte).

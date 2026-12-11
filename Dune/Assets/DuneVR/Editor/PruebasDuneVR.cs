@@ -83,6 +83,10 @@ namespace DuneVR.Herramientas
             VistasExtra.Add(("orni_harkonnen", new Vector3(-462f, 25f, 688f), new Vector3(-450f, 18f, 700f)));
             VistasExtra.Add(("gusano_montable", new Vector3(72f, 8f, 252f), new Vector3(60f, 2f, 258f)));
             VistasExtra.Add(("sietch_interior", new Vector3(0f, 2.4f, -6f), new Vector3(0f, 1.5f, -26f)));
+            VistasExtra.Add(("cosechadora", new Vector3(-480f, 30f, 700f), new Vector3(-432f, 14f, 790f)));
+            VistasExtra.Add(("nave_estrellada", new Vector3(185f, 22f, 540f), new Vector3(130f, 6f, 600f)));
+            VistasExtra.Add(("explosion_especia", new Vector3(-90f, 40f, 760f), new Vector3(-90f, 30f, 930f)));
+            VistasExtra.Add(("cuenca_hagga", new Vector3(-200f, 60f, 1000f), new Vector3(-60f, 0f, 1220f)));
         }
 
         [MenuItem("Dune VR/Pruebas/Probar la creación de personaje en Play")]
