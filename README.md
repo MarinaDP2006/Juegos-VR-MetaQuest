@@ -5,11 +5,13 @@ Repositorio de diseño y desarrollo de cuatro experiencias de realidad virtual n
 
 | Juego | Universo | Plataforma objetivo | Estado en `main` |
 | --- | --- | --- | --- |
-| Marvel Experience | Marvel Cinematic Universe | Meta Quest 2, 3 y 3S | Diseño documentado |
+| Marvel Experience | Marvel Cinematic Universe | Roblox Studio VR (Meta Quest) | Diseño documentado |
 | Dune Experience | Películas *Dune* de Denis Villeneuve | Meta Quest 2, 3 y 3S | Diseño documentado |
 | HTTYD Experience | Películas animadas *Cómo entrenar a tu dragón* | Meta Quest 2, 3 y 3S | Diseño documentado |
 
 Cada README individual recoge el concepto, los sistemas acordados, las decisiones pendientes y la tecnología prevista para ese juego.
+
+**Plataforma de Marvel (decisión del 11-12-2026):** Marvel Experience se desarrolla en **Roblox Studio con VR**, no en Unity para Meta Quest. Motivo: Nina no puede instalar en su Meta Quest. Dune y HTTYD siguen en Unity para Meta Quest. Marvel no usa el KitComun de Unity.
 
 ## Qué hay y qué no hay
 **Sí hay, en `main`:**
