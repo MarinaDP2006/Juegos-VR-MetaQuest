@@ -1,34 +1,77 @@
 # Juegos VR · Meta Quest
+Repositorio de diseño y desarrollo de cuatro experiencias de realidad virtual nativas para Meta Quest, basadas en universos existentes. Este repositorio es, sobre todo, **documentación de diseño**. No son cuatro juegos terminados ni jugables. Cada carpeta recoge el concepto, los sistemas acordados, las decisiones pendientes y la tecnología prevista para ese juego.
 
 ## Proyectos
-| Juego | Universo | Plataforma objetivo | Estado documentado |
-|---|---|---|---|
-| [Marvel Experience](Marvel/README.md) | Marvel Cinematic Universe | Meta Quest 2, 3 y 3S | Diseño documentado |
-| [Dune Experience](Dune/README.md) | Películas *Dune* de Denis Villeneuve | Meta Quest 2, 3 y 3S | Diseño documentado |
-| [Arcane Experience](Arcane/README.md) | Serie *Arcane* | Meta Quest 2, 3 y 3S | Diseño documentado |
-| [HTTYD Experience](HTTYD/README.md) | Películas animadas *Cómo entrenar a tu dragón* | Meta Quest 2, 3 y 3S | Diseño documentado |
+
+| Juego | Universo | Plataforma objetivo | Estado en `main` |
+| --- | --- | --- | --- |
+| Marvel Experience | Marvel Cinematic Universe | Meta Quest 2, 3 y 3S | Diseño documentado |
+| Dune Experience | Películas *Dune* de Denis Villeneuve | Meta Quest 2, 3 y 3S | Diseño documentado |
+| Arcane Experience | Serie *Arcane* | Meta Quest 2, 3 y 3S | Diseño documentado |
+| HTTYD Experience | Películas animadas *Cómo entrenar a tu dragón* | Meta Quest 2, 3 y 3S | Diseño documentado |
 
 Cada README individual recoge el concepto, los sistemas acordados, las decisiones pendientes y la tecnología prevista para ese juego.
 
-## Estructura del repositorio
-    Juegos-VR-MetaQuest/
-    ├── README.md
-    ├── KitComun/
-    │   └── README.md
-    ├── Marvel/
-    │   ├── README.md
-    │   └── assets/icon.webp
-    ├── Dune/
-    │   ├── README.md
-    │   └── assets/icon.webp
-    ├── Arcane/
-    │   ├── README.md
-    │   └── assets/icon.webp
-    └── HTTYD/
-        ├── README.md
-        └── assets/icon.webp
+## Qué hay y qué no hay
+**Sí hay, en `main`:**
 
-La estructura puede ampliarse a medida que se incorporen proyectos Unity, recursos, documentación técnica y compilaciones. Los iconos identifican cada proyecto; su presencia no significa que exista una versión jugable.
+- Diseño documentado de los cuatro juegos.
+- Bibliotecas de referencias visuales en los cuatro juegos: `REFERENCIAS_VISUALES.md`.
+- Iconos de cada proyecto en `assets/icon.webp`.
+- Una carpeta de código pequeña, solo en Arcane: `Arcane/ArcaneVR/`.
+- 31 skills de desarrollo de juegos en `.agents/skills/` y una copia idéntica en `.claude/skills/`.
+
+**No hay, en `main`:**
+- No hay versiones jugables de los cuatro juegos.
+- No hay APK publicados.
+- No hay código Unity en Marvel, Dune ni HTTYD.
+- No hay `GUIA.md` ni `PROMPTS.md` en Marvel, Dune ni HTTYD. Solo existen en Arcane.
+
+## Estructura del repositorio
+Árbol verificado en `main` el 11 de diciembre de 2026:
+
+```
+Juegos-VR-MetaQuest/
+├── .gitignore
+├── README.md
+├── .agents/
+│   └── skills/            # 31 skills de desarrollo de juegos
+├── .claude/
+│   └── skills/            # Copia idéntica de .agents/skills/
+├── KitComun/
+│   └── README.md
+├── Marvel/
+│   ├── README.md
+│   ├── REFERENCIAS_VISUALES.md
+│   └── assets/icon.webp
+├── Dune/
+│   ├── README.md
+│   ├── REFERENCIAS_VISUALES.md
+│   └── assets/icon.webp
+├── Arcane/
+│   ├── README.md
+│   ├── GUIA.md
+│   ├── PROMPTS.md
+│   ├── REFERENCIAS_VISUALES.md
+│   ├── assets/icon.webp
+│   └── ArcaneVR/
+│       ├── Editor/ConstructorArcaneVR.cs
+│       └── Scripts/
+│           ├── AmbienteZona.cs
+│           ├── Ascensor.cs
+│           ├── Flotar.cs
+│           ├── Girar.cs
+│           └── Parpadeo.cs
+└── HTTYD/
+    ├── README.md
+    ├── REFERENCIAS_VISUALES.md
+    └── assets/icon.webp
+```
+
+La estructura puede ampliarse a medida que se incorporen proyectos Unity, recursos, documentación técnica y compilaciones.
+
+### Sobre `.agents/skills/` y `.claude/skills/`
+Las dos carpetas contienen los mismos 31 skills, con los mismos archivos `SKILL.md`, `references/`, `agents/` y `scripts/` en cada skill, además de `LICENSE-gamedev-skills` y `NOTICE-gamedev-skills`. Son copias idénticas. Si se actualiza un skill, hay que actualizarlo en las dos carpetas o documentar cuál es la copia de referencia, para que no se desincronicen.
 
 ## Criterios comunes de alcance
 - **Campañas:** cuando el juego se organiza en campañas, el objetivo general es de 10 a 15 misiones por campaña.
@@ -40,10 +83,10 @@ La estructura puede ampliarse a medida que se incorporen proyectos Unity, recurs
 Las reglas comunes son límites de planificación, no prueba de que los sistemas estén construidos.
 
 ## Tecnologías previstas
-Los proyectos utilizan como base prevista Unity 6 LTS, C#, OpenXR y XR Interaction Toolkit. La configuración y los sistemas concretos pueden variar según las necesidades de cada juego. Consulta el README individual antes de asumir que una función, paquete o ajuste es compartido.
+Los proyectos utilizan como base prevista Unity 6 LTS, C#, OpenXR y XR Interaction Toolkit. La configuración y los sistemas concretos pueden variar según las necesidades de cada juego. Consulta el README individual antes de asumir que una función, paquete o ajuste es compartido. La interacción prevista se basa en los mandos de Meta Quest y manos virtuales. No se presupone hand tracking ni micrófono como funciones comunes.
 
 ## Kit común
-La carpeta [KitComun](KitComun/README.md) documenta posibles componentes reutilizables. Solo se incorporarán como sistemas comunes aquellos que sean compatibles con los cuatro diseños. No se presupone que estén implementados ni que todos los juegos necesiten las mismas opciones.
+La carpeta `KitComun/` documenta posibles componentes reutilizables. Solo se incorporarán como sistemas comunes aquellos que sean compatibles con los cuatro diseños. No se presupone que estén implementados ni que todos los juegos necesiten las mismas opciones. Por ahora, `KitComun/` es una propuesta de arquitectura compartida, no código integrado.
 
 ## Compilaciones
-Cuando exista una versión instalable, se podrá publicar en [Releases](../../releases). La documentación de diseño no garantiza que haya APK disponibles.
+Cuando exista una versión instalable, se podrá publicar en Releases. La documentación de diseño no garantiza que haya APK disponibles. Consulta Releases para comprobar si existe una versión instalable. No se afirma que haya un APK publicado mientras no exista una Release verificable.
