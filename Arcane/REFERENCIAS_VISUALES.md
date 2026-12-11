@@ -153,3 +153,28 @@ Las carpetas se crearán cuando se añadan las imágenes. Mantener nombres descr
 ## 10. Derechos y uso
 
 Las fuentes se utilizan para estudiar la dirección artística. No subir fotogramas, páginas escaneadas de artbooks, arte conceptual ni imágenes de terceros al repositorio público sin permiso. Crear imágenes y assets originales y comprobar los derechos antes de distribuir el juego.
+
+
+## 11. Galería visual inicial (arte de referencia y fuentes)
+
+Las imágenes de Arcane encontradas son obras de producción o de artistas y conservan sus derechos. Se enlazan desde sus fuentes originales para consulta; no se copian al repositorio.
+
+### Zaun — concept art de entorno
+
+![Concept art de una calle industrial de Zaun](https://www.djahalland.com/img/file/aa550de5a504073b7f50116b53c8489d.jpg)
+
+- Artista: Geoffroy Thoorens (DjahaL). Fuente: [portfolio Arcane](https://www.djahalland.com/arcane).
+- Uso: densidad vertical, pasarelas, tuberías, humedad, luces cálidas localizadas y profundidad. Derechos del artista; consultar condiciones antes de reutilizarla fuera de la referencia.
+
+### Piltover — dirección artística y arquitectura
+
+- [The Art and Making of Arcane — Fortiche](https://forticheprod.com/blog/the-art-and-making-of-arcane-artbook-arcane/).
+- [The Art and Making of Arcane — editorial Melcher Media](https://melcher.com/book/the-art-and-making-of-arcane/).
+- [Desglose oficial de escenarios de Piltover y Zaun — GKIDS](https://gkids.com/series/arcane/).
+
+### Hextech y quimtech
+
+- [Fortiche — proceso artístico y worldbuilding](https://forticheprod.com/blog/the-art-and-making-of-arcane-artbook-arcane/).
+- [Extracto sobre diseño visual de Zaun y vehículos de Piltover — Polygon](https://www.polygon.com/books/486228/netflix-arcane-art-and-making-of-excerpt-book).
+
+**Ubicación prevista para futuras imágenes autorizadas:** `Arcane/assets/referencias/`. El concept art mostrado es externo y no se ha copiado a esa carpeta.
