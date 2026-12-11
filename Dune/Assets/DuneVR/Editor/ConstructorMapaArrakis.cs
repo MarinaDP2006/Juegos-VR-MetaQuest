@@ -390,7 +390,7 @@ namespace DuneVR.Herramientas
             Cilindro(muneco, "Base", new Vector3(0f, 0.1f, 0f), 0.4f, 0.2f, roca, null, true);
             var cuerpo = Grupo("Cuerpo", muneco);
             Cilindro(cuerpo, "Poste", new Vector3(0f, 0.8f, 0f), 0.08f, 1.6f, metal);
-            Cilindro(cuerpo, "Saco", new Vector3(0f, 1.3f, 0f), 0.28f, 0.9f, capa);
+            Cilindro(cuerpo, "Saco", new Vector3(0f, 1.3f, 0f), 0.28f, 0.9f, capa, null, true);
             var col = muneco.gameObject.AddComponent<BoxCollider>();
             col.isTrigger = true;
             col.center = new Vector3(0f, 1.3f, 0f);

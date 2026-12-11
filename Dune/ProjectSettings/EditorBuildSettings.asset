@@ -12,4 +12,5 @@ EditorBuildSettings:
     path: Assets/DuneVR/Escenas/DuneVR_Prototipo.unity
     guid: 385734a3db21e3b409d1ee80d3a190dd
   m_configObjects:
+    com.unity.xr.arfoundation.simulation_settings: {fileID: 11400000, guid: f2501c5f796a0ef409a5adf199b881d0, type: 2}
     com.unity.xr.openxr.settings4: {fileID: 11400000, guid: 79b5d8619fc38df43b86240caec8c7b7, type: 2}

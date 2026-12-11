@@ -1,6 +1,6 @@
 # Kit común
 
-Esta carpeta documenta componentes que podrían reutilizarse entre los cuatro proyectos VR. **No significa que estos componentes estén programados, integrados o probados.** Antes de convertir una propuesta en código compartido, hay que comprobar que encaja con los requisitos de Marvel Experience, Dune Experience, Arcane Experience y HTTYD Experience.
+Esta carpeta documenta y contiene componentes reutilizables de Unity (`com.marinadp.kitcomun`) pensados para los proyectos Unity VR del repositorio (**Dune Experience** y **HTTYD Experience**). **Marvel Experience** pasa a desarrollarse en **Roblox Studio VR (Luau)** (decisión del 11-12-2026), por lo que no usa código C# de `KitComun`, aunque comparte los criterios de interacción con mandos de Meta Quest y manos en primera persona. **No significa que todos estos componentes estén probados en visor.**
 
 ## Cómo quiero que sean los juegos
 

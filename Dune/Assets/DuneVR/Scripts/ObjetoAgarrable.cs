@@ -78,7 +78,7 @@ namespace DuneVR
             Vibrar(interactorAgarrado, tieneNodoAgarrado, nodoAgarrado, 0.15f, 0.025f);
         }
 
-        static bool TryObtenerNodo(IXRInteractor interactor, out XRNode nodo)
+        internal static bool TryObtenerNodo(IXRInteractor interactor, out XRNode nodo)
         {
             nodo = XRNode.LeftHand;
             if (interactor == null || interactor.transform == null) return false;
@@ -99,14 +99,14 @@ namespace DuneVR
             return false;
         }
 
-        static KitComun.ManoRobot BuscarMano(XRNode nodo)
+        internal static KitComun.ManoRobot BuscarMano(XRNode nodo)
         {
             foreach (var mano in FindObjectsByType<KitComun.ManoRobot>(FindObjectsSortMode.None))
                 if (mano.mano == nodo) return mano;
             return null;
         }
 
-        static void Vibrar(IXRInteractor interactor, bool tieneNodo, XRNode nodo, float amplitud, float duracion)
+        internal static void Vibrar(IXRInteractor interactor, bool tieneNodo, XRNode nodo, float amplitud, float duracion)
         {
             Transform t = interactor != null ? interactor.transform : null;
             var interactorConHapticos = t != null ? t.GetComponent<XRBaseInputInteractor>() : null;

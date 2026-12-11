@@ -82,6 +82,7 @@ namespace DuneVR.Herramientas
             VistasExtra.Add(("orni_atreides", a + new Vector3(-36f, 4f, -162f), a + new Vector3(-26f, 2f, -150f)));
             VistasExtra.Add(("orni_harkonnen", new Vector3(-462f, 25f, 688f), new Vector3(-450f, 18f, 700f)));
             VistasExtra.Add(("gusano_montable", new Vector3(72f, 8f, 252f), new Vector3(60f, 2f, 258f)));
+            VistasExtra.Add(("sietch_interior", new Vector3(0f, 2.4f, -6f), new Vector3(0f, 1.5f, -26f)));
         }
 
         [MenuItem("Dune VR/Pruebas/Probar la creación de personaje en Play")]
@@ -290,6 +291,68 @@ namespace DuneVR.Herramientas
                 float d2 = Vector3.Distance(manoMontado, a + (b - a) * t);
                 Linea("  gusano: " + g.segmentos.Length + " segmentos; garfio a " + d.ToString("0.00") + " m de la mano desde la arena y a " + d2.ToString("0.00") + " m montado");
                 if (d > 0.7f || d2 > 0.7f) Fallo("los garfios del gusano no se alcanzan");
+            }
+
+            ComprobarArmasYRealismo();
+        }
+
+        static void ComprobarArmasYRealismo()
+        {
+            var armasFuego = UnityEngine.Object.FindObjectsByType<ArmaDeFuego>();
+            var escudos = UnityEngine.Object.FindObjectsByType<EscudoHoltzman>();
+            var receptores = UnityEngine.Object.FindObjectsByType<RecibeGolpe>();
+            var polvo = UnityEngine.Object.FindFirstObjectByType<PolvoDesierto>();
+            bool tieneAgarre(Component c) => c.GetComponent<UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable>() != null;
+            int fuegoAgarrables = armasFuego.Count(tieneAgarre);
+            int escudosAgarrables = escudos.Count(tieneAgarre);
+            Linea("Armas de fuego: " + armasFuego.Length + " (agarrables " + fuegoAgarrables + "), escudos: " + escudos.Length + " (agarrables " + escudosAgarrables + "), objetivos con RecibeGolpe: " + receptores.Length + ", polvo: " + (polvo != null));
+            if (armasFuego.Length < 3 || fuegoAgarrables != armasFuego.Length) Fallo("faltan armas de fuego agarrables");
+            if (escudos.Length < 3 || escudosAgarrables != escudos.Length) Fallo("faltan escudos Holtzman agarrables");
+            if (receptores.Length < 3) Fallo("faltan muñecos o enemigos con RecibeGolpe");
+            if (polvo == null) Fallo("falta PolvoDesierto");
+
+            var sietch = GameObject.Find("Sietch Tabr");
+            if (sietch != null)
+            {
+                var lucesConSombra = sietch.GetComponentsInChildren<Light>(true).Count(l => l.shadows != LightShadows.None);
+                var textosRotos = sietch.GetComponentsInChildren<TMPro.TMP_Text>(true).Count(t => { var r = t.GetComponent<Renderer>(); return r != null && r.sharedMaterial != null && r.sharedMaterial.shader.name.Contains("Simple Lit"); });
+                if (lucesConSombra > 0) Fallo("el sietch tiene " + lucesConSombra + " luces con sombra");
+                if (textosRotos > 0) Fallo("el sietch tiene " + textosRotos + " textos con material de roca");
+            }
+
+            var muneco = UnityEngine.Object.FindFirstObjectByType<MunecoPractica>();
+            if (muneco != null)
+            {
+                var rg = muneco.GetComponent<RecibeGolpe>();
+                int antes = rg != null ? rg.Golpes : -1;
+                rg?.Golpe(muneco.transform.position + Vector3.up * 1.3f, Vector3.forward, 6f, "Prueba");
+                if (rg == null || rg.Golpes != antes + 1 || (muneco.marcador != null && !muneco.marcador.text.Contains((antes + 1).ToString())))
+                    Fallo("el golpe al muñeco no actualizó RecibeGolpe o el marcador");
+            }
+
+            var soldado = receptores.FirstOrDefault(r => r.GetComponent<KitComun.RobotHumanoide>() != null);
+            if (soldado != null)
+            {
+                int antes = soldado.Golpes;
+                soldado.Golpe(soldado.transform.position + Vector3.up, Vector3.forward, 5f, "Prueba");
+                if (soldado.Golpes != antes + 1) Fallo("el golpe al NPC enemigo no se registró");
+            }
+
+            if (escudos.Length > 0)
+            {
+                var e = escudos[0];
+                var m = typeof(EscudoHoltzman);
+                var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+                m.GetMethod("PonerEnCintura", flags)?.Invoke(e, null);
+                m.GetMethod("LateUpdate", flags)?.Invoke(e, null);
+                bool activado = (bool)(m.GetMethod("IntentarActivar", flags)?.Invoke(e, null) ?? false);
+                bool escalaOk = Mathf.Abs(e.transform.lossyScale.x - 1f) < 0.01f && e.transform.parent == null;
+                bool detieneRapido = e.Detiene(10f);
+                bool dejaLento = !e.Detiene(1.5f);
+                Linea("  escudo Holtzman: activado " + activado + ", escala sin heredar " + escalaOk + ", detiene rápido " + detieneRapido + ", pasa lento " + dejaLento);
+                if (!activado || !escalaOk || !detieneRapido || !dejaLento)
+                    Fallo("el escudo Holtzman no funciona según la regla de Dune");
+                m.GetMethod("EstablecerActivo", flags)?.Invoke(e, new object[] { false });
             }
         }
 
