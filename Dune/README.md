@@ -63,6 +63,7 @@ Las campañas compartirán algún acontecimiento, pero tendrán misiones, objeti
 - El combate será poco frecuente y solo aparecerá cuando la situación lo requiera.
 - Las campañas podrán tener cantidades diferentes de misiones, siempre dentro del intervalo de 10 a 15.
 - Los finales serán distintos, aunque compartirán algún acontecimiento.
+- Las misiones tendrán sus propios resultados, pero no provocarán cambios permanentes en el estado general de Arrakis ni modificarán de forma persistente sus zonas o instalaciones.
 
 El contenido y los objetivos concretos de las misiones todavía deberán diseñarse. Este README no inventa ni presenta esos detalles como decisiones ya tomadas.
 
@@ -136,6 +137,7 @@ La experiencia incluirá:
 
 - Explorar Arrakis a pie y reconocer territorios y rutas.
 - Atravesar o protegerse de zonas peligrosas.
+- Explorar e interactuar con NPC e instalaciones mediante diálogos predeterminados y algunas acciones físicas contextuales, como entregar objetos.
 - Caminar y correr; el desplazamiento mediante joystick permitirá correr.
 - Trepar y escalar.
 - Recolectar especia.
