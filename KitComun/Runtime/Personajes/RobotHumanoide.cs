@@ -4,18 +4,17 @@ using UnityEngine;
 namespace KitComun
 {
     /// <summary>
-    /// Kit común · Cuerpo base de los personajes: una persona estilizada, de formas suaves y limpias (referencia visual:
-    /// First Hand de Meta para Dune y HTTYD), ni realista ni "Roblox barato". Cada personaje es este mismo cuerpo con
-    /// un <see cref="Vestuario"/> distinto: piel, ojos, complexión, traje y ropa.
+    /// Kit común · El robot base de los cuatro juegos. Todos los personajes (NPC y jugador) son este mismo androide
+    /// humanoide, vestido con un <see cref="Vestuario"/> distinto.
     ///
     /// Se genera por código al activarse, también en el editor (se ve en la vista Scene sin darle a Play):
-    /// esqueleto de 19 huesos, cuerpo de piezas suaves, cara sencilla (ojos, cejas, nariz, boca) y la ropa del vestuario.
-    /// Todo se junta en un solo SkinnedMeshRenderer, así que un personaje vestido cuesta unas pocas llamadas de dibujo.
-    /// Lo generado no se guarda en la escena: se rehace al abrirla. Para moverlo, usa <see cref="AnimadorPersonaje"/>.
+    /// esqueleto de 19 huesos, cuerpo de piezas suaves (torso, cabeza con visor, articulaciones) y la ropa del vestuario.
+    /// Todo se junta en un solo SkinnedMeshRenderer, así que un robot vestido cuesta unas pocas llamadas de dibujo.
+    /// Lo generado no se guarda en la escena: se rehace al abrirla. Para moverlo, usa <see cref="AnimadorRobot"/>.
     /// </summary>
     [ExecuteAlways]
     [DisallowMultipleComponent]
-    public class PersonajeHumanoide : MonoBehaviour
+    public class RobotHumanoide : MonoBehaviour
     {
         public Vestuario vestuario;
 
@@ -50,7 +49,7 @@ namespace KitComun
             var malla = new MallaArticulada();
             Cuerpo(malla, v);
             Ropa(malla, v);
-            var smr = malla.Construir(generado, "Malla del personaje");
+            var smr = malla.Construir(generado, "Malla del robot");
             mallaFinal = smr.sharedMesh;
             mallaFinal.hideFlags = HideFlags.DontSave;
             smr.gameObject.hideFlags = HideFlags.DontSave;
@@ -89,7 +88,7 @@ namespace KitComun
         {
             float s = Escala, w = v.complexion;
             bool f = v.siluetaFemenina;
-            generado = new GameObject("Personaje (generado)").transform;
+            generado = new GameObject("Robot (generado)").transform;
             generado.gameObject.hideFlags = HideFlags.DontSave;
             generado.gameObject.layer = gameObject.layer;
             generado.SetParent(transform, false);
@@ -132,51 +131,43 @@ namespace KitComun
             }
         }
 
-        // ------------------------------------------------------------ cuerpo y cara
+        // ------------------------------------------------------------ cuerpo del androide
         Mesh M(Mesh m) { mallasTemporales.Add(m); return m; }
 
         void Cuerpo(MallaArticulada g, Vestuario v)
         {
             float s = Escala, w = v.complexion;
             bool f = v.siluetaFemenina;
-            var traje = MaterialesPersonaje.Obtener(v.traje, MaterialesPersonaje.Acabado.Cuero);
-            var detalle = MaterialesPersonaje.Obtener(v.trajeDetalle, MaterialesPersonaje.Acabado.Cuero);
-            var piel = MaterialesPersonaje.Obtener(v.piel, MaterialesPersonaje.Acabado.Piel);
-            var blanco = MaterialesPersonaje.Obtener(v.blancoOjos, MaterialesPersonaje.Acabado.Ojo);
-            var iris = MaterialesPersonaje.Obtener(v.ojos, MaterialesPersonaje.Acabado.Ojo);
-            var cejas = MaterialesPersonaje.Obtener(v.cejas, MaterialesPersonaje.Acabado.Tela);
-            var labios = MaterialesPersonaje.Obtener(v.piel * 0.72f + new Color(0.06f, 0f, 0f, 0.28f), MaterialesPersonaje.Acabado.Piel);
-            var manos = v.guantes ? traje : piel;
+            var chasis = MaterialesRobot.Obtener(v.chasis, MaterialesRobot.Acabado.Metal);
+            var juntas = MaterialesRobot.Obtener(v.juntas, MaterialesRobot.Acabado.Junta);
+            var cara = MaterialesRobot.Obtener(v.cara, MaterialesRobot.Acabado.MetalMate);
+            var ojos = MaterialesRobot.Obtener(v.ojos, MaterialesRobot.Acabado.Emisivo);
             Transform B(Vestuario.Hueso h) => huesos[(int)h];
-            Vector3 S = Vector3.one * s;
 
-            // cadera y cintura
+            // pelvis y cintura mecánica
             float cad = f ? 1.12f : 1f;
             g.Agregar(M(GeneradorMallas.Torno(new[] { new Vector2(0.10f * w * cad, -0.09f), new Vector2(0.145f * w * cad, -0.03f), new Vector2(0.14f * w * cad, 0.05f), new Vector2(0.105f * w, 0.1f) }, 14, escalaZ: 0.72f)),
-                B(Vestuario.Hueso.Cadera), traje, Vector3.zero, Quaternion.identity, S);
-            g.Agregar(M(GeneradorMallas.Torno(new[] { new Vector2(0.1f * w, -0.01f), new Vector2(0.108f * w, 0.06f), new Vector2(0.118f * w, 0.17f) }, 12, escalaZ: 0.72f)),
-                B(Vestuario.Hueso.Columna), traje, Vector3.zero, Quaternion.identity, S);
+                B(Vestuario.Hueso.Cadera), chasis, Vector3.zero, Quaternion.identity, Vector3.one * s);
+            g.Agregar(M(GeneradorMallas.Torno(new[] { new Vector2(0.095f * w, -0.01f), new Vector2(0.105f * w, 0.06f), new Vector2(0.115f * w, 0.17f) }, 12, escalaZ: 0.72f)),
+                B(Vestuario.Hueso.Columna), juntas, Vector3.zero, Quaternion.identity, Vector3.one * s);
 
-            // torso
+            // torso: pecho con placa frontal
             float cint = f ? 0.88f : 1f;
             g.Agregar(M(GeneradorMallas.Torno(new[] { new Vector2(0.115f * w * cint, 0f), new Vector2(0.155f * w, 0.08f), new Vector2(0.175f * w, 0.18f), new Vector2(0.165f * w, 0.25f), new Vector2(0.10f * w, 0.31f), new Vector2(0.05f, 0.315f) }, 16, escalaZ: 0.66f)),
-                B(Vestuario.Hueso.Pecho), traje, Vector3.zero, Quaternion.identity, S);
+                B(Vestuario.Hueso.Pecho), chasis, Vector3.zero, Quaternion.identity, Vector3.one * s);
+            g.Agregar(M(GeneradorMallas.CajaBiselada(new Vector3(0.15f * w, 0.1f, 0.022f), 0.01f)),
+                B(Vestuario.Hueso.Pecho), chasis, new Vector3(0f, 0.17f * s, 0.105f * w * s), Quaternion.Euler(-6f, 0f, 0f), Vector3.one * s);
+            g.Agregar(M(GeneradorMallas.CajaBiselada(new Vector3(0.05f, 0.012f, 0.012f), 0.004f)),
+                B(Vestuario.Hueso.Pecho), ojos, new Vector3(0f, 0.2f * s, 0.122f * w * s), Quaternion.Euler(-6f, 0f, 0f), Vector3.one * s);
 
-            // cuello y cabeza: formas suaves y una cara sencilla y legible a distancia
-            g.Agregar(M(GeneradorMallas.Segmento(0.042f, 0.05f, 0.09f, 10)), B(Vestuario.Hueso.Cuello), piel, new Vector3(0f, 0.08f * s, 0f), Quaternion.identity, S);
+            // cuello y cabeza: casco ovalado, placa facial y visor luminoso
+            g.Agregar(M(GeneradorMallas.Segmento(0.042f, 0.05f, 0.09f, 10)), B(Vestuario.Hueso.Cuello), juntas, new Vector3(0f, 0.08f * s, 0f), Quaternion.identity, Vector3.one * s);
             var cabeza = B(Vestuario.Hueso.Cabeza);
-            g.Agregar(M(GeneradorMallas.Esfera(0.1f, 18, 1.2f, 1.02f)), cabeza, piel, new Vector3(0f, 0.11f * s, 0f), Quaternion.identity, S);
-            // mandíbula y barbilla, un poco más estrechas
-            g.Agregar(M(GeneradorMallas.Esfera(0.075f, 14, 0.85f, 1.05f)), cabeza, piel, new Vector3(0f, 0.06f * s, 0.022f * s), Quaternion.identity, S);
-            g.Agregar(M(GeneradorMallas.Esfera(0.015f, 8, 1.3f, 1.1f)), cabeza, piel, new Vector3(0f, 0.1f * s, 0.101f * s), Quaternion.identity, S);       // nariz
-            g.Agregar(M(GeneradorMallas.CajaBiselada(new Vector3(0.034f, 0.007f, 0.01f), 0.0034f)), cabeza, labios, new Vector3(0f, 0.069f * s, 0.093f * s), Quaternion.Euler(-10f, 0f, 0f), S);
+            g.Agregar(M(GeneradorMallas.Esfera(0.1f, 16, 1.18f, 0.98f)), cabeza, chasis, new Vector3(0f, 0.11f * s, 0f), Quaternion.identity, Vector3.one * s);
+            g.Agregar(M(GeneradorMallas.CajaBiselada(new Vector3(0.15f, 0.12f, 0.06f), 0.025f)), cabeza, cara, new Vector3(0f, 0.085f * s, 0.06f * s), Quaternion.identity, Vector3.one * s);
+            g.Agregar(M(GeneradorMallas.CajaBiselada(new Vector3(0.135f, 0.026f, 0.02f), 0.008f)), cabeza, ojos, new Vector3(0f, 0.122f * s, 0.093f * s), Quaternion.identity, Vector3.one * s);
             for (int lado = -1; lado <= 1; lado += 2)
-            {
-                g.Agregar(M(GeneradorMallas.Esfera(0.0185f, 12, 0.82f, 0.55f)), cabeza, blanco, new Vector3(lado * 0.034f * s, 0.124f * s, 0.087f * s), Quaternion.Euler(0f, lado * 14f, 0f), S);
-                g.Agregar(M(GeneradorMallas.Esfera(0.0105f, 10, 1f, 0.45f)), cabeza, iris, new Vector3(lado * 0.034f * s, 0.124f * s, 0.096f * s), Quaternion.Euler(0f, lado * 14f, 0f), S);
-                g.Agregar(M(GeneradorMallas.CajaBiselada(new Vector3(0.032f, 0.0075f, 0.01f), 0.0035f)), cabeza, cejas, new Vector3(lado * 0.035f * s, 0.15f * s, 0.093f * s), Quaternion.Euler(-12f, lado * 14f, -lado * 7f), S);
-                g.Agregar(M(GeneradorMallas.Esfera(0.022f, 8)), cabeza, piel, new Vector3(lado * 0.099f * s, 0.11f * s, 0f), Quaternion.identity, new Vector3(0.45f, 1.05f, 0.75f) * s);
-            }
+                g.Agregar(M(GeneradorMallas.Esfera(0.032f, 10)), cabeza, juntas, new Vector3(lado * 0.098f * s, 0.11f * s, 0f), Quaternion.identity, new Vector3(0.45f, 1f, 1f) * s);
 
             for (int lado = -1; lado <= 1; lado += 2)
             {
@@ -188,27 +179,26 @@ namespace KitComun
                 var pierna = B(izq ? Vestuario.Hueso.PiernaI : Vestuario.Hueso.PiernaD);
                 var pie = B(izq ? Vestuario.Hueso.PieI : Vestuario.Hueso.PieD);
 
-                // brazo: hombro, brazo, codo y antebrazo en una pieza continua de traje
-                g.Agregar(M(GeneradorMallas.Esfera(0.056f * w, 12)), brazo, traje, Vector3.zero, Quaternion.identity, S);
-                g.Agregar(M(GeneradorMallas.Segmento(0.05f * w, 0.041f * w, 0.25f, 10)), brazo, traje, new Vector3(0f, -0.01f * s, 0f), Quaternion.identity, S);
-                g.Agregar(M(GeneradorMallas.Esfera(0.041f * w, 10)), ante, traje, Vector3.zero, Quaternion.identity, S);
-                g.Agregar(M(GeneradorMallas.Segmento(0.042f * w, 0.032f * w, 0.215f, 10)), ante, traje, new Vector3(0f, -0.01f * s, 0f), Quaternion.identity, S);
-                g.Agregar(M(GeneradorMallas.Anillo(0.03f * w, 0.006f, 0.02f)), ante, detalle, new Vector3(0f, -0.215f * s, 0f), Quaternion.identity, S);   // puño de la manga
+                // brazo: hombro esférico, bíceps, codo, antebrazo
+                g.Agregar(M(GeneradorMallas.Esfera(0.058f * w, 12)), brazo, juntas, Vector3.zero, Quaternion.identity, Vector3.one * s);
+                g.Agregar(M(GeneradorMallas.Segmento(0.05f * w, 0.041f * w, 0.25f, 10)), brazo, chasis, new Vector3(0f, -0.01f * s, 0f), Quaternion.identity, Vector3.one * s);
+                g.Agregar(M(GeneradorMallas.Esfera(0.04f * w, 10)), ante, juntas, Vector3.zero, Quaternion.identity, Vector3.one * s);
+                g.Agregar(M(GeneradorMallas.Segmento(0.042f * w, 0.032f * w, 0.215f, 10)), ante, chasis, new Vector3(0f, -0.01f * s, 0f), Quaternion.identity, Vector3.one * s);
 
-                // mano: palma, dedos juntos ligeramente curvados y pulgar
-                g.Agregar(M(GeneradorMallas.Segmento(0.024f, 0.026f, 0.02f, 8)), mano, manos, new Vector3(0f, 0.008f * s, 0f), Quaternion.identity, S);
-                g.Agregar(M(GeneradorMallas.CajaBiselada(new Vector3(0.028f, 0.08f, 0.072f), 0.012f)), mano, manos, new Vector3(0f, -0.05f * s, 0f), Quaternion.identity, S);
-                g.Agregar(M(GeneradorMallas.CajaBiselada(new Vector3(0.022f, 0.07f, 0.068f), 0.01f)), mano, manos, new Vector3(-lado * 0.004f * s, -0.112f * s, 0.006f * s), Quaternion.Euler(-12f, 0f, 0f), S);
-                g.Agregar(M(GeneradorMallas.Segmento(0.0115f, 0.0095f, 0.05f, 8)), mano, manos, new Vector3(-lado * 0.006f * s, -0.03f * s, 0.038f * s), Quaternion.Euler(-35f, 0f, 0f), S);
+                // mano de NPC: palma, dedos juntos ligeramente curvados y pulgar
+                g.Agregar(M(GeneradorMallas.Esfera(0.028f, 8)), mano, juntas, Vector3.zero, Quaternion.identity, Vector3.one * s);
+                g.Agregar(M(GeneradorMallas.CajaBiselada(new Vector3(0.03f, 0.085f, 0.075f), 0.01f)), mano, chasis, new Vector3(0f, -0.05f * s, 0f), Quaternion.identity, Vector3.one * s);
+                g.Agregar(M(GeneradorMallas.CajaBiselada(new Vector3(0.024f, 0.07f, 0.07f), 0.009f)), mano, juntas, new Vector3(-lado * 0.004f * s, -0.115f * s, 0.006f * s), Quaternion.Euler(-12f, 0f, 0f), Vector3.one * s);
+                g.Agregar(M(GeneradorMallas.Segmento(0.011f, 0.009f, 0.05f, 8)), mano, chasis, new Vector3(-lado * 0.006f * s, -0.03f * s, 0.04f * s), Quaternion.Euler(-35f, 0f, 0f), Vector3.one * s);
 
-                // pierna: cadera, muslo, rodilla, espinilla y pie
-                g.Agregar(M(GeneradorMallas.Esfera(0.068f * w, 12)), muslo, traje, Vector3.zero, Quaternion.identity, S);
-                g.Agregar(M(GeneradorMallas.Segmento(0.074f * w, 0.056f * w, 0.39f, 12)), muslo, traje, new Vector3(0f, -0.015f * s, 0f), Quaternion.identity, S);
-                g.Agregar(M(GeneradorMallas.Esfera(0.054f * w, 10)), pierna, traje, Vector3.zero, Quaternion.identity, S);
-                g.Agregar(M(GeneradorMallas.CajaBiselada(new Vector3(0.07f, 0.08f, 0.026f), 0.012f)), pierna, detalle, new Vector3(0f, -0.02f * s, 0.048f * w * s), Quaternion.identity, S);
-                g.Agregar(M(GeneradorMallas.Segmento(0.057f * w, 0.04f * w, 0.38f, 12)), pierna, traje, new Vector3(0f, -0.015f * s, 0f), Quaternion.identity, S);
-                g.Agregar(M(GeneradorMallas.Esfera(0.04f, 8)), pie, traje, Vector3.zero, Quaternion.identity, S);
-                g.Agregar(M(GeneradorMallas.CajaBiselada(new Vector3(0.095f, 0.06f, 0.24f), 0.022f)), pie, detalle, new Vector3(0f, -0.022f * s, 0.055f * s), Quaternion.identity, S);
+                // pierna: cadera, muslo, rodilla con rodillera, espinilla, tobillo y pie
+                g.Agregar(M(GeneradorMallas.Esfera(0.068f * w, 12)), muslo, juntas, Vector3.zero, Quaternion.identity, Vector3.one * s);
+                g.Agregar(M(GeneradorMallas.Segmento(0.074f * w, 0.056f * w, 0.39f, 12)), muslo, chasis, new Vector3(0f, -0.015f * s, 0f), Quaternion.identity, Vector3.one * s);
+                g.Agregar(M(GeneradorMallas.Esfera(0.052f * w, 10)), pierna, juntas, Vector3.zero, Quaternion.identity, Vector3.one * s);
+                g.Agregar(M(GeneradorMallas.CajaBiselada(new Vector3(0.07f, 0.085f, 0.03f), 0.012f)), pierna, cara, new Vector3(0f, -0.02f * s, 0.05f * w * s), Quaternion.identity, Vector3.one * s);
+                g.Agregar(M(GeneradorMallas.Segmento(0.057f * w, 0.04f * w, 0.38f, 12)), pierna, chasis, new Vector3(0f, -0.015f * s, 0f), Quaternion.identity, Vector3.one * s);
+                g.Agregar(M(GeneradorMallas.Esfera(0.038f, 8)), pie, juntas, Vector3.zero, Quaternion.identity, Vector3.one * s);
+                g.Agregar(M(GeneradorMallas.CajaBiselada(new Vector3(0.095f, 0.06f, 0.24f), 0.02f)), pie, chasis, new Vector3(0f, -0.022f * s, 0.055f * s), Quaternion.identity, Vector3.one * s);
             }
         }
 
@@ -222,7 +212,7 @@ namespace KitComun
             foreach (var p in v.piezas)
             {
                 if (p == null) continue;
-                var mat = MaterialesPersonaje.Obtener(p.color, Acabado(p.material));
+                var mat = MaterialesRobot.Obtener(p.color, Acabado(p.material));
                 Vector3 d = p.desplazamiento * s;
                 Vector3 e = Vector3.Scale(S, p.escala);
                 Transform H(Vestuario.Hueso porDefecto) => B(p.cambiarHueso ? p.hueso : porDefecto);
@@ -246,19 +236,11 @@ namespace KitComun
                     case Vestuario.TipoPieza.Pelo:
                     {
                         float largo = p.dato > 0f ? p.dato : 0.25f;
-                        // casquete de pelo: cubre coronilla, nuca y lados, y deja la cara libre
-                        var perfil = new Vector2[8];
-                        for (int k = 0; k < perfil.Length; k++)
-                        {
-                            float fi = Mathf.Deg2Rad * Mathf.Lerp(105f, 0f, k / (float)(perfil.Length - 1));
-                            perfil[k] = new Vector2(Mathf.Sin(fi) * 0.107f, Mathf.Cos(fi) * 0.107f * 1.2f);
-                        }
-                        g.Agregar(M(GeneradorMallas.Torno(perfil, 16, 62f, 298f, 1.04f, false, true)), H(Vestuario.Hueso.Cabeza), mat, new Vector3(0f, 0.112f * s, -0.004f * s) + d, Quaternion.identity, e);
                         var mech = M(GeneradorMallas.Segmento(0.016f, 0.011f, largo, 7));
                         for (int i = 0; i < 7; i++)
                         {
-                            float a = Mathf.Lerp(-80f, 80f, i / 6f);
-                            Vector3 pos = new Vector3(Mathf.Sin(a * Mathf.Deg2Rad) * 0.098f, 0.13f, -Mathf.Cos(a * Mathf.Deg2Rad) * 0.092f) * s;
+                            float a = Mathf.Lerp(-75f, 75f, i / 6f);
+                            Vector3 pos = new Vector3(Mathf.Sin(a * Mathf.Deg2Rad) * 0.095f, 0.165f, -Mathf.Cos(a * Mathf.Deg2Rad) * 0.085f) * s;
                             g.Agregar(mech, H(Vestuario.Hueso.Cabeza), mat, pos + d, Quaternion.Euler(18f, 0f, -a * 0.25f), e);
                         }
                         break;
@@ -344,7 +326,7 @@ namespace KitComun
 
                     case Vestuario.TipoPieza.Funda:
                         g.Agregar(M(GeneradorMallas.CajaBiselada(new Vector3(0.03f, 0.22f, 0.05f), 0.01f)), H(Vestuario.Hueso.Cadera), mat, new Vector3(0.155f * w * s, -0.07f * s, 0.04f * s) + d, Quaternion.Euler(0f, 0f, 12f), e);
-                        g.Agregar(M(GeneradorMallas.Segmento(0.014f, 0.014f, 0.08f, 8)), H(Vestuario.Hueso.Cadera), MaterialesPersonaje.Obtener(new Color(0.92f, 0.9f, 0.84f), MaterialesPersonaje.Acabado.MetalMate),
+                        g.Agregar(M(GeneradorMallas.Segmento(0.014f, 0.014f, 0.08f, 8)), H(Vestuario.Hueso.Cadera), MaterialesRobot.Obtener(new Color(0.92f, 0.9f, 0.84f), MaterialesRobot.Acabado.MetalMate),
                             new Vector3(0.17f * w * s, 0.1f * s, 0.04f * s) + d, Quaternion.Euler(0f, 0f, 12f), e);
                         break;
 
@@ -377,15 +359,15 @@ namespace KitComun
             }
         }
 
-        static MaterialesPersonaje.Acabado Acabado(Vestuario.Tejido t)
+        static MaterialesRobot.Acabado Acabado(Vestuario.Tejido t)
         {
             switch (t)
             {
-                case Vestuario.Tejido.Cuero: return MaterialesPersonaje.Acabado.Cuero;
-                case Vestuario.Tejido.Metal: return MaterialesPersonaje.Acabado.Metal;
-                case Vestuario.Tejido.MetalMate: return MaterialesPersonaje.Acabado.MetalMate;
-                case Vestuario.Tejido.Emisivo: return MaterialesPersonaje.Acabado.Emisivo;
-                default: return MaterialesPersonaje.Acabado.Tela;
+                case Vestuario.Tejido.Cuero: return MaterialesRobot.Acabado.Cuero;
+                case Vestuario.Tejido.Metal: return MaterialesRobot.Acabado.Metal;
+                case Vestuario.Tejido.MetalMate: return MaterialesRobot.Acabado.MetalMate;
+                case Vestuario.Tejido.Emisivo: return MaterialesRobot.Acabado.Emisivo;
+                default: return MaterialesRobot.Acabado.Tela;
             }
         }
     }

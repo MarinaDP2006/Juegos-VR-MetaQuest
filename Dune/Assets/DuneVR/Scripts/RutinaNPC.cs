@@ -35,11 +35,11 @@ namespace DuneVR
         Transform brazoI, brazoD;
         Quaternion torsoBase = Quaternion.identity;
 
-        KitComun.AnimadorPersonaje animador;
+        KitComun.AnimadorRobot animador;
 
         void Start()
         {
-            animador = GetComponent<KitComun.AnimadorPersonaje>();
+            animador = GetComponent<KitComun.AnimadorRobot>();
             if (torso != null)
             {
                 torsoBase = torso.localRotation;
@@ -115,7 +115,7 @@ namespace DuneVR
             transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(d), 1f - Mathf.Exp(-rapidez * Time.deltaTime));
         }
 
-        // animación: los NPC son personajes del kit común (AnimadorPersonaje); el torso suelto queda para NPC antiguos
+        // animación: los NPC son robots del kit común (AnimadorRobot); el torso suelto queda para NPC antiguos
         void Animar(Accion a)
         {
             if (animador != null)
@@ -123,12 +123,12 @@ namespace DuneVR
                 caminando = false;   // el animador detecta solo si anda, por cómo se mueve
                 switch (a)
                 {
-                    case Accion.Trabajar: animador.accion = KitComun.AnimadorPersonaje.Accion.Trabajar; break;
-                    case Accion.Entrenar: animador.accion = KitComun.AnimadorPersonaje.Accion.Entrenar; break;
-                    case Accion.Conversar: animador.accion = KitComun.AnimadorPersonaje.Accion.Conversar; break;
-                    default: animador.accion = KitComun.AnimadorPersonaje.Accion.Reposo; break;
+                    case Accion.Trabajar: animador.accion = KitComun.AnimadorRobot.Accion.Trabajar; break;
+                    case Accion.Entrenar: animador.accion = KitComun.AnimadorRobot.Accion.Entrenar; break;
+                    case Accion.Conversar: animador.accion = KitComun.AnimadorRobot.Accion.Conversar; break;
+                    default: animador.accion = KitComun.AnimadorRobot.Accion.Reposo; break;
                 }
-                if (Pausada) { animador.mirarA = MirarA; animador.accion = KitComun.AnimadorPersonaje.Accion.Conversar; }
+                if (Pausada) { animador.mirarA = MirarA; animador.accion = KitComun.AnimadorRobot.Accion.Conversar; }
                 else animador.mirarA = a == Accion.Conversar && pasos.Length > 0 ? pasos[indice].objetivo : null;
                 return;
             }

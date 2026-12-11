@@ -68,11 +68,11 @@ namespace KitComun
             raiz.localRotation = Quaternion.Euler(giro.x, giro.y * lado, giro.z * lado) * Quaternion.Euler(0f, 0f, -90f * lado);
 
             var g = new MallaArticulada();
-            var mChasis = MaterialesPersonaje.Obtener(chasis, MaterialesPersonaje.Acabado.Metal);
-            var mJuntas = MaterialesPersonaje.Obtener(juntas, MaterialesPersonaje.Acabado.Junta);
-            var mLuces = MaterialesPersonaje.Obtener(luces, MaterialesPersonaje.Acabado.Emisivo);
-            var mManga = MaterialesPersonaje.Obtener(manga, tejidoManga == Vestuario.Tejido.Tela ? MaterialesPersonaje.Acabado.Tela
-                : tejidoManga == Vestuario.Tejido.Cuero ? MaterialesPersonaje.Acabado.Cuero : MaterialesPersonaje.Acabado.MetalMate);
+            var mChasis = MaterialesRobot.Obtener(chasis, MaterialesRobot.Acabado.Metal);
+            var mJuntas = MaterialesRobot.Obtener(juntas, MaterialesRobot.Acabado.Junta);
+            var mLuces = MaterialesRobot.Obtener(luces, MaterialesRobot.Acabado.Emisivo);
+            var mManga = MaterialesRobot.Obtener(manga, tejidoManga == Vestuario.Tejido.Tela ? MaterialesRobot.Acabado.Tela
+                : tejidoManga == Vestuario.Tejido.Cuero ? MaterialesRobot.Acabado.Cuero : MaterialesRobot.Acabado.MetalMate);
             var temporales = new System.Collections.Generic.List<Mesh>();
             Mesh M(Mesh m) { temporales.Add(m); return m; }
             Quaternion haciaDelante = Quaternion.Euler(-90f, 0f, 0f);   // los segmentos crecen hacia -Y; los dedos, hacia +Z
@@ -86,7 +86,7 @@ namespace KitComun
             g.Agregar(M(GeneradorMallas.Segmento(0.033f, 0.042f, 0.19f, 12)), raiz, mManga, new Vector3(0f, 0f, -0.02f), haciaAtras);
             if (nervaduras.a > 0f)
             {
-                var mNerv = MaterialesPersonaje.Obtener(new Color(nervaduras.r, nervaduras.g, nervaduras.b), MaterialesPersonaje.Acabado.Tela);
+                var mNerv = MaterialesRobot.Obtener(new Color(nervaduras.r, nervaduras.g, nervaduras.b), MaterialesRobot.Acabado.Tela);
                 var anillo = M(GeneradorMallas.Anillo(1f, 0.08f, 0.16f, 1f, 12));
                 for (int i = 0; i < 4; i++)
                 {

@@ -4,12 +4,12 @@ using UnityEngine;
 namespace KitComun
 {
     /// <summary>
-    /// Kit común · Cómo es y cómo va vestido un personaje. Todos los personajes son el mismo cuerpo base estilizado
-    /// (PersonajeHumanoide), ni realista ni de juguete, con un Vestuario distinto: piel, ojos, complexión, traje
-    /// y piezas de ropa o armadura pegadas a los huesos. El kit solo define las piezas genéricas; cada juego crea sus
-    /// vestuarios (Stilgar, Jinx, Hipo, Thor…) como assets en su propia carpeta.
+    /// Kit común · Cómo va vestido un robot. Todos los personajes de los cuatro juegos son el mismo robot base
+    /// (RobotHumanoide) con un Vestuario distinto: pintura del chasis, color de los ojos, complexión y piezas de ropa
+    /// o armadura pegadas a los huesos. El kit solo define las piezas genéricas; cada juego crea sus vestuarios
+    /// (Stilgar, Jinx, Hipo, Thor…) como assets en su propia carpeta.
     /// </summary>
-    [CreateAssetMenu(menuName = "Kit Común/Vestuario de personaje", fileName = "Vestuario")]
+    [CreateAssetMenu(menuName = "Kit Común/Vestuario de robot", fileName = "Vestuario")]
     public class Vestuario : ScriptableObject
     {
         public enum Hueso { Cadera, Columna, Pecho, Cuello, Cabeza, HombroI, HombroD, BrazoI, BrazoD, AntebrazoI, AntebrazoD, ManoI, ManoD, MusloI, MusloD, PiernaI, PiernaD, PieI, PieD }
@@ -63,7 +63,7 @@ namespace KitComun
         }
 
         [Header("Cuerpo")]
-        [Tooltip("Altura del personaje en metros.")]
+        [Tooltip("Altura del robot en metros.")]
         public float altura = 1.75f;
         [Tooltip("1 = normal. Más alto, más ancho de hombros y de pecho.")]
         public float complexion = 1f;
@@ -72,20 +72,12 @@ namespace KitComun
         [Tooltip("0 = erguido, 1 = encorvado (ancianos).")]
         [Range(0f, 1f)] public float encorvado;
 
-        [Header("Cara")]
-        public Color piel = new Color(0.62f, 0.45f, 0.35f);
-        [Tooltip("Iris.")]
-        public Color ojos = new Color(0.25f, 0.18f, 0.12f);
-        [Tooltip("Blanco del ojo (en Dune, los Fremen lo tienen azul).")]
-        public Color blancoOjos = new Color(0.93f, 0.92f, 0.9f);
-        public Color cejas = new Color(0.16f, 0.11f, 0.08f);
-
-        [Header("Traje base (lo que cubre el cuerpo bajo la ropa)")]
-        public Color traje = new Color(0.25f, 0.23f, 0.21f);
-        [Tooltip("Cintura, articulaciones y costuras del traje.")]
-        public Color trajeDetalle = new Color(0.14f, 0.13f, 0.12f);
-        [Tooltip("Manos desnudas (false) o con guantes del color del traje (true).")]
-        public bool guantes;
+        [Header("Chasis")]
+        public Color chasis = new Color(0.55f, 0.55f, 0.56f);
+        public Color juntas = new Color(0.12f, 0.12f, 0.13f);
+        public Color cara = new Color(0.2f, 0.2f, 0.22f);
+        [Tooltip("Visor y luces de los ojos.")]
+        public Color ojos = new Color(0.3f, 0.6f, 1f);
 
         [Header("Ropa y armadura")]
         public Pieza[] piezas = new Pieza[0];

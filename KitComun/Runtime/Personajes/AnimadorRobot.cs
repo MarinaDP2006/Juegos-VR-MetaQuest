@@ -3,25 +3,25 @@ using UnityEngine;
 namespace KitComun
 {
     /// <summary>
-    /// Kit común · Anima un <see cref="PersonajeHumanoide"/> por código, sin Animator ni clips: andar, reposo, trabajar,
+    /// Kit común · Anima un <see cref="RobotHumanoide"/> por código, sin Animator ni clips: andar, reposo, trabajar,
     /// entrenar, conversar y saludar, con mezclas suaves entre ellas.
     ///
     /// Andar se detecta solo: si el objeto se desplaza (lo mueva una rutina, un acompañante o la física),
-    /// las piernas dan pasos al ritmo de la velocidad real, así que el personaje no patina.
+    /// las piernas dan pasos al ritmo de la velocidad real, así que el robot no patina.
     /// El juego solo elige la <see cref="accion"/> y, si quiere, a quién mira (<see cref="mirarA"/>).
     /// </summary>
-    [RequireComponent(typeof(PersonajeHumanoide))]
-    public class AnimadorPersonaje : MonoBehaviour
+    [RequireComponent(typeof(RobotHumanoide))]
+    public class AnimadorRobot : MonoBehaviour
     {
         public enum Accion { Reposo, Trabajar, Entrenar, Conversar, Saludar }
 
         public Accion accion = Accion.Reposo;
-        [Tooltip("Si se asigna, el personaje gira la cabeza hacia aquí (el jugador cuando le habla).")]
+        [Tooltip("Si se asigna, el robot gira la cabeza hacia aquí (el jugador cuando le habla).")]
         public Transform mirarA;
-        [Tooltip("Metros que avanza en un ciclo completo de dos pasos, para un personaje de 1,75 m.")]
+        [Tooltip("Metros que avanza en un ciclo completo de dos pasos, para un robot de 1,75 m.")]
         public float zancada = 1.35f;
 
-        PersonajeHumanoide cuerpo;
+        RobotHumanoide robot;
         int version = -1;
         readonly Transform[] h = new Transform[19];
         readonly Quaternion[] reposo = new Quaternion[19];
@@ -34,17 +34,17 @@ namespace KitComun
 
         void Awake()
         {
-            cuerpo = GetComponent<PersonajeHumanoide>();
+            robot = GetComponent<RobotHumanoide>();
             semilla = Random.value * 100f;
             ultimaPos = transform.position;
         }
 
         void LeerHuesos()
         {
-            version = cuerpo.Version;
+            version = robot.Version;
             for (int i = 0; i < h.Length; i++)
             {
-                h[i] = cuerpo.Hueso((Vestuario.Hueso)i);
+                h[i] = robot.Hueso((Vestuario.Hueso)i);
                 reposo[i] = h[i] != null ? h[i].localRotation : Quaternion.identity;
             }
             var cadera = h[(int)Vestuario.Hueso.Cadera];
@@ -53,8 +53,8 @@ namespace KitComun
 
         void LateUpdate()
         {
-            if (!cuerpo.Construido) return;
-            if (version != cuerpo.Version) LeerHuesos();
+            if (!robot.Construido) return;
+            if (version != robot.Version) LeerHuesos();
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
             float t = Time.time + semilla;
@@ -66,7 +66,7 @@ namespace KitComun
             if (mov.magnitude > 1f) mov = Vector3.zero;   // teletransporte (el acompañante se reúne con el jugador): no es un paso
             float velocidad = mov.magnitude / dt;
             pesoAndar = Mathf.MoveTowards(pesoAndar, velocidad > 0.12f ? 1f : 0f, dt * 4f);
-            fase += mov.magnitude / (zancada * Mathf.Max(0.3f, cuerpo.Escala)) * Mathf.PI * 2f;
+            fase += mov.magnitude / (zancada * Mathf.Max(0.3f, robot.Escala)) * Mathf.PI * 2f;
             if (pesoAndar <= 0f) fase = Mathf.MoveTowardsAngle(fase * Mathf.Rad2Deg, 0f, dt * 180f) * Mathf.Deg2Rad;
 
             for (int i = 0; i < pesos.Length; i++)
@@ -88,15 +88,15 @@ namespace KitComun
 
             var cadera = h[(int)Vestuario.Hueso.Cadera];
             if (cadera != null)
-                cadera.localPosition = caderaReposo + Vector3.up * (0.016f * Mathf.Cos(fase * 2f) * pesoAndar * cuerpo.Escala
-                                                                    - 0.05f * pesos[2] * quieto * cuerpo.Escala);
+                cadera.localPosition = caderaReposo + Vector3.up * (0.016f * Mathf.Cos(fase * 2f) * pesoAndar * robot.Escala
+                                                                    - 0.05f * pesos[2] * quieto * robot.Escala);
         }
 
         void Sumar(Vestuario.Hueso hueso, float x, float y, float z, float peso) => e[(int)hueso] += new Vector3(x, y, z) * peso;
 
         void Reposo(float t, float p)
         {
-            Sumar(Vestuario.Hueso.Pecho, 1.6f * Mathf.Sin(t * 1.5f), 0f, 0f, p);   // "respira": parece vivo
+            Sumar(Vestuario.Hueso.Pecho, 1.6f * Mathf.Sin(t * 1.5f), 0f, 0f, p);   // "respira": un robot que parece vivo
             Sumar(Vestuario.Hueso.BrazoI, 0f, 0f, -3f, p);
             Sumar(Vestuario.Hueso.BrazoD, 0f, 0f, 3f, p);
             Sumar(Vestuario.Hueso.AntebrazoI, -4f - 2f * Mathf.Sin(t * 1.5f), 0f, 0f, p);
