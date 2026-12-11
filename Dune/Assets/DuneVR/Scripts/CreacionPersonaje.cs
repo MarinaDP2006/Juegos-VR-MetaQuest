@@ -19,7 +19,7 @@ namespace DuneVR
         public Transform peana;
         public TMP_Text resumen;
         public string escenaJuego = "DuneVR_Prototipo";
-        public GameObject botonContinuar;
+        public BotonVR empezar, continuar;
 
         /// <summary>Filas de opciones: el constructor crea los botones; aquí se sabe cuál está elegido.</summary>
         [System.Serializable]
@@ -35,7 +35,12 @@ namespace DuneVR
         {
             var guardada = GestorPartida.Almacen.Existe ? GestorPartida.Almacen.Cargar() : null;
             Datos = guardada != null && guardada.personaje != null && guardada.personaje.creado ? guardada : new DatosPartida();
-            if (botonContinuar != null) botonContinuar.SetActive(guardada != null && guardada.personaje != null && guardada.personaje.creado);
+            if (empezar != null) empezar.alPulsar = Empezar;
+            if (continuar != null)
+            {
+                continuar.alPulsar = Continuar;
+                continuar.gameObject.SetActive(guardada != null && guardada.personaje != null && guardada.personaje.creado);
+            }
             for (int f = 0; f < filas.Length; f++)
                 for (int i = 0; i < filas[f].botones.Length; i++)
                 {

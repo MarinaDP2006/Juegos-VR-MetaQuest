@@ -33,18 +33,15 @@ namespace DuneVR
         }
 
         /// <summary>
-        /// Manos robot del kit común: el jugador también es un robot. En el prototipo va de Fremen:
-        /// chasis de titanio gastado, ojos azul especia y la manga nervada del destiltraje.
+        /// Manos robot del kit común: el jugador también es un robot, con los colores de su facción.
         /// </summary>
         static void ManoRobot(Transform pose, UnityEngine.XR.XRNode nodo)
         {
             var m = pose.gameObject.AddComponent<KitComun.ManoRobot>();
             m.mano = nodo;
-            m.chasis = PaletaDune.ChasisRobot;
-            m.juntas = PaletaDune.JuntasRobot;
-            m.luces = PaletaDune.OjosFremen;
-            m.manga = PaletaDune.TrajeDestilador;
-            m.nervaduras = PaletaDune.NervadurasTraje;
+            // colores de la facción guardada (Fremen: titanio gastado y manga nervada del destiltraje); la forma no cambia
+            var f = GestorPartida.Almacen.Existe ? GestorPartida.Almacen.Cargar().faccion : Faccion.Fremen;
+            VestuarioJugador.ColoresMano(m, f);
         }
 
         /// <summary>

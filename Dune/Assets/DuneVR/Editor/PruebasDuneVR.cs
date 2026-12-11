@@ -90,6 +90,8 @@ namespace DuneVR.Herramientas
             escenaPrueba = ruta;
             EditorSceneManager.OpenScene(ruta, OpenSceneMode.Single);
             // entrar en Play recarga el dominio y borra lo estático: la prueba sigue tras la recarga con SessionState
+            // la prueba crea una partida: la tuya se aparta y se devuelve al terminar
+            if (File.Exists(RutaPartida)) File.Copy(RutaPartida, RutaPartida + ".antes_de_prueba", true);
             SessionState.SetString(ClavePrueba, ruta + "|" + salida);
             EditorApplication.EnterPlaymode();
         }
@@ -129,6 +131,7 @@ namespace DuneVR.Herramientas
             if (!EditorApplication.isPlaying) return;
             if (fase == 0) { inicio = EditorApplication.timeSinceStartup; fase = 1; Linea("Escena: " + escenaPrueba); return; }
             double t = EditorApplication.timeSinceStartup - inicio;
+            if (escenaPrueba == ConstructorDuneVR.RutaEscenaCreacion) { PasoCreacion(t); return; }
 
             if (fase == 1 && t > 3.0)
             {
@@ -145,12 +148,7 @@ namespace DuneVR.Herramientas
                 MedirNpcs();
                 ExtraPrueba?.Invoke(informe);
                 Capturas("b");
-                File.WriteAllText(Path.Combine(salida, "informe.txt"), informe.ToString());
-                Linea(fallos == 0 ? "PRUEBA OK" : "PRUEBA CON " + fallos + " FALLOS");
-                EditorApplication.update -= Paso;
-                SessionState.EraseString(ClavePrueba);
-                if (Application.isBatchMode) { EditorApplication.Exit(fallos == 0 ? 0 : 1); return; }
-                EditorApplication.ExitPlaymode();
+                Terminar();
             }
         }
 
@@ -193,6 +191,72 @@ namespace DuneVR.Herramientas
             }
             Linea("NPC que se han movido: " + andan);
             if (posiciones.Count > 0 && escenaPrueba == ConstructorDuneVR.RutaEscena && andan == 0) Fallo("ningún NPC anda");
+        }
+
+        // ------------------------------------------------------------ prueba de la creación de personaje
+        static int versionAntes, finCarga;
+
+        static void PasoCreacion(double t)
+        {
+            var cp = UnityEngine.Object.FindFirstObjectByType<CreacionPersonaje>();
+            if (fase == 1 && t > 3.0)
+            {
+                fase = 2;
+                if (cp == null) { Fallo("no hay CreacionPersonaje"); Terminar(); return; }
+                ComprobarManos();
+                Linea("Filas de opciones: " + cp.filas.Length + ", botones: " + cp.filas.Sum(f => f.botones.Length));
+                if (cp.filas.Length != 8) Fallo("se esperaban 8 filas de opciones");
+                versionAntes = cp.vistaPrevia.Version;
+                var cam = Camera.main;
+                if (cam != null) Captura(cam, "creacion_fremen");
+                // elige como lo haría la mano: pulsando los botones
+                cp.filas[0].botones[1].Pulsar();   // Casa Atreides
+                cp.filas[1].botones[2].Pulsar();   // Guerrero
+                cp.filas[2].botones[1].Pulsar();   // silueta femenina
+                cp.filas[3].botones[2].Pulsar();   // fuerte
+                cp.filas[5].botones[2].Pulsar();   // pelo largo
+                cp.filas[6].botones[2].Pulsar();   // rojizo
+                cp.filas[7].botones[2].Pulsar();   // mayor
+                Linea("Elegido: " + cp.resumen.text.Replace("\n", " | "));
+                if (cp.vistaPrevia.Version == versionAntes) Fallo("la vista previa no se rehízo al elegir");
+                if (cam != null) Captura(cam, "creacion_atreides");
+                CapturaDesde("creacion_robot", cp.peana.position + new Vector3(0.6f, 1.4f, -1.6f), cp.peana.position + Vector3.up * 1f);
+                cp.empezar.Pulsar();
+            }
+            else if (fase == 2 && t > 6.0 && (UnityEngine.SceneManagement.SceneManager.GetActiveScene().path == ConstructorDuneVR.RutaEscena && (finCarga += 1) > 60 || t > 60.0))
+            {
+                fase = 3;
+                var activa = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+                Linea("Escena tras Empezar: " + activa.name);
+                if (activa.path != ConstructorDuneVR.RutaEscena) Fallo("Empezar no cargó Arrakis");
+                var datos = GestorPartida.Almacen.Cargar();
+                Linea("Partida guardada: facción " + datos.faccion + ", ocupación " + datos.ocupacion + ", creado " + datos.personaje.creado);
+                if (datos.faccion != Faccion.CasaAtreides || !datos.personaje.creado) Fallo("la partida no guardó el personaje");
+                var j = JugadorVR.Instancia;
+                if (j != null)
+                {
+                    float d = Vector3.Distance(j.Pies, ConstructorDuneVR.CentroArrakeen + new Vector3(-110f, 0f, 28f));
+                    Linea("Distancia del jugador a la llegada de la residencia Atreides: " + d.ToString("0.0") + " m");
+                    if (d > 4f) Fallo("el jugador no empezó en la base Atreides");
+                    var mano = UnityEngine.Object.FindFirstObjectByType<KitComun.ManoRobot>();
+                    Linea("Manga de la mano: " + mano.manga + " (Atreides " + PaletaDune.UniformeAtreides + ")");
+                    if (Camera.main != null) Captura(Camera.main, "inicio_atreides");
+                }
+                Terminar();
+            }
+        }
+
+        static string RutaPartida => Path.Combine(Application.persistentDataPath, GestorPartida.Archivo);
+
+        static void Terminar()
+        {
+            File.WriteAllText(Path.Combine(salida, "informe.txt"), informe.ToString());
+            if (File.Exists(RutaPartida + ".antes_de_prueba")) { File.Copy(RutaPartida + ".antes_de_prueba", RutaPartida, true); File.Delete(RutaPartida + ".antes_de_prueba"); }
+            Linea(fallos == 0 ? "PRUEBA OK" : "PRUEBA CON " + fallos + " FALLOS");
+            EditorApplication.update -= Paso;
+            SessionState.EraseString(ClavePrueba);
+            if (Application.isBatchMode) { EditorApplication.Exit(fallos == 0 ? 0 : 1); return; }
+            EditorApplication.ExitPlaymode();
         }
 
         // ------------------------------------------------------------ capturas

@@ -100,6 +100,7 @@ namespace DuneVR.Herramientas
             var lista = EditorBuildSettings.scenes.Where(s => s.path != RutaEscena).ToList();
             lista.Insert(0, new EditorBuildSettingsScene(RutaEscena, true));
             EditorBuildSettings.scenes = lista.ToArray();
+            ConstruirCreacion();   // la creación de personaje es la primera escena del build
             AssetDatabase.SaveAssets();
             Debug.Log("Dune VR: prototipo construido en " + RutaEscena + ". Dale a Play o a Build And Run.");
         }

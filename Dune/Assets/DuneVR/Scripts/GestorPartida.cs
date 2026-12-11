@@ -28,7 +28,9 @@ namespace DuneVR
     public class GestorPartida : MonoBehaviour
     {
         public const string Archivo = "dune_partida.json";
-        public static KitComun.AlmacenGuardado<DatosPartida> Almacen { get; } = new KitComun.AlmacenGuardado<DatosPartida>(Archivo);
+        static KitComun.AlmacenGuardado<DatosPartida> almacen;
+        /// <summary>Se crea al usarlo por primera vez (persistentDataPath no se puede leer al construir componentes).</summary>
+        public static KitComun.AlmacenGuardado<DatosPartida> Almacen => almacen ??= new KitComun.AlmacenGuardado<DatosPartida>(Archivo);
 
         public static GestorPartida Instancia { get; private set; }
 
