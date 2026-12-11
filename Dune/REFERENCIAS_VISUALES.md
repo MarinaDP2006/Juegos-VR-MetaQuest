@@ -1,52 +1,192 @@
-# Biblioteca de referencias visuales — Dune Experience
+# Dirección visual y biblioteca de referencias — Dune Experience
 
-## Objetivo
-Reunir referencias para Arrakis, arquitectura, vestuario, facciones, ornithópteros, gusanos de arena, equipamiento, materiales e iluminación de **Dune Experience**.
+## 1. Objetivo y límites
 
-## Dirección visual acordada
-Dune tendrá una **dirección visual propia**, separada de la línea compartida por Marvel y Arcane. La referencia principal son las películas de Denis Villeneuve (*Dune*, 2021, y *Dune: Part Two*, 2024): escala monumental, arquitectura austera, formas funcionales, atmósfera desértica, materiales erosionados y paleta controlada. La adaptación debe simplificar geometría y materiales para VR sin perder identidad.
+Guía visual de Arrakis, arquitectura, vestuario, facciones, ornithópteros, maquinaria, especia, gusanos de arena, materiales e iluminación. Se limita a las localizaciones y elementos descritos en [README.md](README.md). No añade zonas, personajes, vehículos, criaturas, sistemas ni misiones.
 
-## Fuentes prioritarias
+La dirección es propia de Dune y no comparte la estética estilizada de Marvel/Arcane ni la de HTTYD.
 
-### Diseño de producción y arquitectura
-- [Entrevista a Patrice Vermette sobre el diseño de producción de Dune](https://www.pushing-pixels.org/2024/04/10/production-design-of-dune-interview-with-patrice-vermette.html) — decisiones de diseño de ambas películas, ornithópteros, cosechadoras y construcción de escenarios.
-- [George Hull — Art Directors Guild](https://adg.org/directory/4674-george-hull/) — portfolio y referencias de diseño conceptual de Dune.
-- [Warner Bros. — Building the Ancient Future](https://www.youtube.com/watch?v=lOu4tV7NWeA) — material oficial sobre el diseño de producción y la construcción física de escenarios.
-- [Búsqueda visual: Dune Arrakis production design](https://www.google.com/search?tbm=isch&q=Dune+2021+2024+Arrakis+production+design+concept+art)
+## 2. Dirección visual global
 
-### Arrakeen y arquitectura de las facciones
-- [Patrice Vermette — entrevista de diseño de producción](https://www.pushing-pixels.org/2024/04/10/production-design-of-dune-interview-with-patrice-vermette.html) — arquitectura, espacios y decisiones de construcción.
-- [Búsqueda visual: Arrakeen Atreides Harkonnen architecture](https://www.google.com/search?tbm=isch&q=Dune+Arrakeen+Atreides+Harkonnen+architecture+concept+art)
-- Recopilar por separado: instalaciones Atreides, zonas de control Harkonnen, Sietch Tabr, refugios, cañones y zonas de aterrizaje.
+**Realista y cinematográfica, inspirada en *Dune* (2021) y *Dune: Part Two* (2024), de Denis Villeneuve.**
 
-### Vestuario, trajes y equipamiento
-- [GamesRadar — investigación de vestuario de Dune](https://www.gamesradar.com/entertainment/sci-fi-movies/dune-part-one-making-of-denis-villeneuve-timothee-chalamet/) — investigación detrás de los trajes, armaduras y trajes destiladores.
-- [Kristur Vey — Dune Part Two props](https://2024.kristurvey.com/?page_id=217) — objetos y accesorios diseñados para la película, incluidos dispositivos Fremen y equipamiento.
-- [Búsqueda visual: Dune stillsuit costume design](https://www.google.com/search?tbm=isch&q=Dune+stillsuit+costume+design+reference)
-- [Búsqueda visual: Dune Fremen equipment props](https://www.google.com/search?tbm=isch&q=Dune+Fremen+equipment+props+design)
+- Escala monumental, arquitectura austera y formas funcionales.
+- Paisajes abiertos con sensación de inmensidad, silencio y aislamiento.
+- Materiales físicos y creíbles: roca, arena, hormigón, metal, tejidos y superficies erosionadas.
+- Paleta controlada, baja saturación y contraste entre luz solar extrema e interiores oscuros.
+- El detalle debe reforzar escala, desgaste y función, no llenar cada superficie.
+- En VR, mantener horizonte, siluetas y referencias espaciales legibles; evitar efectos de polvo que oculten la escena.
+
+### Paleta global orientativa
+| Uso | Color | HEX |
+|---|---|---|
+| Arena clara | Marfil desértico | `#D8C7A5` |
+| Arena media | Ocre | `#B39468` |
+| Roca | Marrón mineral | `#76634D` |
+| Sombra | Pardo oscuro | `#302C27` |
+| Metal | Gris acero | `#777A78` |
+| Especia | Ámbar especiado | `#C78A3A` |
+| Cielo | Azul gris pálido | `#AAB5B5` |
+
+HEX orientativos para arte conceptual; no son valores técnicos ni una obligación de color uniforme.
+
+## 3. Paleta, luz y materiales por zona
+
+### 3.1 Arrakeen
+
+**Paleta:** piedra arena `#BBA987`, hormigón gris cálido `#89877E`, metal oscuro `#45494A`, sombra marrón `#39342E`.
+
+**Luz:** exterior de sol duro y alto contraste; interiores con luz filtrada, haces limitados y grandes zonas de sombra. Evitar iluminación decorativa excesiva.
+
+**Materiales:** piedra, hormigón, metal, superficies minerales y tejidos sobrios. La arquitectura debe comunicar poder, control y austeridad.
+
+**Ambiente:** ciudad monumental y funcional, con diferencias visuales entre espacios de gobierno y zonas vinculadas a las Casas.
+
+**Tratamiento de los espacios ya confirmados:**
+- Ciudad y espacios de gobierno: masas arquitectónicas amplias, piedra y hormigón, escala monumental.
+- Instalaciones Atreides: materiales sobrios, organización funcional, tonos piedra y metal.
+- Zonas Harkonnen: superficies oscuras, metal pesado y contraste más severo, sin inventar nuevas instalaciones.
+
+### 3.2 Sietch Tabr
+
+**Paleta:** roca cálida `#8A7258`, arena apagada `#B49A75`, sombra terrosa `#352F28`, tejidos naturales `#89765E`.
+
+**Luz:** iluminación indirecta y cálida; entradas de luz desde aberturas naturales; transición fuerte entre exterior deslumbrante e interior protegido.
+
+**Materiales:** roca tallada, arena, piedra erosionada, tejidos y objetos funcionales. Evitar aspecto de palacio o instalación tecnológica pulida.
+
+**Ambiente:** refugio Fremen integrado en la roca, práctico y comunitario. Los espacios deben parecer excavados y habitados, sin añadir dependencias no descritas.
+
+### 3.3 Cañones rocosos
+
+**Paleta:** ocre mineral `#A17D55`, roca rojiza apagada `#815D43`, sombra profunda `#292722`, polvo `#C4A77E`.
+
+**Luz:** sol rasante que marque estratos y relieve; sombras largas en pasos estrechos; rebote cálido desde paredes.
+
+**Materiales:** roca erosionada, arena acumulada, grava y polvo. La escala se comunica mediante capas geológicas y profundidad.
+
+**Ambiente:** rutas y pasos entre formaciones, sensación de aislamiento y orientación visual por siluetas del terreno.
+
+### 3.4 Mar de dunas
+
+**Paleta:** arena dorada pálida `#D6BD8E`, ocre `#B18A55`, sombra arena `#7C6549`, cielo desaturado `#AEB8B5`.
+
+**Luz:** sol directo, contraste de crestas y valles, horizonte con bruma de calor. En condiciones de tormenta, reducir visibilidad sin perder referencias principales.
+
+**Materiales:** arena fina, costras compactadas y polvo en suspensión. Evitar apariencia de playa húmeda.
+
+**Ambiente:** inmensidad, exposición y silencio; el terreno debe ser protagonista.
+
+### 3.5 Campos de especia
+
+**Paleta:** arena beige `#CBB58A`, especia ámbar `#C98A37`, polvo dorado `#D5A34F`, maquinaria gris `#555A5A`.
+
+**Luz:** luz solar dura y reflejos cálidos de la especia; contraste entre maquinaria y extensión abierta. El brillo de la especia debe ser contenido y atmosférico, no mágico ni neón.
+
+**Materiales:** arena, metal industrial, piezas mecánicas, polvo y superficies sometidas al calor.
+
+**Ambiente:** explotación industrial en un entorno hostil; destacar escala relativa de maquinaria y desierto sin introducir nuevos vehículos.
+
+### 3.6 Instalaciones Harkonnen
+
+**Paleta:** gris carbón `#35383A`, metal oscuro `#55595A`, hormigón ceniza `#77756E`, acentos de luz cálida `#B47A45`.
+
+**Luz:** iluminación dura y funcional, focos localizados y sombras densas. Mantener detalle en zonas oscuras.
+
+**Materiales:** metal industrial, hormigón, superficies oscuras y maquinaria pesada.
+
+**Ambiente:** control, explotación y dureza industrial. Diferenciar de las instalaciones Atreides por contraste, acabado y organización espacial, no mediante tecnología inventada.
+
+### 3.7 Refugios del desierto
+
+**Paleta:** piedra parda `#76634D`, arena oscura `#9B805D`, sombras `#292722`, luz cálida `#C49B65`.
+
+**Luz:** poca luz directa, iluminación rebotada desde entradas y aberturas. Contraste entre exterior brillante e interior oscuro.
+
+**Materiales:** roca, arena, polvo y superficies naturales erosionadas.
+
+**Ambiente:** protección temporal y escala íntima, sin convertir cada refugio en una base equipada.
+
+### 3.8 Zona de aterrizaje
+
+**Paleta:** arena pálida `#CBB58E`, metal gris `#737979`, sombra mineral `#4A4944`, cielo desaturado `#AAB5B5`.
+
+**Luz:** luz abierta y dura; sombras proyectadas por vehículos y estructuras existentes.
+
+**Materiales:** arena compactada, metal, polvo y superficies expuestas al viento.
+
+**Ambiente:** espacio funcional para transportes y ornithópteros. No añadir terminales, hangares o estructuras no especificadas.
+
+## 4. Elementos visuales específicos
+
+### Especia
+Representarla como material granular y polvo con tonalidad ámbar/anaranjada, integrado en arena y maquinaria. Evitar partículas luminosas fantásticas o estética mágica.
+
+### Gusanos de arena
+Priorizar escala, masa, silueta, relación con el terreno, arena desplazada y polvo. La criatura debe sentirse parte del ecosistema desértico y no un monstruo de fantasía genérico.
 
 ### Ornithópteros y maquinaria
-- [George Hull — Dune concept work](https://adg.org/directory/4674-george-hull/) — diseño conceptual de vehículos y maquinaria.
-- [Patrice Vermette — entrevista](https://www.pushing-pixels.org/2024/04/10/production-design-of-dune-interview-with-patrice-vermette.html) — desarrollo y construcción de ornithópteros, cosechadoras y maquinaria.
-- [Búsqueda visual: Dune ornithopter design](https://www.google.com/search?tbm=isch&q=Dune+ornithopter+design+concept+art)
+Diseño funcional, mecánico y pesado. Materiales metálicos, uniones visibles y superficies sometidas a arena y uso. Respetar los vehículos ya definidos; no inventar modelos adicionales.
 
-### Gusanos de arena y desierto
-- [Búsqueda visual: Dune sandworm design](https://www.google.com/search?tbm=isch&q=Dune+sandworm+design+concept+art)
-- [Búsqueda visual: Arrakis desert landscapes](https://www.google.com/search?tbm=isch&q=Arrakis+Dune+desert+landscape+film+still)
-- Priorizar escala, silueta, arena, polvo, tormentas, huellas y relación del gusano con el terreno.
+### Facciones y vestuario
+Diferenciar Fremen, Atreides y Harkonnen mediante los diseños y materiales establecidos por las películas, sin crear uniformes o accesorios nuevos por conveniencia visual.
 
-## Guía de animación y modelado
-- Estilo propio, sobrio y cinematográfico. No usar la estética de Arcane ni el aspecto de Roblox.
-- Animaciones con peso, inercia y movimientos deliberados; vehículos y criaturas deben transmitir escala.
-- Evitar exceso de detalle fino: en VR importan siluetas, lectura a distancia y materiales bien diferenciados.
-- Diferenciar visualmente las facciones mediante arquitectura, equipamiento, vestuario y organización de espacios, sin añadir elementos ajenos a las películas.
-- Las rutinas y respuestas de NPC deben ser predeterminadas y programadas.
+## 5. Prompts listos para generar imágenes
 
-## Búsquedas visuales para ampliar la biblioteca
-- [Dune Arrakis environments](https://www.google.com/search?tbm=isch&q=Dune+Arrakis+environment+concept+art)
-- [Dune architecture](https://www.google.com/search?tbm=isch&q=Dune+film+architecture+production+design)
-- [Dune stillsuits and weapons](https://www.google.com/search?tbm=isch&q=Dune+stillsuit+weapons+props)
-- [Dune ornithopters and harvesters](https://www.google.com/search?tbm=isch&q=Dune+ornithopter+harvester+concept+art)
+### Arrakeen
+```text
+Concept art original realista y cinematográfico de Arrakeen para un videojuego VR, inspirado en la dirección de producción de Dune (2021) y Dune: Part Two (2024) de Denis Villeneuve. Arquitectura monumental austera, piedra, hormigón y metal, escala inmensa, paleta mineral desaturada, sol duro y sombras profundas, atmósfera seca y polvorienta. Representar únicamente Arrakeen y los espacios de gobierno o de las Casas indicados. Sin personajes inventados, sin edificios nuevos no descritos, sin texto ni logotipos.
+```
 
-## Uso y derechos
-Los enlaces sirven como referencia visual y documental. No copiar ni subir al repositorio público imágenes promocionales, fotogramas, diseños o fotografías protegidas sin permiso. Los modelos y texturas del juego deben ser originales y ajustados a los límites técnicos de Meta Quest.
+### Sietch Tabr
+```text
+Concept art original de Sietch Tabr, refugio Fremen integrado en formaciones rocosas, para videojuego VR. Realismo cinematográfico inspirado exclusivamente en Dune (2021) y Dune: Part Two (2024). Roca tallada, arena, tejidos funcionales, luz cálida indirecta, interiores protegidos y contraste con el desierto exterior. Sensación de refugio comunitario austero. No añadir habitaciones, tecnología o personajes no especificados; sin texto ni logotipos.
+```
+
+### Desierto, dunas y cañones
+```text
+Paisaje original de Arrakis para videojuego VR, realista y cinematográfico, inspirado en las películas de Denis Villeneuve. Mar de dunas y formaciones rocosas de gran escala, arena mineral, polvo fino, horizonte cálido, luz solar intensa, sombras profundas y atmósfera de calor. Composición inmersiva a escala humana con siluetas del terreno legibles. Sin oasis, vegetación, edificios ni criaturas añadidas que no estén en el diseño.
+```
+
+### Campos de especia y gusano
+```text
+Concept art cinematográfico realista de un campo de especia de Arrakis, inspirado en Dune (2021) y Dune: Part Two (2024). Extensión de arena con depósitos de especia ámbar, maquinaria industrial ya definida y sensación de escala extrema. Polvo suspendido, luz solar dura y paleta mineral desaturada. Si aparece un gusano de arena, representarlo con escala colosal, masa y desplazamiento de arena, sin diseño fantástico ajeno a las películas. Sin texto ni logotipos.
+```
+
+### Icono del juego
+```text
+Icono cuadrado original para Dune VR: una composición gráfica minimalista con una cresta de duna, un ornithóptero y una sugerencia de escala colosal del gusano de arena en el horizonte. Realismo cinematográfico, paleta arena, ocre, metal oscuro y cielo desaturado, contraste fuerte y lectura inmediata a tamaño pequeño. Sin personajes, texto, logotipos ni marcas.
+```
+
+### Ficha de referencia por zona
+```text
+Hoja de dirección artística de [ZONA CONFIRMADA] de Dune Experience. Incluir una vista general cinematográfica, muestras de paleta, materiales, condiciones de luz y detalles de arquitectura o terreno. Realismo sobrio inspirado en las películas de Denis Villeneuve, escala monumental, superficies erosionadas y polvo atmosférico. No inventar localizaciones, objetos, personajes, vehículos ni sistemas. Sin texto ficticio ni logotipos.
+```
+
+## 6. Nombres y ubicación de archivos
+
+- `Dune/assets/referencias/arrakeen_entorno.png`
+- `Dune/assets/referencias/sietch_tabr_entorno.png`
+- `Dune/assets/referencias/canones_rocosos.png`
+- `Dune/assets/referencias/mar_dunas.png`
+- `Dune/assets/referencias/campos_especia.png`
+- `Dune/assets/referencias/instalaciones_harkonnen.png`
+- `Dune/assets/referencias/refugios_desierto.png`
+- `Dune/assets/referencias/zona_aterrizaje.png`
+- `Dune/assets/referencias/ornithopter_detalle.png`
+- `Dune/assets/referencias/gusano_arena.png`
+- `Dune/assets/referencias/icono_dune_vr.png`
+
+Las carpetas se crearán al añadir las imágenes. Mantener nombres en minúsculas, sin espacios ni tildes.
+
+## 7. Referencias externas
+
+- [Entrevista a Patrice Vermette sobre el diseño de producción de Dune](https://www.pushing-pixels.org/2024/04/10/production-design-of-dune-interview-with-patrice-vermette.html)
+- [George Hull — Art Directors Guild](https://adg.org/directory/4674-george-hull/)
+- [Warner Bros. — Building the Ancient Future](https://www.youtube.com/watch?v=lOu4tV7NWeA)
+- [Kristur Vey — Dune Part Two props](https://2024.kristurvey.com/?page_id=217)
+- [GamesRadar — investigación de vestuario de Dune](https://www.gamesradar.com/entertainment/sci-fi-movies/dune-part-one-making-of-denis-villeneuve-timothee-chalamet/)
+
+## 8. Derechos y uso
+
+Utilizar las fuentes para estudiar dirección de producción, no para copiar imágenes protegidas. No subir fotogramas, arte conceptual, fotografías promocionales ni diseños de terceros al repositorio público sin permiso. Los assets finales deben ser originales y revisados para su uso y distribución.
