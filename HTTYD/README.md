@@ -144,6 +144,29 @@ El dragón será fundamental para los desplazamientos y para completar los objet
 
 El vuelo combinará controles mediante mandos y movimientos físicos del jugador. Se incluirán ajustes de comodidad para reducir el mareo en realidad virtual.
 
+### Vista en primera persona al volar
+
+El vuelo es siempre en primera persona, desde el punto de vista del jinete sentado en la silla. No hay cámara en tercera persona que muestre el dragón entero mientras se vuela.
+
+Lo que ve el jinete, como las manos y los pies en VR:
+
+- El cuello y la cabeza del dragón delante y abajo.
+- La parte delantera de la silla y los agarres.
+- Sus propias manos agarradas a la silla, sus piernas a los lados del dragón y sus pies.
+- Las alas solo por los lados, en la periferia de la visión, cuando aletean.
+- El paisaje, el cielo y el suelo por debajo, desde la altura de vuelo.
+
+Lo que no se ve mientras se vuela:
+
+- El dragón entero de cuerpo completo.
+- La cola, que queda detrás del jinete, salvo que gire la cabeza.
+- El cuerpo del jinete completo.
+
+Las imágenes de dragones de cuerpo entero en `HTTYD/img/Dragones/` son solo referencias para modelar el dragón, no son la vista de la cámara durante el vuelo.
+
+Cuando el dragón acompaña al jugador a pie, sin montar, sí se le puede ver entero desde fuera, como cualquier criatura del entorno.
+
+
 El jugador podrá aterrizar en zonas habilitadas. No se permitirá que los dragones transporten a otros personajes o NPC.
 
 Para los desplazamientos marítimos se utilizará siempre el mismo barco. También será posible viajar entre islas montando al dragón.
