@@ -45,7 +45,23 @@ Cuando se implemente un componente compartido:
 
 ## Código incluido (sin compilar ni probar en visor)
 
-En `KitComun/Runtime/`, namespace `KitComun`. Para usarlo, copiar esa carpeta a `Assets/KitComun/` del proyecto Unity.
+En `KitComun/Runtime/`, namespace `KitComun`, ensamblado `KitComun`.
+
+### Cómo se usa: un solo kit para los cuatro juegos
+
+`KitComun` es un **paquete local de Unity** (`com.marinadp.kitcomun`). Vive solo aquí, en la raíz del repo, y cada juego lo enlaza; **no se copia dentro de ningún juego**. Si se cambia algo del kit, lo ven los cuatro.
+
+Para enlazarlo en un juego (por ejemplo `Dune/`), añadir esta línea a `dependencies` en `<Juego>/Packages/manifest.json`:
+
+```json
+"com.marinadp.kitcomun": "file:../../KitComun"
+```
+
+La ruta es relativa a la carpeta `Packages/` del juego. También vale *Window › Package Manager › + › Install package from disk…* y elegir `KitComun/package.json`, pero así Unity guarda la ruta absoluta del ordenador: conviene cambiarla luego a la relativa de arriba.
+
+Los scripts del juego que no tengan `.asmdef` propio ven el kit sin hacer nada (`autoReferenced`). Si el juego tiene su propio `.asmdef`, hay que añadir `KitComun` a sus `references`.
+
+`DuneVR.EntradaVR` y `KitComun.EntradaVR` se llaman igual: un mismo script no debe tener `using DuneVR;` y `using KitComun;` a la vez sin cualificar el nombre.
 
 | Script | Componente | Por qué es compatible con los cuatro |
 |---|---|---|
