@@ -48,7 +48,11 @@ namespace DuneVR.Herramientas
             if (zona == null)
                 zona = System.Array.Find(Object.FindObjectsByType<ZonaDune>(FindObjectsSortMode.None), z => z.nombre == "Sietch Tabr");
             if (zona != null)
-                zona.ambiente = Color.Lerp(zona.ambiente, new Color(1f, 0.78f, 0.52f), 0.35f);
+            {
+                // más luz y menos bruma dentro: antes la sala se perdía en la niebla
+                zona.ambiente = Color.Lerp(zona.ambiente, new Color(1f, 0.8f, 0.56f), 0.6f);
+                zona.densidadNiebla = Mathf.Min(zona.densidadNiebla, 0.005f);
+            }
 
             // Sin añadir luces extras que superen el límite por objeto en URP Quest: refuerza las existentes sin sombras.
             var lamparas = sietch != null ? sietch.GetComponentsInChildren<Light>(true) : System.Array.Empty<Light>();
