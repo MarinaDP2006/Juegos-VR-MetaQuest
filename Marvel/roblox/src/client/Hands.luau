@@ -96,7 +96,7 @@ local function buildHand(side: string, folder: Instance): Hand
 		newPart("Pulgar2", Vector3.new(0.08, 0.08, 0.1), color, model),
 	}
 	-- Detalle: banda de color en la muñeca (se tiñe con el color del héroe)
-	local band = newPart("Muneca", Vector3.new(PALM.X + 0.02, PALM.Y + 0.03, 0.08), Color3.fromRGB(200, 150, 60), model)
+	local band = newPart("Muneca", Vector3.new(PALM.X - 0.02, PALM.Y + 0.01, 0.05), Color3.fromRGB(200, 150, 60), model)
 	band.Material = Enum.Material.Metal
 	return {
 		side = side,
@@ -166,7 +166,7 @@ function Hands:_handCFrame(hand: Hand): CFrame
 		return camera.CFrame * scaled * CFrame.Angles(math.rad(Config.Hand.Pitch), 0, math.rad(roll))
 	end
 	-- Escritorio: manos delante de la cámara, palmas hacia abajo
-	local offset = hand.side == "Right" and Vector3.new(0.7, -0.75, -1.6) or Vector3.new(-0.7, -0.75, -1.6)
+	local offset = hand.side == "Right" and Vector3.new(0.6, -0.6, -2.1) or Vector3.new(-0.6, -0.6, -2.1)
 	return camera.CFrame * CFrame.new(offset) * CFrame.Angles(math.rad(-10), 0, 0)
 end
 

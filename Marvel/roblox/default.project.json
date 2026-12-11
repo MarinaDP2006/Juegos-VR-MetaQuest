@@ -3,14 +3,27 @@
   "tree": {
     "$className": "DataModel",
     "ReplicatedStorage": {
-      "Marvel": { "$path": "src/shared" }
+      "Marvel": {
+        "$path": "src/shared"
+      }
     },
     "ServerScriptService": {
-      "MarvelServer": { "$path": "src/server" }
+      "MarvelServer": {
+        "$path": "src/server"
+      }
     },
     "StarterPlayer": {
       "StarterPlayerScripts": {
-        "MarvelClient": { "$path": "src/client" }
+        "MarvelClient": {
+          "$path": "src/client"
+        }
+      }
+    },
+    "Lighting": {
+      "$properties": {
+        "Technology": {
+          "Enum": 3
+        }
       }
     }
   }

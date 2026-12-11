@@ -8,7 +8,7 @@ local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Marvel
 local TVAWorld = {}
 
 local WOOD = Color3.fromRGB(92, 60, 38)
-local WALL = Color3.fromRGB(176, 120, 72)
+local WALL = Color3.fromRGB(198, 150, 104)
 local FLOOR = Color3.fromRGB(122, 96, 70)
 local BRASS = Color3.fromRGB(196, 150, 70)
 local WARM = Color3.fromRGB(255, 190, 120)
@@ -43,11 +43,10 @@ local function label(parent: BasePart, face: Enum.NormalId, text: string, color:
 end
 
 local function setupLighting()
-	Lighting.Technology = Enum.Technology.Future
 	Lighting.ClockTime = 0
-	Lighting.Brightness = 1
-	Lighting.Ambient = Color3.fromRGB(70, 50, 35)
-	Lighting.OutdoorAmbient = Color3.fromRGB(60, 45, 35)
+	Lighting.Brightness = 2
+	Lighting.Ambient = Color3.fromRGB(125, 105, 90)
+	Lighting.OutdoorAmbient = Color3.fromRGB(115, 100, 85)
 	Lighting.EnvironmentDiffuseScale = 0.4
 	Lighting.EnvironmentSpecularScale = 0.6
 	Lighting.GlobalShadows = true
@@ -56,9 +55,9 @@ local function setupLighting()
 		return -- ya configurada (lugar guardado)
 	end
 	local cc = Instance.new("ColorCorrectionEffect")
-	cc.TintColor = Color3.fromRGB(255, 236, 214)
-	cc.Contrast = 0.1
-	cc.Saturation = 0.05
+	cc.TintColor = Color3.fromRGB(255, 246, 234)
+	cc.Contrast = 0.08
+	cc.Saturation = -0.08
 	cc.Parent = Lighting
 	local bloom = Instance.new("BloomEffect")
 	bloom.Intensity = 0.6
@@ -86,9 +85,9 @@ local function buildHall(root: Folder)
 		local strip = part({ Name = "LuzTecho", Size = Vector3.new(30, 0.4, 2), Position = Vector3.new(0, H - 0.3, z), Color = WARM, Material = Enum.Material.Neon, Parent = root })
 		local light = Instance.new("SurfaceLight")
 		light.Face = Enum.NormalId.Bottom
-		light.Range = 40
-		light.Angle = 120
-		light.Brightness = 1.6
+		light.Range = 60
+		light.Angle = 150
+		light.Brightness = 3
 		light.Color = WARM
 		light.Shadows = i % 2 == 0
 		light.Parent = strip
@@ -167,7 +166,7 @@ local function buildDesks(root: Folder)
 			-- Objetos agarrables: expediente, taza y cubo de registro
 			local file = part({ Name = "Expediente", Size = Vector3.new(0.9, 0.12, 1.2), Position = top.Position + Vector3.new(1, 0.3, 0), Color = Color3.fromRGB(210, 180, 120), Material = Enum.Material.Fabric, Parent = folder })
 			grabbable(file)
-			local mug = part({ Name = "Taza", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.5, 0.45, 0.45), CFrame = CFrame.new(top.Position + Vector3.new(2.6, 0.5, -0.8)) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(230, 220, 200), Material = Enum.Material.SmoothPlastic, Parent = folder })
+			local mug = part({ Name = "Taza", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.5, 0.45, 0.45), CFrame = CFrame.new(top.Position + Vector3.new(2.2, 0.45, -0.6)) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(230, 220, 200), Material = Enum.Material.SmoothPlastic, Parent = folder })
 			grabbable(mug)
 			local cube = part({ Name = "CuboRegistro", Size = Vector3.new(0.45, 0.45, 0.45), Position = top.Position + Vector3.new(0, 0.5, -1.2), Color = Color3.fromRGB(255, 140, 40), Material = Enum.Material.Neon, Parent = folder })
 			grabbable(cube)

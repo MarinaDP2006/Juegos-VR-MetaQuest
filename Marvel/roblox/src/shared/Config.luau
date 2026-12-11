@@ -24,7 +24,7 @@ Config.Hand = {
 	Reach = 1.3, -- radio de agarre desde la palma (studs)
 	DesktopReach = 5, -- radio de agarre en modo escritorio (sin visor)
 	PressRadius = 0.18, -- holgura del dedo índice al pulsar botones físicos
-	GloveColor = Color3.fromRGB(38, 36, 44),
+	GloveColor = Color3.fromRGB(72, 64, 70),
 	-- Giro de la mano respecto al mando de Quest. Si en el visor las palmas salen
 	-- mirando hacia donde no toca, se corrige aquí (grados).
 	RollRight = -90,
