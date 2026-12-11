@@ -72,10 +72,20 @@ local function buildHall(root: Folder)
 	part({ Name = "Alfombra", Size = Vector3.new(14, 0.05, L - 20), Position = Vector3.new(0, 0.03, 0), Color = Color3.fromRGB(120, 50, 30), Material = Enum.Material.Fabric, Parent = root })
 	part({ Name = "Techo", Size = Vector3.new(W, 1, L), Position = Vector3.new(0, H + 0.5, 0), Color = WOOD, Material = Enum.Material.Wood, Parent = root })
 	for _, s in { -1, 1 } do
-		part({ Name = "Pared", Size = Vector3.new(1, H, L), Position = Vector3.new(s * W / 2, H / 2, 0), Color = WALL, Material = Enum.Material.Concrete, Parent = root })
 		part({ Name = "Pared", Size = Vector3.new(W, H, 1), Position = Vector3.new(0, H / 2, s * L / 2), Color = WALL, Material = Enum.Material.Concrete, Parent = root })
-		-- Zócalo de madera y columnas de latón
-		part({ Name = "Zocalo", Size = Vector3.new(0.6, 5, L), Position = Vector3.new(s * (W / 2 - 0.8), 2.5, 0), Color = WOOD, Material = Enum.Material.WoodPlanks, Parent = root })
+		-- Paredes laterales con dos puertas (z = ±36) hacia las salas anexas
+		local DOOR_W, DOOR_H = 12, 14
+		local cuts = { { -L / 2, -36 - DOOR_W / 2 }, { -36 + DOOR_W / 2, 36 - DOOR_W / 2 }, { 36 + DOOR_W / 2, L / 2 } }
+		for _, c in cuts do
+			local len, mid = c[2] - c[1], (c[1] + c[2]) / 2
+			part({ Name = "Pared", Size = Vector3.new(1, H, len), Position = Vector3.new(s * W / 2, H / 2, mid), Color = WALL, Material = Enum.Material.Concrete, Parent = root })
+			part({ Name = "Zocalo", Size = Vector3.new(0.6, 5, len), Position = Vector3.new(s * (W / 2 - 0.8), 2.5, mid), Color = WOOD, Material = Enum.Material.WoodPlanks, Parent = root })
+		end
+		for _, z in { -36, 36 } do
+			part({ Name = "Dintel", Size = Vector3.new(1, H - DOOR_H, DOOR_W), Position = Vector3.new(s * W / 2, DOOR_H + (H - DOOR_H) / 2, z), Color = WALL, Material = Enum.Material.Concrete, Parent = root })
+			part({ Name = "Marco", Size = Vector3.new(1.6, 1, DOOR_W + 1.6), Position = Vector3.new(s * W / 2, DOOR_H + 0.5, z), Color = BRASS, Material = Enum.Material.Metal, Parent = root })
+		end
+		-- Columnas de latón
 		for z = -L / 2 + 15, L / 2 - 15, 18 do
 			part({ Name = "Columna", Shape = Enum.PartType.Cylinder, Size = Vector3.new(H, 3, 3), CFrame = CFrame.new(s * (W / 2 - 3), H / 2, z) * CFrame.Angles(0, 0, math.rad(90)), Color = BRASS, Material = Enum.Material.Metal, Reflectance = 0.1, Parent = root })
 		end
@@ -112,16 +122,19 @@ local function buildPortal(root: Folder)
 			CFrame = center * CFrame.Angles(0, 0, a) * CFrame.new(radius, 0, 0) * CFrame.Angles(math.rad(90), 0, 0),
 			Color = Color3.fromRGB(255, 140, 40),
 			Material = Enum.Material.Neon,
+			CanCollide = false,
 			Parent = root,
 		})
 	end
 	local core = part({ Name = "PortalNucleo", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.2, radius * 2 - 1, radius * 2 - 1), CFrame = center * CFrame.Angles(0, math.rad(90), 0), Color = Color3.fromRGB(255, 170, 80), Material = Enum.Material.ForceField, Transparency = 0.2, CanCollide = false, Parent = root })
+	core:SetAttribute("PortalTo", "nuevayork")
+	CollectionService:AddTag(core, "Portal")
 	local light = Instance.new("PointLight")
 	light.Range = 30
 	light.Brightness = 2
 	light.Color = Color3.fromRGB(255, 150, 60)
 	light.Parent = core
-	label(part({ Name = "CartelPortal", Size = Vector3.new(16, 2.5, 0.3), CFrame = center * CFrame.new(0, radius + 3, 0), Color = WOOD, Material = Enum.Material.Wood, Parent = root }), Enum.NormalId.Back, "ACCESO AL ÁRBOL · PRÓXIMAMENTE", WARM)
+	label(part({ Name = "CartelPortal", Size = Vector3.new(16, 2.5, 0.3), CFrame = center * CFrame.new(0, radius + 3, 0), Color = WOOD, Material = Enum.Material.Wood, Parent = root }), Enum.NormalId.Back, "PORTAL · NUEVA YORK", WARM)
 end
 
 local function buildHeroPedestals(root: Folder)
@@ -224,6 +237,7 @@ function TVAWorld.build()
 	buildPortal(folder)
 	buildHeroPedestals(folder)
 	buildDesks(folder)
+	require(script.Parent.TVARooms).build(folder)
 	spinClocks(folder)
 
 	local spawn = workspace:FindFirstChildOfClass("SpawnLocation") or Instance.new("SpawnLocation")

@@ -3,6 +3,12 @@
 Código Luau del primer lugar jugable de Marvel Experience: la **TVA**, el centro desde el que se eligen héroe y campaña. Es una primera versión: **sin probar todavía en un visor Meta Quest**.
 
 ## Qué hay
+- **Nueva York** (`src/server/NewYorkWorld.luau`): 4×4 manzanas con calles, doble línea amarilla, pasos de cebra, aceras con bordillo, edificios de ladrillo y de oficinas con ventanas, escaparates y toldos, depósitos de agua en las azoteas, farolas, semáforos, árboles, un parque con fuente y bancos, y rascacielos de fondo.
+- **Portal TVA ↔ Nueva York** (`src/server/Travel.luau`): se viaja atravesando el aro naranja; en el parque de Nueva York hay otro para volver.
+- **Tráfico** (`src/server/Traffic.luau`): 10 taxis que circulan y frenan si te pones delante.
+- **Taxis conducibles** (`src/client/Driving.luau`): siéntate al volante de los dos taxis junto a la llegada.
+- **NPC** (`src/server/Civilians.luau`): 12 civiles que pasean y 4 analistas en la TVA (límite < 30).
+- **TVA completa** (`src/server/TVARooms.luau`): sala de control con la pantalla de la línea temporal, cafetería, archivos y oficinas, por las puertas laterales.
 - **Sala de la TVA** construida por código (`src/server/TVAWorld.luau`): suelo, paredes, columnas de latón, luces cálidas, relojes, mesas, portal «Acceso al Árbol» y 9 pedestales de héroes. Si el lugar ya tiene una carpeta `TVA` guardada (decorada a mano con modelos de la Tienda de creadores), se respeta y no se reconstruye.
 - **Manos articuladas en primera persona** (`src/client/Hands.luau`), estilo First Hand: gatillo dobla el índice, empuñadura cierra el resto. Avatar de Roblox oculto y mandos/láser por defecto desactivados.
 - **Coger, pasar de mano y lanzar objetos** (taza, expediente, cubo, porra de reinicio). El servidor valida cada agarre y da la propiedad de red al jugador (`src/server/GrabServer.luau`).
@@ -18,6 +24,8 @@ Código Luau del primer lugar jugable de Marvel Experience: la **TVA**, el centr
 | Doblar índice | Gatillo | Clic izquierdo |
 | Elegir héroe | Tocar el botón del pedestal | Clic en el botón |
 | Mostrar/ocultar TemPad | Y | Tab |
+| Conducir | Joystick izquierdo (sentado al volante) | WASD |
+| Bajar del coche | A | Espacio |
 | Guardar | Tocar el botón naranja de la TemPad con el índice derecho | G |
 
 ## Cómo abrirlo

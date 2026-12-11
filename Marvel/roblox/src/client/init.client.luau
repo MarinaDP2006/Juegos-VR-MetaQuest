@@ -16,6 +16,7 @@ local SaveResult = Remotes:WaitForChild("SaveResult") :: RemoteEvent
 
 local Hands = require(script:WaitForChild("Hands"))
 local TemPad = require(script:WaitForChild("TemPad"))
+local Driving = require(script:WaitForChild("Driving"))
 
 local player = Players.LocalPlayer
 player.CameraMode = Enum.CameraMode.LockFirstPerson
@@ -37,6 +38,7 @@ if VRService.VREnabled then
 end
 
 local hands = Hands.new()
+Driving.start(Hands.rumble)
 local tempad = TemPad.new(hands.folder)
 
 local function refreshHero()
