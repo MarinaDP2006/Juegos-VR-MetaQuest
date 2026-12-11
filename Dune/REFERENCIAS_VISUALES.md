@@ -190,3 +190,31 @@ Las carpetas se crearán al añadir las imágenes. Mantener nombres en minúscul
 ## 8. Derechos y uso
 
 Utilizar las fuentes para estudiar dirección de producción, no para copiar imágenes protegidas. No subir fotogramas, arte conceptual, fotografías promocionales ni diseños de terceros al repositorio público sin permiso. Los assets finales deben ser originales y revisados para su uso y distribución.
+
+
+## 9. Galería visual inicial (fotografías reutilizables y referencias oficiales)
+
+### Mar de dunas — fotografía de referencia
+
+![Dunas del Sahara cerca de Merzouga](https://upload.wikimedia.org/wikipedia/commons/d/da/Dunas_del_Sahara.jpg)
+
+- Autor: Fraguando. Licencia: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- Fuente: [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Dunas_del_Sahara.jpg).
+- Uso: crestas, escala, color de arena y luz rasante. Referencia terrestre, no representación literal de Arrakis.
+
+### Maquinaria y especia
+
+- [Concepto de spice crawler y ornithóptero](https://dt565gqrz3z7y.cloudfront.net/ce/image/jobKDdrg0c8NjPx--W3Ehw.jpg) — arte de producción protegido; solo consulta, no copiar ni redistribuir.
+- [Entrevista sobre diseño de producción de Dune](https://www.pushing-pixels.org/2024/04/10/production-design-of-dune-interview-with-patrice-vermette.html).
+
+### Gusanos de arena
+
+- [Referencia visual de gusano de arena en el desierto](https://www.belloflostsouls.net/wp-content/uploads/2023/05/sandworm.-feat.jpg) — imagen editorial protegida; solo consulta visual.
+- [Dune — proceso de diseño y producción](https://www.youtube.com/watch?v=lOu4tV7NWeA).
+
+### Arrakeen y Sietch Tabr
+
+- [Patrice Vermette — diseño de producción](https://www.pushing-pixels.org/2024/04/10/production-design-of-dune-interview-with-patrice-vermette.html).
+- [George Hull — Art Directors Guild](https://adg.org/directory/4674-george-hull/).
+
+**Ubicación prevista para futuras imágenes autorizadas:** `Dune/assets/referencias/`. La fotografía de dunas se muestra desde Wikimedia Commons; las referencias oficiales/editoriales permanecen enlazadas.
