@@ -37,7 +37,7 @@ Cada facción tendrá **una única base propia**. No habrá una base común entr
 - **Casa Atreides:** instalaciones de la Casa en Arrakeen.
 - **Casa Harkonnen:** fortaleza e instalaciones de control en Arrakeen.
 
-Desde la base correspondiente se podrán gestionar las misiones, el equipamiento y los viajes. También será el lugar desde el que se podrá guardar manualmente y repetir misiones.
+Desde la base correspondiente se podrán consultar y gestionar las misiones, el equipamiento, los mapas y los viajes entre zonas. También se podrá practicar con armas, guardar manualmente y repetir misiones.
 
 ## 2. Facciones y campañas
 
@@ -47,9 +47,9 @@ Las tres facciones seleccionables serán:
 - **Casa Atreides.**
 - **Casa Harkonnen.**
 
-Cada facción tendrá una campaña propia de **entre 10 y 15 misiones**, con **30 a 45 misiones principales en total** entre las tres campañas.
+Cada facción tendrá una campaña propia de **entre 10 y 15 misiones**. La cantidad concreta podrá variar entre Fremen, Casa Atreides y Casa Harkonnen.
 
-Las campañas compartirán acontecimientos del universo de las películas, pero cada una los presentará desde la perspectiva de su facción. Los objetivos, la participación de los personajes y la experiencia del jugador serán diferentes según la campaña.
+Las campañas compartirán algún acontecimiento, pero tendrán misiones, objetivos, personajes, bases y experiencias diferenciadas según la facción. Cada una presentará los acontecimientos desde su propia perspectiva y tendrá un final distinto.
 
 ### Estructura de las misiones
 
@@ -59,9 +59,10 @@ Las campañas compartirán acontecimientos del universo de las películas, pero 
 - Algunas misiones permitirán explorar libremente antes de cumplir sus objetivos.
 - La dificultad será fija y fácil.
 - Las misiones completadas podrán repetirse desde la base.
-- La exploración y la supervivencia serán el centro de la experiencia.
-- El combate aparecerá de forma puntual, cuando corresponda a la facción y al acontecimiento, y con un número reducido de enemigos.
-- Cada campaña tendrá un final diferente, conectado con los acontecimientos de las películas.
+- La exploración y la supervivencia serán el centro de la experiencia: reconocer territorios, encontrar rutas y atravesar o protegerse de zonas peligrosas.
+- El combate será poco frecuente y solo aparecerá cuando la situación lo requiera.
+- Las campañas podrán tener cantidades diferentes de misiones, siempre dentro del intervalo de 10 a 15.
+- Los finales serán distintos, aunque compartirán algún acontecimiento.
 
 El contenido y los objetivos concretos de las misiones todavía deberán diseñarse. Este README no inventa ni presenta esos detalles como decisiones ya tomadas.
 
@@ -84,7 +85,12 @@ Se podrá elegir una de estas tres ocupaciones:
 - **Piloto.**
 - **Guerrero.**
 
-La ocupación determinará las habilidades iniciales. Todas las habilidades estarán disponibles al máximo desde el inicio: no habrá progresión de estadísticas ni mejoras de habilidades durante las campañas.
+La ocupación proporcionará ventajas prácticas en actividades relacionadas con su especialidad, sin modificar estadísticas ni bloquear las acciones básicas de las demás ocupaciones:
+- **Explorador:** tendrá ventajas al reconocer territorios y encontrar rutas.
+- **Piloto:** tendrá ventajas al manejar ornithópteros y otros desplazamientos vehiculares disponibles.
+- **Guerrero:** tendrá ventajas al utilizar armas.
+
+Todas las habilidades y capacidades estarán disponibles desde el inicio. No habrá niveles, progresión de estadísticas ni mejoras de habilidades durante las campañas.
 
 ## 4. Personajes no jugables (NPC)
 
@@ -100,7 +106,7 @@ Habrá **menos de 30 NPC en total**. La selección inicial de personajes conocid
 
 También habrá habitantes, trabajadores de especia, soldados y personal de las instalaciones, siempre dentro del límite total de menos de 30 NPC.
 
-Los personajes tendrán rutinas autónomas, como caminar, trabajar, entrenar y conversar entre ellos. Los diálogos serán predeterminados; no habrá generación libre de conversaciones.
+Los personajes tendrán rutinas programadas, como caminar, trabajar, entrenar y conversar entre ellos. Los diálogos serán predeterminados; no habrá generación libre de conversaciones. La interacción con NPC incluirá algunas acciones físicas contextuales, como entregar objetos, además de los diálogos establecidos.
 
 En determinadas misiones, algunos NPC podrán acompañar al jugador. Mantendrán cierta distancia y actuarán mediante comportamientos predeterminados, sin mantener conversaciones libres con el jugador durante el acompañamiento.
 
@@ -114,7 +120,7 @@ La supervivencia ambiental formará parte de la exploración y las misiones.
 - **Traje destilador:** estará disponible y no necesitará mantenimiento. Si recibe daños durante un ataque, se reparará automáticamente al cabo de unos segundos.
 - **Calor:** el jugador deberá tener en cuenta las condiciones del desierto y buscar protección cuando corresponda.
 - **Tormentas de arena:** serán acontecimientos ambientales que afectarán a la exploración.
-- **Especia:** se podrá encontrar y recolectar en las zonas correspondientes.
+- **Especia:** podrá encontrarse y recolectarse en las zonas correspondientes durante la exploración. La recolección no se establece como objetivo principal de las misiones.
 - **Refugios:** se podrán utilizar refugios naturales y espacios protegidos.
 - **Gusanos de arena:** habrá encuentros programados en misiones y encuentros aleatorios.
 
@@ -128,7 +134,8 @@ Según la facción, el jugador aprenderá a evitar los gusanos o tendrá la posi
 
 La experiencia incluirá:
 
-- Explorar Arrakis a pie.
+- Explorar Arrakis a pie y reconocer territorios y rutas.
+- Atravesar o protegerse de zonas peligrosas.
 - Caminar y correr; el desplazamiento mediante joystick permitirá correr.
 - Trepar y escalar.
 - Recolectar especia.
@@ -136,7 +143,7 @@ La experiencia incluirá:
 - Pilotar ornithópteros.
 - Montar gusanos de arena cuando corresponda a la facción.
 
-Los ornithópteros estarán disponibles para utilizarse sin tener que desbloquearlos mediante misiones específicas. No habrá otros vehículos terrestres definidos; la otra forma de desplazamiento especial será montar un gusano cuando esté permitido.
+Los ornithópteros y los gusanos de arena podrán utilizarse cuando la facción tenga acceso a ellos. Los ornithópteros no requerirán desbloqueos mediante misiones específicas cuando estén disponibles para esa facción. No habrá otros vehículos terrestres definidos.
 
 ## 7. Armas y equipamiento
 
