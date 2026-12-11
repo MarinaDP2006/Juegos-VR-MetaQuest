@@ -64,6 +64,21 @@ namespace DuneVR.Herramientas
 
         public static void ProbarEnPlay() => ProbarEscena(ConstructorDuneVR.RutaEscena);
 
+        /// <summary>Vistas del mapa completo de Arrakis para las capturas (se añaden al reanudar tras la recarga).</summary>
+        static void VistasDelMapa()
+        {
+            VistasExtra.Clear();
+            var a = ConstructorDuneVR.CentroArrakeen;
+            VistasExtra.Add(("arrakeen_aire", a + new Vector3(-60f, 160f, -420f), a));
+            VistasExtra.Add(("residencia_patio", a + new Vector3(-110f, 1.7f, 16f), a + new Vector3(-110f, 6f, 70f)));
+            VistasExtra.Add(("fortaleza", a + new Vector3(120f, 2f, -10f), a + new Vector3(138f, 30f, 92f)));
+            VistasExtra.Add(("aterrizaje", a + new Vector3(-40f, 6f, -230f), a + new Vector3(0f, 2f, -170f)));
+            VistasExtra.Add(("instalaciones", new Vector3(-450f, 25f, 600f), new Vector3(-440f, 8f, 790f)));
+            VistasExtra.Add(("salida_canon", new Vector3(0f, 1.7f, 70f), new Vector3(0f, 3f, 300f)));
+            VistasExtra.Add(("mapa_aire", new Vector3(0f, 420f, -300f), new Vector3(0f, 0f, 600f)));
+            VistasExtra.Add(("canones_sur", new Vector3(-560f, 60f, -40f), new Vector3(-560f, 10f, 160f)));
+        }
+
         public static void ProbarCreacion() => ProbarEscena(ConstructorDuneVR.RutaEscenaCreacion);
 
         static void ProbarEscena(string ruta)
@@ -93,6 +108,7 @@ namespace DuneVR.Herramientas
             posiciones.Clear();
             fallos = 0;
             fase = 0;
+            if (escenaPrueba == ConstructorDuneVR.RutaEscena) VistasDelMapa();
             EditorApplication.update += Paso;
         }
 
@@ -196,6 +212,34 @@ namespace DuneVR.Herramientas
                 foreach (var v in VistasExtra) CapturaDesde("vista_" + v.nombre, v.pos, v.mirar);
         }
 
+        /// <summary>Renderizadores dentro del frustum y no ocultos por su LOD: cota alta de las llamadas de dibujo antes del static batching.</summary>
+        static string Visibles(Camera c)
+        {
+            var planos = GeometryUtility.CalculateFrustumPlanes(c);
+            int n = 0, mats = 0;
+            var distintos = new HashSet<Material>();
+            foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>())
+            {
+                if (!r.enabled || !r.gameObject.activeInHierarchy || !GeometryUtility.TestPlanesAABB(planos, r.bounds)) continue;
+                var lod = r.GetComponentInParent<LODGroup>();
+                if (lod != null)
+                {
+                    float alto = lod.size * lod.transform.lossyScale.y / Mathf.Max(0.01f, Vector3.Distance(c.transform.position, lod.transform.TransformPoint(lod.localReferencePoint)));
+                    float pantalla = alto / (2f * Mathf.Tan(c.fieldOfView * 0.5f * Mathf.Deg2Rad));
+                    if (pantalla < lod.GetLODs()[0].screenRelativeTransitionHeight) continue;
+                }
+                n++;
+                foreach (var m in r.sharedMaterials) if (m != null) { mats++; distintos.Add(m); }
+            }
+            return n + " renderizadores visibles, " + distintos.Count + " materiales distintos";
+        }
+
+        static string Estad(string n)
+        {
+            var p = typeof(UnityEditor.UnityStats).GetProperty(n, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+            return p != null ? p.GetValue(null).ToString() : "?";
+        }
+
         static string Limpio(string s) => new string(s.Where(char.IsLetterOrDigit).ToArray());
 
         public static void CapturaDesde(string nombre, Vector3 pos, Vector3 mirar)
@@ -218,6 +262,7 @@ namespace DuneVR.Herramientas
             var antes = c.targetTexture;
             c.targetTexture = rt;
             c.Render();
+            string stats = " (" + Visibles(c) + ")";
             c.targetTexture = antes;
             var prev = RenderTexture.active;
             RenderTexture.active = rt;
@@ -229,7 +274,7 @@ namespace DuneVR.Herramientas
             UnityEngine.Object.DestroyImmediate(tex);
             rt.Release();
             UnityEngine.Object.DestroyImmediate(rt);
-            Linea("Captura: " + nombre + ".png");
+            Linea("Captura: " + nombre + ".png" + stats);
         }
     }
 }

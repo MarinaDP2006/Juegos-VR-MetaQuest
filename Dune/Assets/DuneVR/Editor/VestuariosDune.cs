@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using KitComun;
 using UnityEditor;
 using UnityEngine;
@@ -13,7 +14,7 @@ namespace DuneVR.Herramientas
     /// Base Fremen: chasis de titanio gastado por la arena, ojos azul especia (ojos de Ibad),
     /// destiltraje (chasis oscuro con nervaduras), tubos nasales y capa del color del desierto.
     /// </summary>
-    public static class VestuariosDune
+    public static partial class VestuariosDune
     {
         const string Carpeta = "Assets/DuneVR/Personajes/Vestuarios";
         const string Referencias = "Dune/img/Facciones_Vestuario/Fremen/";
@@ -106,7 +107,7 @@ namespace DuneVR.Herramientas
 
                 // Reverenda Madre Ramallo: anciana y encorvada, todo negro, túnica hasta los pies, capucha y tatuajes en la cara
                 ("Reverenda Madre Ramallo", Ramallo()),
-            };
+            }.Concat(Casas()).ToArray();
 
             var resultado = new System.Collections.Generic.Dictionary<string, Vestuario>();
             foreach (var (nombre, v) in lista)

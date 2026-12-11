@@ -49,6 +49,25 @@ namespace DuneVR
         public static readonly Color TunicaNegra = new Color(0.07f, 0.065f, 0.06f);
         public static readonly Color PeloChani = new Color(0.36f, 0.13f, 0.08f);
 
+        // Casa Atreides: uniforme militar verde oliva muy oscuro, chasis de acero pulido, ojos blancos fríos
+        public static readonly Color UniformeAtreides = new Color(0.16f, 0.19f, 0.16f);
+        public static readonly Color UniformeAtreidesClaro = new Color(0.33f, 0.35f, 0.31f);
+        public static readonly Color ChasisAtreides = new Color(0.46f, 0.47f, 0.46f);
+        public static readonly Color OjosAtreides = new Color(0.86f, 0.92f, 1.00f);
+        public static readonly Color PiedraArrakeen = new Color(0.66f, 0.57f, 0.46f);
+        public static readonly Color PiedraArrakeenOscura = new Color(0.47f, 0.40f, 0.33f);
+
+        // Casa Harkonnen: negro aceitoso, chasis pálido (piel blanca sin pelo), ojos rojos apagados
+        public static readonly Color NegroHarkonnen = new Color(0.05f, 0.05f, 0.055f);
+        public static readonly Color ArmaduraHarkonnen = new Color(0.12f, 0.12f, 0.13f);
+        public static readonly Color ChasisHarkonnen = new Color(0.80f, 0.78f, 0.74f);
+        public static readonly Color OjosHarkonnen = new Color(0.90f, 0.18f, 0.10f);
+        public static readonly Color PiedraHarkonnen = new Color(0.15f, 0.14f, 0.14f);
+
+        // Maquinaria de especia: metal pesado oxidado por la arena
+        public static readonly Color MetalOxidado = new Color(0.40f, 0.34f, 0.27f);
+        public static readonly Color CristalCabina = new Color(0.10f, 0.11f, 0.12f);
+
         // Especia: el único acento saturado
         public static readonly Color Especia = new Color(0.95f, 0.50f, 0.15f);
 

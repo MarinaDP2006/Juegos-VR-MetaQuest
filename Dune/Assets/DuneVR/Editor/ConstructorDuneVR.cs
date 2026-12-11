@@ -67,6 +67,10 @@ namespace DuneVR.Herramientas
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             azar = new System.Random(1965);
             matParticula = null;
+            terreno = null;
+            llegadas.Clear();
+            mesasDeMapa.Clear();
+            inicios.Clear();
             foreach (var c in new[] { CarpetaMat, CarpetaMallas, CarpetaPrefabs, Carpeta + "/Escenas" }) Directory.CreateDirectory(c);
             sombreador = Shader.Find(ShaderLit);
             sombreadorSimple = Shader.Find(ShaderSimple);
@@ -81,13 +85,15 @@ namespace DuneVR.Herramientas
             SietchTabr(zonas);
             Canon(zonas);
             Macizo();
-            MarDeDunas();
+            Terreno();
             RefugioDelDesierto(zonas);
             CampoDeEspecia(zonas);
             Mesetas();
             Limites();
             var armas = PrefabsDeArmas();
             Npcs(armas);
+            NpcsCasas();
+            MapaArrakis(zonas);
             Sistemas(sol, zonas, armas);
 
             EditorSceneManager.SaveScene(escena, RutaEscena);
@@ -183,6 +189,7 @@ namespace DuneVR.Herramientas
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
                 var rig = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
                 rig.transform.position = pos;
+                foreach (var cam in rig.GetComponentsInChildren<Camera>(true)) { cam.farClipPlane = 1500f; cam.nearClipPlane = 0.05f; }
                 var gestor = TipoPorNombre("XRInteractionManager");
                 if (gestor != null && UnityEngine.Object.FindObjectsByType(gestor).Length == 0)
                     new GameObject("XR Interaction Manager").AddComponent(gestor);
@@ -346,68 +353,8 @@ namespace DuneVR.Herramientas
                 Roca(g, "Cumbre", new Vector3(R(-18f, 18f), 14f + R(2f, 8f), R(-44f, 10f)), new Vector3(R(10f, 16f), R(6f, 14f), R(10f, 16f)), roca);
         }
 
-        // ------------------------------------------------------------ mar de dunas
-        /// <summary>Altura de las dunas: crestas largas y asimétricas, más bajas junto al cañón, al refugio y al campo de especia.</summary>
-        static float Altura(float x, float z)
-        {
-            float u = z * 0.13f + Mathf.PerlinNoise(x * 0.008f + 10f, z * 0.008f) * 3.2f + Mathf.Sin(x * 0.028f) * 0.9f;
-            float cresta = Mathf.Pow(0.5f + 0.5f * Mathf.Sin(u), 2.2f);
-            float h = 8f * cresta + 3.5f * Mathf.PerlinNoise(x * 0.02f, z * 0.02f + 30f);
-            h *= Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(64f, 105f, z));          // llano a la salida del cañón
-            h *= Aplanar(x, z, CentroRefugio, 14f, 30f, 0f);
-            h *= Aplanar(x, z, CentroEspecia, 18f, 34f, 0.35f);
-            return h - 0.3f;
-        }
-
-        static float Aplanar(float x, float z, Vector3 c, float r0, float r1, float minimo)
-        {
-            float d = Vector2.Distance(new Vector2(x, z), new Vector2(c.x, c.z));
-            return Mathf.Lerp(minimo, 1f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(r0, r1, d)));
-        }
-
-        static void MarDeDunas()
-        {
-            var g = Grupo("Mar de dunas");
-            var malla = MallaAltura("Dunas", DunasXMin, DunasXMax, DunasZMin, DunasZMax, Paso, 0f, null);
-            var o = new GameObject("Dunas");
-            o.transform.SetParent(g, false);
-            o.AddComponent<MeshFilter>().sharedMesh = malla;
-            o.AddComponent<MeshRenderer>().sharedMaterial = arena;
-            o.AddComponent<MeshCollider>().sharedMesh = malla;
-            o.AddComponent<Superficie>().tipo = Superficie.Tipo.Arena;
-            o.isStatic = true;
-        }
-
-        static Mesh MallaAltura(string nombre, float x0, float x1, float z0, float z1, float paso, float elevar, Func<float, float, bool> dentro)
-        {
-            int nx = Mathf.RoundToInt((x1 - x0) / paso) + 1, nz = Mathf.RoundToInt((z1 - z0) / paso) + 1;
-            var v = new Vector3[nx * nz];
-            var uv = new Vector2[nx * nz];
-            for (int j = 0; j < nz; j++)
-                for (int i = 0; i < nx; i++)
-                {
-                    float x = x0 + i * paso, z = z0 + j * paso;
-                    v[j * nx + i] = new Vector3(x, Altura(x, z) + elevar, z);
-                    uv[j * nx + i] = new Vector2(x * 0.05f, z * 0.05f);
-                }
-            var t = new List<int>();
-            for (int j = 0; j < nz - 1; j++)
-                for (int i = 0; i < nx - 1; i++)
-                {
-                    if (dentro != null && !dentro(x0 + (i + 0.5f) * paso, z0 + (j + 0.5f) * paso)) continue;
-                    int a = j * nx + i, b = a + 1, c = a + nx, d = c + 1;
-                    t.AddRange(new[] { a, c, b, b, c, d });
-                }
-            var m = new Mesh { name = nombre };
-            if (v.Length > 65000) m.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
-            m.vertices = v;
-            m.uv = uv;
-            m.triangles = t.ToArray();
-            m.RecalculateNormals();
-            m.RecalculateBounds();
-            Guardar(m, CarpetaMallas + "/" + nombre + ".asset");
-            return m;
-        }
+        // ------------------------------------------------------------ mar de dunas (lo pone el terreno: ConstructorMapaArrakis)
+        static float Altura(float x, float z) => Suelo(x, z);
 
         // ------------------------------------------------------------ refugio del desierto
         static void RefugioDelDesierto(Dictionary<string, ZonaDune> zonas)
@@ -435,13 +382,6 @@ namespace DuneVR.Herramientas
         {
             var g = Grupo("Campo de especia");
             float radio = 26f;
-            var malla = MallaAltura("Arena con especia", CentroEspecia.x - radio, CentroEspecia.x + radio, CentroEspecia.z - radio, CentroEspecia.z + radio, 2f, 0.04f,
-                (x, z) => Vector2.Distance(new Vector2(x, z), new Vector2(CentroEspecia.x, CentroEspecia.z)) < radio - R(0f, 4f));
-            var o = new GameObject("Arena teñida");
-            o.transform.SetParent(g, false);
-            o.AddComponent<MeshFilter>().sharedMesh = malla;
-            o.AddComponent<MeshRenderer>().sharedMaterial = arenaEspecia;
-            o.isStatic = true;
 
             for (int i = 0; i < 12; i++)
             {
@@ -489,19 +429,20 @@ namespace DuneVR.Herramientas
             foreach (var s in sitios)
             {
                 float alto = R(55f, 90f);
-                var m = Roca(g, "Meseta", s + Vector3.up * (alto / 2f - 2f), new Vector3(R(50f, 90f), alto, R(40f, 70f)), roca);
+                var m = Roca(g, "Meseta", s + Vector3.up * (Suelo(s.x, s.z) - 4f + alto / 2f), new Vector3(R(50f, 90f), alto, R(40f, 70f)), roca);
                 m.transform.rotation = Quaternion.Euler(0f, R(0f, 360f), 0f);
-                Roca(g, "Estrato", s + Vector3.up * (alto + 3f), new Vector3(R(35f, 60f), 8f, R(30f, 50f)), rocaClara);
+                Roca(g, "Estrato", s + Vector3.up * (Suelo(s.x, s.z) - 4f + alto + 3f), new Vector3(R(35f, 60f), 8f, R(30f, 50f)), rocaClara);
             }
         }
 
         static void Limites()
         {
             var g = Grupo("Límites (invisibles)");
-            Muro(g, new Vector3(DunasXMin + 5f, 20f, 150f), new Vector3(2f, 60f, 460f));
-            Muro(g, new Vector3(DunasXMax - 5f, 20f, 150f), new Vector3(2f, 60f, 460f));
-            Muro(g, new Vector3(0f, 20f, DunasZMax - 5f), new Vector3(330f, 60f, 2f));
-            Muro(g, new Vector3(0f, 20f, -80f), new Vector3(330f, 60f, 2f));
+            const float b = 1000f;
+            Muro(g, new Vector3(-b, 60f, 500f), new Vector3(2f, 300f, 2100f));
+            Muro(g, new Vector3(b, 60f, 500f), new Vector3(2f, 300f, 2100f));
+            Muro(g, new Vector3(0f, 60f, 1510f), new Vector3(2100f, 300f, 2f));
+            Muro(g, new Vector3(0f, 60f, -490f), new Vector3(2100f, 300f, 2f));
         }
 
         static void Muro(Transform padre, Vector3 pos, Vector3 tam)
@@ -580,9 +521,10 @@ namespace DuneVR.Herramientas
             var guardia1 = P("Guardia 1", new Vector3(-1.5f, 0f, -1f));
             var guardia2 = P("Guardia 2", new Vector3(1.5f, 0f, -1f));
 
-            // Todos son robots vestidos como su personaje (VestuariosDune). Siete de menos de 30.
+            // Todos son robots vestidos como su personaje (VestuariosDune). Siete en el sietch; con las Casas, 21 de menos de 30.
             // Líneas PROVISIONALES de prototipo: enseñan los sistemas. Los diálogos definitivos están por escribir.
             var vestuarios = VestuariosDune.Crear();
+            vestuariosCreados = vestuarios;
 
             var chani = Npc(g, "Chani", new Vector3(-2f, 0f, -24f), vestuarios["Chani"]);
             Rutina(chani, (RutinaNPC.Accion.Esperar, null, 8f), (RutinaNPC.Accion.Caminar, pasillo1, 0f), (RutinaNPC.Accion.Esperar, null, 6f), (RutinaNPC.Accion.Caminar, pasillo3, 0f));
@@ -710,6 +652,7 @@ namespace DuneVR.Herramientas
             };
 
             Muneca(s.transform, armas);
+            ViajesEInicio(s.transform);
             Gusano();
         }
 
