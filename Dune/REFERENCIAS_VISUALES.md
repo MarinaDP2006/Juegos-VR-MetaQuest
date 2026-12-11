@@ -218,3 +218,22 @@ Utilizar las fuentes para estudiar dirección de producción, no para copiar im�
 - [George Hull — Art Directors Guild](https://adg.org/directory/4674-george-hull/).
 
 **Ubicación prevista para futuras imágenes autorizadas:** `Dune/assets/referencias/`. La fotografía de dunas se muestra desde Wikimedia Commons; las referencias oficiales/editoriales permanecen enlazadas.
+
+
+### Más referencias de terreno, tormentas y refugios
+
+![Dunas onduladas del desierto](https://commons.wikimedia.org/wiki/Special:FilePath/Desert_Dunes.jpg)
+
+- [Desert Dunes — Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Desert_Dunes.jpg). Fotografía de JSPhotography2016, CC BY-SA 4.0. Referencia de patrón de arena, escala y luz.
+
+![Tormenta sobre dunas](https://commons.wikimedia.org/wiki/Special:FilePath/Storm_over_the_great_sand_dunes.jpg)
+
+- [Storm over the great sand dunes — Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Storm_over_the_great_sand_dunes.jpg). Fotografía de Gail Fisher, CC BY 2.0. Referencia de atmósfera y pérdida de visibilidad durante tormentas.
+
+![Vivienda excavada en roca](https://commons.wikimedia.org/wiki/Special:FilePath/Cave_dwelling.jpg)
+
+- [Cave dwelling — Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Cave_dwelling.jpg). Fotografía de Davidbena, CC BY-SA 4.0. Referencia material para refugios integrados en roca; no implica añadir arquitectura nueva.
+
+### Ornithópteros — límite de la referencia
+
+- [Ornitopter histórico — Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ornitopter.jpg), dominio público. Solo sirve para comprender el concepto mecánico de alas batientes; **no** es referencia de diseño para el ornithóptero de Dune, cuyo aspecto debe seguir las películas.
