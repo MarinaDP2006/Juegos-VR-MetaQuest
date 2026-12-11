@@ -200,7 +200,7 @@ Será una experiencia VR nativa, no un modo tradicional de pantalla plana.
 - Unity 6 LTS.
 - OpenXR.
 
-La implementación concreta de físicas, rendimiento, IA de NPC, interacción, guardado y compatibilidad deberá probarse en los dispositivos objetivo.
+La implementación concreta de físicas, rendimiento, comportamientos y rutinas programadas de NPC, interacción, guardado y compatibilidad deberá probarse en los dispositivos objetivo. Los diálogos y reacciones serán predeterminados; no habrá conversaciones generadas por IA ni integración de IA generativa en el videojuego.
 
 ## Estado del proyecto
 
