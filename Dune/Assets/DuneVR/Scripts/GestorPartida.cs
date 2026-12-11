@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using UnityEngine;
 
 namespace DuneVR
@@ -14,6 +13,7 @@ namespace DuneVR
     {
         public Faccion faccion = Faccion.Fremen;
         public Ocupacion ocupacion = Ocupacion.Explorador;
+        public Personaje personaje = new Personaje();
         public int especia;
         public List<string> objetivosCompletados = new List<string>();
         public List<string> equipamiento = new List<string> { "Cuchillo crys" };
@@ -22,11 +22,14 @@ namespace DuneVR
 
     /// <summary>
     /// Guardado único: automático al completar objetivos y manual desde la consola de la base.
-    /// Se guarda en JSON en Application.persistentDataPath.
+    /// Usa el almacén JSON del kit común (KitComun.AlmacenGuardado), en Application.persistentDataPath.
     /// </summary>
     [DefaultExecutionOrder(-90)]
     public class GestorPartida : MonoBehaviour
     {
+        public const string Archivo = "dune_partida.json";
+        public static KitComun.AlmacenGuardado<DatosPartida> Almacen { get; } = new KitComun.AlmacenGuardado<DatosPartida>(Archivo);
+
         public static GestorPartida Instancia { get; private set; }
 
         public DatosPartida Datos { get; private set; } = new DatosPartida();
@@ -37,8 +40,6 @@ namespace DuneVR
 
         public event Action CambioEquipamiento;
 
-        string Ruta => Path.Combine(Application.persistentDataPath, "dune_partida.json");
-
         void Awake()
         {
             Instancia = this;
@@ -47,34 +48,14 @@ namespace DuneVR
 
         public void Cargar()
         {
-            try
-            {
-                if (File.Exists(Ruta))
-                {
-                    var leidos = JsonUtility.FromJson<DatosPartida>(File.ReadAllText(Ruta));
-                    if (leidos != null) Datos = leidos;
-                }
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning("Dune VR: no se pudo leer la partida guardada (" + e.Message + "). Empiezo una nueva.");
-                Datos = new DatosPartida();
-            }
+            Datos = Almacen.Cargar();
+            if (Datos.personaje == null) Datos.personaje = new Personaje();
         }
 
         public void Guardar(bool automatico)
         {
             Datos.fechaGuardado = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
-            try
-            {
-                File.WriteAllText(Ruta, JsonUtility.ToJson(Datos, true));
-                Avisar(automatico ? "Guardado automático" : "Partida guardada");
-            }
-            catch (Exception e)
-            {
-                Debug.LogError("Dune VR: no se pudo guardar la partida: " + e.Message);
-                Avisar("No se pudo guardar");
-            }
+            Avisar(Almacen.Guardar(Datos) ? (automatico ? "Guardado automático" : "Partida guardada") : "No se pudo guardar");
         }
 
         public void Avisar(string texto)
