@@ -43,6 +43,20 @@ Cuando se implemente un componente compartido:
 3. Integrarlo en cada juego mediante configuración específica y probarlo en los visores objetivo.
 4. Actualizar esta documentación indicando qué está implementado y en qué proyectos se ha verificado.
 
+## Código incluido (sin compilar ni probar en visor)
+
+En `KitComun/Runtime/`, namespace `KitComun`. Para usarlo, copiar esa carpeta a `Assets/KitComun/` del proyecto Unity.
+
+| Script | Componente | Por qué es compatible con los cuatro |
+|---|---|---|
+| `EntradaVR.cs` | ConfiguracionXR | Los cuatro usan mandos de Meta Quest, sin hand tracking. |
+| `AlmacenGuardado.cs` | SistemaGuardado | Solo lee/escribe una partida en JSON. Cuándo y desde dónde se guarda lo decide cada juego. |
+| `AparecerEnMano.cs` | ObjetosInteractuables | Hace aparecer un objeto cogible delante de la mano. Qué objetos y desde dónde (muñeca, mochila, hechizo) lo decide cada juego. |
+
+Aplazados hasta tener un juego probado: **MenuAjustes**, **MenuPausa** y **GuiaPrimerArranque** (dependen de opciones distintas en cada juego: Dune guarda desde la base y no tiene menú de comodidad; Arcane y Marvel guardan desde Ajustes; Marvel tiene dos idiomas). La detección sentado/de pie tampoco es común: solo Dune la exige automática.
+
+Dune todavía usa sus propias copias (`DuneVR.EntradaVR`, `GestorPartida`, `Arma`); pasarlo al kit queda pendiente hasta que el prototipo esté probado.
+
 ## Estado
 
 Por ahora, este documento define una **propuesta de arquitectura compartida**. No afirma que exista código funcional, prefabs, escenas o integración en los juegos.
