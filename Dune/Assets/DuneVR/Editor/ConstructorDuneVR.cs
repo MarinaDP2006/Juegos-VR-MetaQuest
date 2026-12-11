@@ -214,15 +214,76 @@ namespace DuneVR.Herramientas
             // suelo, paredes y techo: una sala excavada en la roca y un túnel hacia el cañón
             Roca(g, "Suelo de la sala", new Vector3(0f, -0.1f, -20f), new Vector3(34f, 0.2f, 44f), rocaSietch);
             Roca(g, "Suelo del túnel", new Vector3(0f, -0.1f, 5f), new Vector3(12f, 0.2f, 14f), rocaSietch);
-            Roca(g, "Techo de la sala", new Vector3(0f, 11f, -20f), new Vector3(38f, 6f, 44f), rocaSietch);
-            Roca(g, "Techo del túnel", new Vector3(0f, 9.25f, 5f), new Vector3(12f, 9.5f, 14f), roca);
-            Roca(g, "Pared oeste", new Vector3(-15.5f, 4f, -20f), new Vector3(7f, 8f, 44f), rocaSietch);
-            Roca(g, "Pared este", new Vector3(15.5f, 4f, -20f), new Vector3(7f, 8f, 44f), rocaSietch);
-            Roca(g, "Pared del fondo", new Vector3(0f, 4f, -39.5f), new Vector3(38f, 8f, 5f), rocaSietch);
-            Roca(g, "Pared norte O", new Vector3(-10.75f, 4f, -4f), new Vector3(16.5f, 8f, 4f), rocaSietch);
-            Roca(g, "Pared norte E", new Vector3(10.75f, 4f, -4f), new Vector3(16.5f, 8f, 4f), rocaSietch);
-            Roca(g, "Túnel O", new Vector3(-4.25f, 2.25f, 5f), new Vector3(3.5f, 4.5f, 14f), roca);
-            Roca(g, "Túnel E", new Vector3(4.25f, 2.25f, 5f), new Vector3(3.5f, 4.5f, 14f), roca);
+            GameObject RocaColisionInvisible(string nombre, Vector3 pos, Vector3 tam, Material material)
+            {
+                var o = Roca(g, nombre, pos, tam, material);
+                o.GetComponent<Renderer>().enabled = false;
+                return o;
+            }
+            RocaColisionInvisible("Techo de la sala", new Vector3(0f, 11f, -20f), new Vector3(38f, 6f, 44f), rocaSietch);
+            RocaColisionInvisible("Techo del túnel", new Vector3(0f, 9.25f, 5f), new Vector3(12f, 9.5f, 14f), roca);
+            RocaColisionInvisible("Pared oeste", new Vector3(-15.5f, 4f, -20f), new Vector3(7f, 8f, 44f), rocaSietch);
+            RocaColisionInvisible("Pared este", new Vector3(15.5f, 4f, -20f), new Vector3(7f, 8f, 44f), rocaSietch);
+            RocaColisionInvisible("Pared del fondo", new Vector3(0f, 4f, -39.5f), new Vector3(38f, 8f, 5f), rocaSietch);
+            RocaColisionInvisible("Pared norte O", new Vector3(-10.75f, 4f, -4f), new Vector3(16.5f, 8f, 4f), rocaSietch);
+            RocaColisionInvisible("Pared norte E", new Vector3(10.75f, 4f, -4f), new Vector3(16.5f, 8f, 4f), rocaSietch);
+            RocaColisionInvisible("Túnel O", new Vector3(-4.25f, 2.25f, 5f), new Vector3(3.5f, 4.5f, 14f), roca);
+            RocaColisionInvisible("Túnel E", new Vector3(4.25f, 2.25f, 5f), new Vector3(3.5f, 4.5f, 14f), roca);
+
+            var estratos = Grupo("Estratos de roca", g);
+            Material[] capas = { rocaSietch, roca, rocaClara };
+            for (int i = 0; i < 5; i++)
+            {
+                float y = 0.85f + i * 1.55f;
+                Material capa = capas[i % capas.Length];
+                Primitivo(PrimitiveType.Sphere, estratos, "Banda oeste",
+                    new Vector3(-13.25f + (i % 2) * 0.3f, y, -20f + (i % 2) * 0.45f),
+                    new Vector3(2.5f, 1.7f, 45f), capa, true);
+                Primitivo(PrimitiveType.Sphere, estratos, "Banda este",
+                    new Vector3(13.25f - (i % 2) * 0.3f, y, -20f - (i % 2) * 0.45f),
+                    new Vector3(2.5f, 1.7f, 45f), capa, true);
+                Primitivo(PrimitiveType.Sphere, estratos, "Banda del fondo",
+                    new Vector3(0f, y, -39.1f), new Vector3(38f, 1.7f, 2.8f), capa, true);
+            }
+            for (int i = 0; i < 3; i++)
+            {
+                float y = 0.75f + i * 1.5f;
+                Material capa = capas[(i + 1) % capas.Length];
+                Primitivo(PrimitiveType.Sphere, estratos, "Banda del tunel oeste",
+                    new Vector3(-3.45f, y, 5f), new Vector3(2.1f, 1.6f, 14.5f), capa, true);
+                Primitivo(PrimitiveType.Sphere, estratos, "Banda del tunel este",
+                    new Vector3(3.45f, y, 5f), new Vector3(2.1f, 1.6f, 14.5f), capa, true);
+            }
+            foreach (float x in new[] { -14f, 14f })
+                Primitivo(PrimitiveType.Sphere, estratos, "Saliente de techo",
+                    new Vector3(x, 8.3f, -20f), new Vector3(9f, 2f, 43f), rocaSietch, true);
+            foreach (float z in new[] { -8f, -20f, -32f })
+                Primitivo(PrimitiveType.Sphere, estratos, "Boveda de roca",
+                    new Vector3(0f, 8.2f, z), new Vector3(9f, 1.5f, 10f), roca, true);
+
+            var mallaRayo = MallaDune("Rayo_de_luz", () => MallasDune.TroncoCircular(1.25f, 0.22f, 8f, 7));
+            Material materialRayo = MaterialRayoCalido();
+            Vector3[] rayos =
+            {
+                new Vector3(-7f, 0.35f, -13f),
+                new Vector3(6f, 0.35f, -23f),
+                new Vector3(0f, 0.35f, -26f),
+            };
+            for (int i = 0; i < rayos.Length; i++)
+                ObjetoMalla(estratos, "Rayo calido", mallaRayo, materialRayo, rayos[i]);
+            Estatico(estratos, 0.012f);
+
+            var fachada = Grupo("Fachada tallada", g);
+            var mallaArco = MallaDune("Arco_de_piedra", () => MallasDune.Arco(2.5f, 0.7f, 0.6f, 10));
+            ObjetoMalla(fachada, "Fronton tallado", mallaArco, rocaClara, new Vector3(0f, 4f, 10.1f));
+            foreach (float x in new[] { -2.55f, 2.55f })
+            {
+                Cilindro(fachada, "Columna tallada", new Vector3(x, 2f, 10.1f), 0.35f, 4f, rocaClara, null, false);
+                Cilindro(fachada, "Capitel", new Vector3(x, 4.1f, 10.1f), 0.55f, 0.35f, rocaClara, null, false);
+            }
+            Viga(fachada, "Remate del fronton", new Vector3(-3.35f, 4.25f, 10.1f), new Vector3(0f, 5.55f, 10.1f), 0.22f, rocaClara);
+            Viga(fachada, "Remate del fronton", new Vector3(0f, 5.55f, 10.1f), new Vector3(3.35f, 4.25f, 10.1f), 0.22f, rocaClara);
+            Estatico(fachada, 0.01f);
 
             // estratos y nichos: formas funcionales, sin ornamento
             for (int i = 0; i < 6; i++)
@@ -592,6 +653,7 @@ namespace DuneVR.Herramientas
             cap.radius = 0.3f;
             var robot = n.gameObject.AddComponent<RobotHumanoide>();
             robot.vestuario = vestuario;
+            robot.medioCuerpo = true;
             robot.Reconstruir();
             n.gameObject.AddComponent<AnimadorRobot>();
             n.gameObject.AddComponent<RutinaNPC>();
@@ -653,7 +715,6 @@ namespace DuneVR.Herramientas
             rend.velocityScale = 0.04f;
             rend.lengthScale = 2f;
             tormenta.arena = arenaPs;
-            robot.medioCuerpo = true;
 
             var obj = s.AddComponent<ObjetivosPrototipo>();
             obj.objetivos = new[]
@@ -822,6 +883,29 @@ namespace DuneVR.Herramientas
             o.transform.localScale = escala;
             o.GetComponent<Renderer>().sharedMaterial = m;
             if (sinColision) UnityEngine.Object.DestroyImmediate(o.GetComponent<Collider>());
+            return o;
+        }
+
+        static Mesh MallaDune(string nombre, Func<Mesh> crear)
+        {
+            string ruta = CarpetaMallas + "/" + Limpio(nombre) + ".asset";
+            // se rehace en cada construcción: si se guardara la vieja, los cambios de forma no llegarían a la escena
+            var malla = crear();
+            malla.name = nombre;
+            Guardar(malla, ruta);
+            return malla;
+        }
+
+        static GameObject ObjetoMalla(Transform padre, string nombre, Mesh malla, Material material, Vector3 pos)
+        {
+            var o = new GameObject(nombre);
+            o.transform.SetParent(padre, false);
+            o.transform.localPosition = pos;
+            o.AddComponent<MeshFilter>().sharedMesh = malla;
+            var r = o.AddComponent<MeshRenderer>();
+            r.sharedMaterial = material;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
             return o;
         }
 

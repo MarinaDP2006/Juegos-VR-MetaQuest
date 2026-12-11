@@ -108,13 +108,23 @@ namespace DuneVR.Herramientas
         // ------------------------------------------------------------ materiales del mapa
         static void MaterialesMapa()
         {
-            piedra = MatMate("Piedra de Arrakeen", PaletaDune.PiedraArrakeen, 0.1f);
+            piedra = MatMate("Caliza de Arrakeen", new Color(0.78f, 0.73f, 0.64f), 0.12f);
             piedraOscura = MatMate("Piedra de Arrakeen oscura", PaletaDune.PiedraArrakeenOscura, 0.1f);
             piedraHarkonnen = Mat("Piedra Harkonnen", PaletaDune.PiedraHarkonnen, 0.55f, 0.2f);
             oxido = Mat("Metal oxidado", PaletaDune.MetalOxidado, 0.25f, 0.5f);
             cristal = Mat("Cristal de cabina", PaletaDune.CristalCabina, 0.9f, 0.3f);
             uniformeAtreides = MatMate("Estandarte Atreides", PaletaDune.UniformeAtreides, 0.05f);
             lineaPista = Mat("Señal de pista", PaletaDune.LuzLampara, 0.4f, 0f, PaletaDune.LuzLampara, 1.4f);
+        }
+
+        static Material MaterialRayoCalido()
+        {
+            const string ruta = CarpetaMat + "/Rayo_calido.mat";
+            // haz de polvo iluminado: muy tenue, para que se lea como luz y no como un cono sólido
+            var m = MatTransparente(ShaderUnlit, new Color(1f, 0.74f, 0.42f, 0.07f), null);
+            m.SetInt("_Cull", 0);
+            Guardar(m, ruta);
+            return m;
         }
 
         // ------------------------------------------------------------ terreno
@@ -235,6 +245,53 @@ namespace DuneVR.Herramientas
             return o;
         }
 
+        static GameObject TorreTroncoconica(Transform padre, string nombre, Vector3 baseLocal,
+            float radioBase, float radioSuperior, float alto, Material material)
+        {
+            string clave = "Torre_troncoconica_" + Mathf.RoundToInt(radioBase * 10f) + "_"
+                + Mathf.RoundToInt(radioSuperior * 10f) + "_" + Mathf.RoundToInt(alto * 10f);
+            return ObjetoMalla(padre, nombre,
+                MallaDune(clave, () => MallasDune.TroncoCircular(radioBase, radioSuperior, alto, 12)),
+                material, baseLocal);
+        }
+
+        static void Almenas(Transform padre, string nombre, Vector3 centro, float radio, float y, Material material, int cantidad = 8)
+        {
+            for (int i = 0; i < cantidad; i++)
+            {
+                float a = i * Mathf.PI * 2f / cantidad;
+                var almena = Bloque(padre, nombre, centro + new Vector3(Mathf.Cos(a) * radio, y, Mathf.Sin(a) * radio),
+                    new Vector3(0.95f, 1.15f, 0.95f), material, false);
+                almena.transform.localRotation = Quaternion.Euler(0f, -a * Mathf.Rad2Deg, 0f);
+            }
+        }
+
+        static GameObject Viga(Transform padre, string nombre, Vector3 a, Vector3 b, float grosor, Material material)
+        {
+            Vector3 delta = b - a;
+            var viga = Bloque(padre, nombre, (a + b) * 0.5f,
+                new Vector3(grosor, grosor, delta.magnitude), material, false);
+            viga.transform.localRotation = Quaternion.LookRotation(delta.normalized);
+            return viga;
+        }
+
+        static void ArcosGaleria(Transform padre, Vector3 centro, int cantidad, float radio, float paso, Material material)
+        {
+            string clave = "Arco_galeria_" + Mathf.RoundToInt(radio * 10f) + "_" + Mathf.RoundToInt(paso * 10f);
+            var arco = MallaDune(clave, () => MallasDune.Arco(radio, 0.42f, 0.55f, 10));
+            for (int i = 0; i < cantidad; i++)
+            {
+                float x = centro.x + (i - (cantidad - 1) * 0.5f) * paso;
+                ObjetoMalla(padre, "Arco de galeria", arco, material, new Vector3(x, centro.y, centro.z));
+            }
+            for (int i = 0; i <= cantidad; i++)
+            {
+                float x = centro.x + (i - cantidad * 0.5f) * paso;
+                Cilindro(padre, "Columna de galeria", new Vector3(x, centro.y * 0.5f, centro.z),
+                    0.32f, centro.y, material, null, false);
+            }
+        }
+
         /// <summary>Monolito escalonado al estilo de Arrakeen: bloques que se estrechan hacia arriba.</summary>
         static void Zigurat(Transform padre, Vector3 pos, Vector3 tam, int pisos, Material m, float giro)
         {
@@ -265,25 +322,50 @@ namespace DuneVR.Herramientas
                 float a = i / 28f * Mathf.PI * 2f;
                 if (Mathf.Abs(Mathf.DeltaAngle(a * Mathf.Rad2Deg, 270f)) < 8f) continue;   // puerta sur
                 var p = new Vector3(Mathf.Cos(a) * radio, 0f, Mathf.Sin(a) * radio);
-                var s = Edificio(muralla, "Lienzo", p, new Vector3(54f, 18f, 7f), piedraOscura, -a * Mathf.Rad2Deg + 90f);
-                s.transform.localPosition = p + Vector3.up * 9f;
+                var s = Edificio(muralla, "Lienzo encalado", p, new Vector3(54f, 17f, 9f), piedra, -a * Mathf.Rad2Deg + 90f);
+                s.transform.localPosition = p + Vector3.up * 8.5f;
+                if (i % 4 == 0)
+                    for (int j = -1; j <= 1; j++)
+                        Bloque(muralla, "Almena de muralla", p + Quaternion.Euler(0f, -a * Mathf.Rad2Deg + 90f, 0f)
+                            * new Vector3(0f, 17.5f, j * 2.4f),
+                            new Vector3(2f, 1.2f, 1.3f), piedra, false);
             }
-            Edificio(muralla, "Torre de la puerta O", new Vector3(-16f, 0f, -radio), new Vector3(10f, 26f, 10f), piedraOscura);
-            Edificio(muralla, "Torre de la puerta E", new Vector3(16f, 0f, -radio), new Vector3(10f, 26f, 10f), piedraOscura);
+            foreach (float x in new[] { -16f, 16f })
+            {
+                TorreTroncoconica(muralla, "Torre de la puerta", new Vector3(x, 0f, -radio),
+                    7f, 5f, 27f, piedra);
+                Almenas(muralla, "Almena de torre", new Vector3(x, 0f, -radio), 5f, 27.1f, piedra);
+            }
             Estatico(muralla, 0.004f);
 
-            // distritos: monolitos y zigurats de piedra, calles anchas en cruz
+            // calles de losa clara, separadas de las fachadas para conservar las rutas peatonales
             var barrios = Grupo("Distritos", g);
-            for (int i = 0; i < 46; i++)
+            Bloque(barrios, "Avenida norte sur", new Vector3(0f, 0.08f, 0f), new Vector3(7f, 0.16f, 440f), piedra, false);
+            Bloque(barrios, "Avenida este oeste", new Vector3(0f, 0.08f, 0f), new Vector3(440f, 0.16f, 7f), piedra, false);
+            for (int i = 0; i < 36; i++)
             {
                 float a = R(0f, Mathf.PI * 2f), d = R(60f, 205f);
                 var p = new Vector3(Mathf.Cos(a) * d, 0f, Mathf.Sin(a) * d);
-                if (Mathf.Abs(p.x) < 14f || Mathf.Abs(p.z) < 14f) continue;                      // calles principales
+                if (Mathf.Abs(p.x) < 12f || Mathf.Abs(p.z) < 12f) continue;                      // calles principales
                 if ((p - (CentroResidencia - CentroArrakeen)).magnitude < 62f) continue;
                 if ((p - (CentroFortaleza - CentroArrakeen)).magnitude < 66f) continue;
-                var tam = new Vector3(R(14f, 30f), R(10f, 42f), R(14f, 30f));
-                if (i % 3 == 0) Zigurat(barrios, p, tam, 3, azar.NextDouble() < 0.5 ? piedra : piedraOscura, R(-8f, 8f));
-                else Edificio(barrios, "Bloque", p, tam, azar.NextDouble() < 0.6 ? piedra : piedraOscura, R(-8f, 8f));
+                var tam = new Vector3(R(14f, 26f), R(10f, 34f), R(14f, 26f));
+                Material fachada = azar.NextDouble() < 0.78 ? piedra : piedraOscura;
+                if (i % 5 == 0)
+                {
+                    Zigurat(barrios, p, tam, 3, fachada, R(-8f, 8f));
+                }
+                else
+                {
+                    var bloque = Edificio(barrios, "Casa de caliza", p, tam, fachada, R(-8f, 8f));
+                    if (tam.y > 18f)
+                    {
+                        for (int lado = -1; lado <= 1; lado += 2)
+                            Bloque(bloque.transform, "Ventana estrecha",
+                                new Vector3(lado * tam.x * 0.24f, 0.08f, tam.z * 0.5f + 0.06f),
+                                new Vector3(0.55f, Mathf.Min(5f, tam.y * 0.3f), 0.08f), piedraOscura, false);
+                    }
+                }
             }
             foreach (Transform b in barrios) Estatico(b, 0.01f);
 
@@ -332,6 +414,21 @@ namespace DuneVR.Herramientas
             Edificio(g, "Frente E", new Vector3(19f, 0f, -27f), new Vector3(30f, 16f, 8f), piedra);
             Edificio(g, "Torre del duque", new Vector3(0f, 30f, 26f), new Vector3(24f, 22f, 12f), piedraOscura);
             Edificio(g, "Suelo del patio", new Vector3(0f, -0.2f, -1f), new Vector3(46f, 0.4f, 46f), piedraOscura);
+            foreach (float x in new[] { -33f, 33f })
+                foreach (float z in new[] { -27f, 28f })
+                {
+                    TorreTroncoconica(g, "Torre redonda", new Vector3(x, 0f, z), 5f, 3.8f, 25f, piedra);
+                    Almenas(g, "Almena de residencia", new Vector3(x, 0f, z), 3.8f, 25.1f, piedra, 8);
+                }
+            ArcosGaleria(g, new Vector3(0f, 6f, -31f), 3, 2.4f, 5.5f, piedra);
+            for (int i = 0; i < 4; i++)
+            {
+                float z = -17f + i * 10f;
+                Bloque(g, "Ventana vertical oeste", new Vector3(-35.08f, 14f, z),
+                    new Vector3(0.08f, 5.5f, 0.75f), piedraOscura, false);
+                Bloque(g, "Ventana vertical este", new Vector3(35.08f, 14f, z),
+                    new Vector3(0.08f, 5.5f, 0.75f), piedraOscura, false);
+            }
             // estandartes verdes con el halcón (tela lisa, sin logotipos)
             for (int i = -1; i <= 1; i += 2)
             {
@@ -355,6 +452,7 @@ namespace DuneVR.Herramientas
             var g = Grupo("Fortaleza Harkonnen (base Harkonnen)");
             g.position = CentroFortaleza;
             // negra y angulosa: murallas inclinadas y una torre enorme
+            Bloque(g, "Plataforma monolitica", new Vector3(0f, 0.28f, 0f), new Vector3(86f, 0.56f, 72f), piedraHarkonnen, false);
             Edificio(g, "Muro norte", new Vector3(0f, 0f, 30f), new Vector3(76f, 26f, 10f), piedraHarkonnen);
             Edificio(g, "Muro oeste", new Vector3(-34f, 0f, 0f), new Vector3(10f, 26f, 56f), piedraHarkonnen);
             Edificio(g, "Muro este", new Vector3(34f, 0f, 0f), new Vector3(10f, 26f, 56f), piedraHarkonnen);
@@ -363,6 +461,8 @@ namespace DuneVR.Herramientas
             var torre = Edificio(g, "Torre", new Vector3(18f, 0f, 22f), new Vector3(20f, 70f, 20f), piedraHarkonnen, 45f);
             Edificio(g, "Remate", new Vector3(18f, 70f, 22f), new Vector3(10f, 12f, 10f), piedraHarkonnen, 45f);
             Edificio(g, "Suelo del patio", new Vector3(0f, -0.2f, 0f), new Vector3(58f, 0.4f, 52f), piedraHarkonnen);
+            Bloque(g, "Masa superior", new Vector3(-8f, 31f, 28f), new Vector3(54f, 18f, 18f), piedraHarkonnen, false);
+            Bloque(g, "Remate escalonado", new Vector3(-8f, 43f, 30f), new Vector3(38f, 8f, 14f), piedraHarkonnen, false);
             for (int i = 0; i < 4; i++)
             {
                 var a = Bloque(g, "Contrafuerte", new Vector3(-30f + i * 20f, 6f, 36f), new Vector3(3f, 14f, 4f), piedraHarkonnen, true);
@@ -422,24 +522,16 @@ namespace DuneVR.Herramientas
                 PaletaDune.Neblina, 0.0025f, PaletaDune.Ambiente, 1.35f, 0.8f, false);
         }
 
-        /// <summary>Ornithóptero (de momento, solo decorado): fuselaje, cabina y dos pares de alas de libélula.</summary>
+        /// <summary>Aeronave de transporte decorativa con fuselaje robusto y cuatro pares de alas finas.</summary>
         static void Ornitoptero(Transform padre, Vector3 pos, float giro)
         {
             var o = Grupo("Ornithóptero", padre);
             o.localPosition = pos;
             o.localRotation = Quaternion.Euler(0f, giro, 0f);
-            var cuerpo = Primitivo(PrimitiveType.Sphere, o, "Fuselaje", new Vector3(0f, 2.2f, 0f), new Vector3(3.2f, 2.4f, 9f), metal);
-            Primitivo(PrimitiveType.Sphere, o, "Cabina", new Vector3(0f, 2.6f, 3.2f), new Vector3(2.4f, 1.8f, 3.2f), cristal, true);
-            Cilindro(o, "Cola", new Vector3(0f, 2.4f, -6.5f), 0.45f, 5f, metal, new Vector3(90f, 0f, 0f));
-            for (int lado = -1; lado <= 1; lado += 2)
-                for (int par = 0; par < 2; par++)
-                {
-                    var ala = Bloque(o, "Ala", new Vector3(lado * 5.2f, 3.4f, par == 0 ? 1.4f : -1.6f), new Vector3(8f, 0.06f, 1.4f), traje, false);
-                    ala.transform.localRotation = Quaternion.Euler(0f, lado * (par == 0 ? -12f : 10f), lado * 4f);
-                }
-            for (int i = 0; i < 4; i++)
-                Cilindro(o, "Pata", new Vector3((i % 2 == 0 ? -1f : 1f) * 1.3f, 0.6f, i < 2 ? 2f : -2f), 0.1f, 1.2f, metal);
-            cuerpo.AddComponent<Superficie>().tipo = Superficie.Tipo.Roca;
+            ConstruirModeloOrnitoptero(o,
+                MatMate("Aleacion clara de transporte", PaletaDune.ChasisAtreides, 0.28f),
+                uniformeAtreides, false, null);
+            o.Find("Fuselaje").gameObject.AddComponent<Superficie>().tipo = Superficie.Tipo.Roca;
             Estatico(o, 0.01f);
         }
 
@@ -464,11 +556,51 @@ namespace DuneVR.Herramientas
             c.localRotation = Quaternion.Euler(0f, 25f, 0f);
             Edificio(c, "Oruga O", new Vector3(-13f, 0f, 0f), new Vector3(7f, 6f, 42f), metal);
             Edificio(c, "Oruga E", new Vector3(13f, 0f, 0f), new Vector3(7f, 6f, 42f), metal);
-            Edificio(c, "Casco", new Vector3(0f, 5f, 0f), new Vector3(30f, 16f, 36f), oxido);
-            Edificio(c, "Cabina", new Vector3(0f, 21f, 10f), new Vector3(12f, 6f, 10f), oxido);
-            Bloque(c, "Cristal", new Vector3(0f, 24f, 15.1f), new Vector3(10f, 2f, 0.2f), cristal, false);
-            var brazo = Bloque(c, "Brazo", new Vector3(0f, 10f, -26f), new Vector3(4f, 4f, 22f), oxido, true);
-            brazo.transform.localRotation = Quaternion.Euler(-28f, 0f, 0f);
+            for (int lado = -1; lado <= 1; lado += 2)
+                foreach (float z in new[] { -14f, 14f })
+                    Cilindro(c, "Rueda de oruga", new Vector3(lado * 16.3f, 3f, z),
+                        2.5f, 1.2f, oxido, new Vector3(0f, 0f, 90f), false);
+
+            Edificio(c, "Casco giratorio", new Vector3(0f, 7f, 0f), new Vector3(30f, 14f, 34f), oxido);
+            Cilindro(c, "Corona de giro", new Vector3(0f, 14.5f, 0f), 10f, 2f, metal);
+            Edificio(c, "Cabina", new Vector3(0f, 21f, 10f), new Vector3(12f, 7f, 11f), oxido);
+            Bloque(c, "Cristal frontal", new Vector3(0f, 24f, 15.55f), new Vector3(8.5f, 2.4f, 0.15f), cristal, false);
+            Bloque(c, "Cristal lateral", new Vector3(-6.1f, 24f, 10f), new Vector3(0.15f, 4.4f, 6f), cristal, false);
+
+            Bloque(c, "Brazo contrapeso", new Vector3(0f, 14f, 17f), new Vector3(8f, 6f, 9f), oxido, false);
+            Bloque(c, "Contrapeso", new Vector3(0f, 12f, 24f), new Vector3(14f, 9f, 8f), metal, false);
+
+            // dos largueros y diagonales alternas forman una celosia de baja carga poligonal
+            foreach (float x in new[] { -2.2f, 2.2f })
+            {
+                Viga(c, "Larguero de celosia", new Vector3(x, 15f, -20f), new Vector3(x, 20f, -52f), 0.38f, metal);
+                Viga(c, "Larguero de celosia", new Vector3(x, 20f, -20f), new Vector3(x, 25f, -52f), 0.38f, oxido);
+                for (int i = 0; i < 2; i++)
+                {
+                    float z = -21f - i * 10f;
+                    Viga(c, "Diagonal de celosia", new Vector3(x, 15f, z), new Vector3(x, 25f, z - 10f), 0.22f, oxido);
+                }
+            }
+            foreach (float z in new[] { -25f, -48f })
+                Viga(c, "Travesano del brazo", new Vector3(-2.2f, 20f, z), new Vector3(2.2f, 20f, z), 0.24f, metal);
+
+            Cilindro(c, "Rueda de cangilones", new Vector3(0f, 15f, -55f), 4.5f, 2f, metal,
+                new Vector3(0f, 0f, 90f), false);
+            for (int i = 0; i < 6; i++)
+            {
+                float a = i * Mathf.PI * 2f / 6f;
+                var cangilon = Bloque(c, "Cangilon", new Vector3(0f, 15f + Mathf.Sin(a) * 4.35f, -55f + Mathf.Cos(a) * 4.35f),
+                    new Vector3(2.1f, 1.1f, 1.4f), oxido, false);
+                cangilon.transform.localRotation = Quaternion.Euler(a * Mathf.Rad2Deg, 0f, 0f);
+            }
+
+            Cilindro(c, "Mastil de cables", new Vector3(0f, 27f, 12f), 0.24f, 24f, metal);
+            Viga(c, "Cable de retenida", new Vector3(-2f, 38f, 12f), new Vector3(-2.2f, 25f, -20f), 0.07f, metal);
+            Viga(c, "Cable de retenida", new Vector3(2f, 38f, 12f), new Vector3(2.2f, 25f, -20f), 0.07f, metal);
+            Bloque(c, "Plataforma de mantenimiento", new Vector3(0f, 17f, 9f), new Vector3(10f, 0.35f, 8f), metal, false);
+            for (int i = 0; i < 3; i++)
+                Bloque(c, "Escalon de acceso", new Vector3(-7f, 1.1f + i * 1.3f, 8f + i * 1.2f),
+                    new Vector3(2.8f, 0.22f, 1.5f), metal, false);
             Estatico(c, 0.004f);
             var polvo = Particulas(c, "Polvo de la cosechadora", c.position + new Vector3(0f, 2f, -32f));
             var pm = polvo.main;
