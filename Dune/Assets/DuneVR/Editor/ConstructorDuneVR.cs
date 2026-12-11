@@ -94,6 +94,7 @@ namespace DuneVR.Herramientas
             Npcs(armas);
             NpcsCasas();
             MapaArrakis(zonas);
+            ObjetosSueltos();
             Sistemas(sol, zonas, armas);
             Navegacion();
 

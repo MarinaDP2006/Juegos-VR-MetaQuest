@@ -207,7 +207,8 @@ namespace DuneVR.Herramientas
             var loco = UnityEngine.Object.FindFirstObjectByType<LocomocionDune>();
             Linea("Locomoción: " + (loco != null ? loco.Resumen : "sin LocomocionDune"));
             if (loco == null) Fallo("falta LocomocionDune");
-            bool Activo(string nombre) => j.Raiz.GetComponentsInChildren<Behaviour>(true).Any(b => b.GetType().Name == nombre && b.isActiveAndEnabled);
+            bool Activo(string nombre) => j.Raiz.GetComponentsInChildren<Behaviour>(true).Any(b => b.isActiveAndEnabled && DeTipo(b.GetType(), nombre));
+            static bool DeTipo(Type t, string n) { for (; t != null; t = t.BaseType) if (t.Name == n) return true; return false; }
             bool andar = Activo("ContinuousMoveProvider"), girar = Activo("SnapTurnProvider") || Activo("ContinuousTurnProvider");
             bool tele = Activo("TeleportationProvider"), gravedad = Activo("GravityProvider");
             Linea("  andar: " + andar + " · girar: " + girar + " · teletransporte: " + tele + " · gravedad: " + gravedad);
@@ -238,6 +239,20 @@ namespace DuneVR.Herramientas
             if (Mathf.Abs(h) > 0.5f) Fallo("la gravedad no deja al jugador en el suelo");
             int porMalla = UnityEngine.Object.FindObjectsByType<RutinaNPC>().Count(r => r.PorMalla);
             Linea("NPC que van por la malla de navegación: " + porMalla);
+
+            // objetos sueltos: que se puedan agarrar y que no hayan atravesado el suelo
+            var objetos = UnityEngine.Object.FindObjectsByType<ObjetoAgarrable>();
+            int agarrables = objetos.Count(o => o.GetComponent<UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable>() != null);
+            int caidos = 0;
+            foreach (var o in objetos)
+            {
+                var p = o.transform.position;
+                var ter = Terrain.activeTerrain;
+                if (ter != null && p.y < ter.SampleHeight(p) + ter.transform.position.y - 0.5f) caidos++;
+            }
+            Linea("Objetos para coger: " + objetos.Length + " (con XRGrabInteractable: " + agarrables + ", sin suelo debajo: " + caidos + ")");
+            if (objetos.Length == 0 || agarrables != objetos.Length) Fallo("faltan objetos agarrables");
+            if (caidos > 0) Fallo(caidos + " objetos han atravesado el suelo");
         }
 
         // ------------------------------------------------------------ prueba de la creación de personaje

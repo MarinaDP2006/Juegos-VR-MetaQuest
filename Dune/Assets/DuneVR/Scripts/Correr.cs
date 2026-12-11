@@ -26,7 +26,7 @@ namespace DuneVR
             var raiz = JugadorVR.Instancia != null ? JugadorVR.Instancia.Raiz : transform.root;
             foreach (var c in raiz.GetComponentsInChildren<Component>(true))
             {
-                if (c == null || !c.GetType().Name.Contains("ContinuousMove")) continue;
+                if (c == null || !EsDeTipo(c.GetType(), "ContinuousMove")) continue;   // el Starter Assets usa DynamicMoveProvider, que hereda de él
                 proveedor = c;
                 var tipo = c.GetType();
                 propiedad = tipo.GetProperty("moveSpeed", BindingFlags.Public | BindingFlags.Instance);
@@ -45,6 +45,12 @@ namespace DuneVR
             if (!moviendo) Corriendo = false;
             else if (EntradaVR.Pulsado(XRNode.LeftHand, EntradaVR.Boton.ClicJoystick)) Corriendo = !Corriendo;
             Aplicar(Corriendo ? velocidadCorrer : velocidadCaminar);
+        }
+
+        static bool EsDeTipo(Type t, string nombre)
+        {
+            for (; t != null; t = t.BaseType) if (t.Name.Contains(nombre)) return true;
+            return false;
         }
 
         void Aplicar(float v)
