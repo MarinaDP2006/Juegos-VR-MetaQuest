@@ -561,7 +561,7 @@ namespace DuneVR.Herramientas
             var guardia1 = P("Guardia 1", new Vector3(-1.5f, 0f, -1f));
             var guardia2 = P("Guardia 2", new Vector3(1.5f, 0f, -1f));
 
-            // Todos son robots vestidos como su personaje (VestuariosDune). Siete de menos de 30.
+            // Personajes estilizados (ni realistas ni de juguete) vestidos como en las películas (VestuariosDune). Siete de menos de 30.
             // Líneas PROVISIONALES de prototipo: enseñan los sistemas. Los diálogos definitivos están por escribir.
             var vestuarios = VestuariosDune.Crear();
 
@@ -608,7 +608,7 @@ namespace DuneVR.Herramientas
             kynes.AddComponent<AcompananteNPC>();
         }
 
-        /// <summary>NPC robot: el robot base del kit común con su vestuario, animado por código y con su rutina.</summary>
+        /// <summary>NPC: el cuerpo base del kit común con su vestuario, animado por código y con su rutina.</summary>
         static GameObject Npc(Transform padre, string nombre, Vector3 pos, Vestuario vestuario)
         {
             var n = Grupo(nombre, padre);
@@ -618,10 +618,10 @@ namespace DuneVR.Herramientas
             cap.center = Vector3.up * 0.9f;
             cap.height = 1.8f;
             cap.radius = 0.3f;
-            var robot = n.gameObject.AddComponent<RobotHumanoide>();
-            robot.vestuario = vestuario;
-            robot.Reconstruir();
-            n.gameObject.AddComponent<AnimadorRobot>();
+            var cuerpo = n.gameObject.AddComponent<PersonajeHumanoide>();
+            cuerpo.vestuario = vestuario;
+            cuerpo.Reconstruir();
+            n.gameObject.AddComponent<AnimadorPersonaje>();
             n.gameObject.AddComponent<RutinaNPC>();
             return n.gameObject;
         }

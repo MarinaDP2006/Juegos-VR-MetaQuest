@@ -36,11 +36,13 @@ namespace DuneVR
         public static readonly Color Gusano = new Color(0.46f, 0.38f, 0.30f);
         public static readonly Color GusanoBoca = new Color(0.86f, 0.80f, 0.68f);
 
-        // Robots (todos los personajes son robots vestidos como su personaje)
-        public static readonly Color ChasisRobot = new Color(0.50f, 0.47f, 0.42f);        // titanio gastado por la arena
-        public static readonly Color JuntasRobot = new Color(0.11f, 0.10f, 0.09f);
-        public static readonly Color CaraRobot = new Color(0.17f, 0.15f, 0.13f);
-        public static readonly Color OjosFremen = new Color(0.22f, 0.52f, 1.00f);         // ojos de Ibad: azul en azul
+        // Manos del jugador (estilo First Hand) y personajes estilizados
+        public static readonly Color ChasisMano = new Color(0.50f, 0.47f, 0.42f);         // titanio gastado por la arena
+        public static readonly Color JuntasMano = new Color(0.11f, 0.10f, 0.09f);
+        public static readonly Color OjosFremen = new Color(0.22f, 0.52f, 1.00f);         // luces de la mano: azul especia
+        public static readonly Color BlancoOjosFremen = new Color(0.36f, 0.55f, 0.95f);   // ojos de Ibad: azul en azul
+        public static readonly Color IrisFremen = new Color(0.05f, 0.16f, 0.62f);
+        public static readonly Color PeloOscuro = new Color(0.12f, 0.08f, 0.06f);
         public static readonly Color NervadurasTraje = new Color(0.31f, 0.28f, 0.24f);
         public static readonly Color CapaFremen = new Color(0.45f, 0.36f, 0.27f);
         public static readonly Color CapaFremenOscura = new Color(0.27f, 0.22f, 0.18f);

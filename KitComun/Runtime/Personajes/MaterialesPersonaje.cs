@@ -4,13 +4,13 @@ using UnityEngine;
 namespace KitComun
 {
     /// <summary>
-    /// Kit común · Materiales de robot compartidos. Un material por color y acabado, reutilizado por todos los
-    /// robots de la escena para que el SRP Batcher los agrupe. URP Lit para metal y emisivos, Simple Lit para tela.
+    /// Kit común · Materiales de personaje compartidos. Un material por color y acabado, reutilizado por todos los
+    /// personajes de la escena para que el SRP Batcher los agrupe. URP Lit para piel, ojos, metal y emisivos; Simple Lit para tela y cuero.
     /// Los sombreadores tienen que estar en la build: el juego debe usar URP/Lit (con _EMISSION) y Simple Lit en algún material guardado.
     /// </summary>
-    public static class MaterialesRobot
+    public static class MaterialesPersonaje
     {
-        public enum Acabado { Metal, MetalMate, Tela, Cuero, Emisivo, Junta }
+        public enum Acabado { Metal, MetalMate, Tela, Cuero, Emisivo, Junta, Piel, Ojo }
 
         static readonly Dictionary<(Color, Acabado), Material> cache = new Dictionary<(Color, Acabado), Material>();
 
@@ -22,7 +22,7 @@ namespace KitComun
             bool simple = acabado == Acabado.Tela || acabado == Acabado.Cuero;
             Shader s = Shader.Find(simple ? "Universal Render Pipeline/Simple Lit" : "Universal Render Pipeline/Lit");
             if (s == null) s = Shader.Find("Standard");
-            m = new Material(s) { name = "Robot " + acabado + " " + ColorUtility.ToHtmlStringRGB(color), enableInstancing = true };
+            m = new Material(s) { name = "Personaje " + acabado + " " + ColorUtility.ToHtmlStringRGB(color), enableInstancing = true };
             m.hideFlags = HideFlags.DontSave;
             PonerColor(m, color);
             switch (acabado)
@@ -32,6 +32,8 @@ namespace KitComun
                 case Acabado.Junta: Ajustar(m, 0.45f, 0.85f); break;
                 case Acabado.Tela: Ajustar(m, 0.05f, 0f); break;
                 case Acabado.Cuero: Ajustar(m, 0.3f, 0f); break;
+                case Acabado.Piel: Ajustar(m, 0.38f, 0f); break;      // piel suave, estilizada: ni plástico ni realista
+                case Acabado.Ojo: Ajustar(m, 0.92f, 0f); break;
                 case Acabado.Emisivo:
                     Ajustar(m, 0.8f, 0f);
                     m.EnableKeyword("_EMISSION");
