@@ -1,8 +1,11 @@
 # Arcane VR
+
 Experiencia de realidad virtual para Meta Quest ambientada en el universo de *Arcane*, con dos ciudades explorables, personajes robóticos interactivos y un protagonista personalizable.
 
+Este README recoge el **diseño acordado**. Las cifras de misiones y NPC indicadas son límites de diseño para mantener el alcance del juego controlado, no funciones ya implementadas.
 
 ## Concepto acordado
+
 El objetivo es recrear **Piltover y Zaun** como entornos que el usuario pueda explorar e investigar en realidad virtual. Las ciudades tendrán identidad visual, cultural y tecnológica propia.
 
 ### 1. Recreación de Piltover y Zaun
@@ -28,7 +31,9 @@ Antes de entrar al mundo, el usuario podrá crear su propio **personaje robot** 
 Estas elecciones influirán en la experiencia disponible: campaña, actividades, acceso a armas o herramientas e interacciones con los personajes de la ciudad elegida. Los detalles de las ocupaciones y sus consecuencias todavía están por definir.
 
 ### 3. Campañas e interacciones según la ciudad
-Piltover y Zaun tendrán campañas diferenciadas. La ciudad elegida y la ocupación del personaje condicionarán la experiencia del  jugador. La elección también determinará qué personajes de esa ciudad podrá encontrar y con cuáles podrá interactuar, así como los recursos y equipamiento que tendrá disponibles. No se han definido todavía los argumentos, misiones, objetivos ni el desarrollo concreto de cada campaña.
+Piltover y Zaun tendrán campañas diferenciadas. La ciudad elegida y la ocupación del personaje condicionarán la experiencia del jugador. La elección también determinará qué personajes de esa ciudad podrá encontrar y con cuáles podrá interactuar, así como los recursos y equipamiento que tendrá disponibles.
+
+Cada campaña tendrá **entre 10 y 15 misiones**. El diseño base mantendrá **menos de 30 NPC por ciudad**, incluyendo personajes interactivos y habitantes no jugables. Los argumentos, misiones y objetivos concretos se definirán durante el diseño detallado de las campañas.
 
 ### 4. Personajes robóticos interactivos
 Los personajes principales aparecerán recreados en versiones robóticas y podrán interactuar con el jugador. Cada uno deberá conservar una identidad reconocible mediante:
@@ -60,6 +65,7 @@ Se han señalado estas referencias para orientar el diseño de la experiencia:
 - Meta Quest 2.
 - Meta Quest 3.
 - Meta Quest 3S.
+
 La intención es desarrollar una aplicación nativa de realidad virtual, no una experiencia de navegador.
 
 ## Tecnología prevista
