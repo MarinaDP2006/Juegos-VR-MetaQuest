@@ -11,7 +11,6 @@ La experiencia combinará exploración, interacción física, entrenamiento de d
 ### 1. Recreación del mundo
 
 El mundo incluirá:
-
 - **Isla de Berk:** casas, puerto, herrería, arena de entrenamiento y otros espacios característicos.
 - **Entornos naturales:** montañas, bosques, cuevas, acantilados, costas y paisajes del océano.
 - **Otras islas:** se incorporarán como máximo dos islas adicionales. Se investigarán los territorios del universo de *Cómo entrenar a tu dragón* para escoger las dos opciones más adecuadas para la exploración y las actividades del juego. Sus nombres y características concretas quedan pendientes de selección.
@@ -23,7 +22,6 @@ Los escenarios deberán reflejar la identidad de cada isla y permitir recorrerlo
 ### 2. Personaje del jugador
 
 Antes de comenzar, el usuario podrá crear su propio **personaje vikingo** mediante un creador de personajes. La personalización contemplará:
-
 - Apariencia física.
 - Vestimenta y accesorios.
 - **Procedencia o lugar de pertenencia:** Berk o una de las dos islas adicionales.
@@ -34,7 +32,6 @@ La procedencia y la ocupación formarán parte de la identidad del personaje den
 ### 3. Dragones
 
 Los dragones serán uno de los elementos centrales de la experiencia. El jugador podrá:
-
 - Encontrar y descubrir diferentes especies.
 - Observar sus características y comportamientos.
 - Acercarse a ellos e interactuar físicamente.
@@ -50,7 +47,6 @@ Cada especie deberá tener una apariencia, unas características y unas respuest
 Aparecerán Hipo, Astrid, Patán, Brutacio, Brutilda y los demás personajes relevantes del universo.
 
 Cada personaje contará con:
-
 - Apariencia y vestimenta inspiradas en las películas.
 - Personalidad y comportamientos diferenciados.
 - Interacciones físicas con el jugador.
@@ -62,7 +58,6 @@ Los personajes no serán simples elementos decorativos: deberán poder participa
 ### 5. Actividades y jugabilidad
 
 La experiencia incluirá:
-
 - Entrenamiento de dragones.
 - Descubrimiento e interacción con distintas especies.
 - Exploración de Berk, las otras dos islas seleccionadas y el océano.
@@ -71,12 +66,13 @@ La experiencia incluirá:
 - Misiones en Berk y en las otras islas.
 - Combates cuando se produzca un ataque y la misión correspondiente lo requiera.
 
+Cada campaña tendrá **entre 10 y 15 misiones**. El diseño base mantendrá **menos de 30 NPC por isla/entorno**, incluyendo personajes interactivos y habitantes no jugables. Los detalles concretos de las campañas y sus objetivos se definirán durante el diseño de misiones.
+
 Las actividades y los combates estarán vinculados al contexto de las misiones. No se plantea que el combate sea obligatorio o constante durante toda la exploración.
 
 ### 6. Interacción física en VR
 
 La interacción será una parte esencial de la experiencia. El jugador utilizará manos físicas en realidad virtual para:
-
 - Tocar y acariciar dragones.
 - Coger, mover y soltar objetos.
 - Recoger y utilizar herramientas, armas y alimentos.
