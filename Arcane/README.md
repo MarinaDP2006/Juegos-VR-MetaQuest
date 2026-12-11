@@ -8,7 +8,7 @@ Este README distingue el **diseño acordado** del estado real de implementación
 
 El jugador crea un personaje humano propio, elige una ciudad y vive una campaña diseñada para esa elección. Piltover y Zaun tendrán identidades visuales, sociales y tecnológicas distintas, con zonas explorables limitadas y seleccionadas en lugar de recrear las ciudades completas.
 
-La ambientación combinará elementos y momentos de las dos temporadas de *Arcane*, manteniendo la coherencia con el universo de la serie.
+Las campañas serán independientes: cada una tendrá sus propios acontecimientos, misiones, objetivos, personajes y desenlace. La ambientación combinará elementos de las dos temporadas de *Arcane*, manteniendo la coherencia con el universo de la serie.
 
 ## 1. Ciudades y ambientación
 
@@ -18,7 +18,7 @@ Recreación de zonas seleccionadas de la ciudad alta, con su arquitectura, calle
 ### Zaun
 Recreación de zonas seleccionadas de la ciudad subterránea, con sus calles, pasajes, interiores y espacios representativos. Su ambientación reflejará su identidad industrial, sus condiciones de vida y la tecnología quimtech.
 
-No se pretende construir una ciudad abierta completa. La selección de zonas se limitará a los espacios necesarios para las campañas, la exploración y las misiones.
+No se pretende construir una ciudad abierta completa. La selección de zonas se limitará a los espacios necesarios para las campañas, la exploración y las misiones. Los interiores explorables se limitarán a algunos espacios importantes para las misiones, no a todos los edificios de las ciudades.
 
 ## 2. Personaje del jugador
 
@@ -27,17 +27,19 @@ Antes de comenzar, el jugador podrá crear un **personaje humano personalizable*
 1. **Ciudad:** Piltover o Zaun.
 2. **Ocupación:** una de las seis profesiones disponibles.
 
-La ciudad elegida determina la campaña que se jugará. Las ocupaciones definen el perfil del personaje dentro de esa ciudad; no constituyen campañas adicionales.
+La ciudad elegida determina la campaña que se jugará. Las ocupaciones definen el perfil práctico del personaje dentro de esa ciudad; no constituyen campañas adicionales ni bloquean las acciones generales del jugador.
 
 ### Ocupaciones de Piltover
-- Agente de los Ejecutores.
-- Inventor hextech.
-- Investigador.
+- **Agente de los Ejecutores:** tendrá ventajas prácticas en actividades propias de la investigación y el trabajo policial.
+- **Inventor hextech:** tendrá ventajas al manipular máquinas y mecanismos tecnológicos.
+- **Investigador:** tendrá ventajas al examinar lugares, objetos y pistas.
 
 ### Ocupaciones de Zaun
-- Habitante de los Suburbios.
-- Técnico quimtech.
-- Miembro de los Firelights.
+- **Habitante de los Suburbios:** tendrá ventajas prácticas al orientarse y desenvolverse por las calles y zonas de Zaun.
+- **Técnico quimtech:** tendrá ventajas al manipular maquinaria y dispositivos quimtech.
+- **Miembro de los Firelights:** tendrá ventajas prácticas relacionadas con la movilidad y el equipamiento de su grupo.
+
+Las ventajas serán prácticas y no consistirán en estadísticas que suben de nivel. No habrá progresión de habilidades ni acciones generales exclusivas de una ocupación.
 
 ## 3. Campañas y misiones
 
@@ -47,6 +49,8 @@ Habrá dos campañas principales:
 - **Campaña de Zaun.**
 
 Cada campaña tendrá entre **10 y 15 misiones**, con objetivos propios y un final diferente. Las misiones serán predeterminadas. La ciudad elegida determinará la campaña disponible y la experiencia del jugador.
+
+Las campañas serán independientes: no compartirán acontecimientos como una misma secuencia jugable ni las acciones de una campaña modificarán la otra. Cada una tendrá sus propios acontecimientos y desenlace.
 
 La exploración será limitada a las zonas diseñadas para cada ciudad y campaña. El combate aparecerá cuando corresponda a las misiones o a las situaciones previstas; no será obligatorio convertir toda la exploración en combate.
 
@@ -82,12 +86,16 @@ Las actividades confirmadas son:
 
 - Explorar las zonas habilitadas de Piltover y Zaun.
 - Completar misiones predeterminadas.
-- Interactuar con los personajes.
+- Interactuar con los personajes mediante diálogos e interacciones físicas previstas.
 - Utilizar máquinas y tecnología del entorno.
 - Participar en combates cuando la situación o misión lo requiera.
-- Utilizar armas.
+- Utilizar armas de fuego, armas cuerpo a cuerpo y armas o dispositivos tecnológicos.
 
-No se contempla un sistema de herramientas de uso general. El equipamiento y las armas estarán disponibles desde el principio: no habrá desbloqueos ni progresión de equipamiento.
+El combate no será el centro constante de la experiencia. Se utilizará cuando corresponda a la misión o situación diseñada.
+
+El jugador solo podrá utilizar la tecnología propia de la ciudad de su campaña: tecnología hextech en Piltover y quimtech en Zaun. No se contempla que pueda utilizar libremente la tecnología de la otra ciudad.
+
+Las ocupaciones ofrecerán ventajas prácticas en actividades relacionadas con su especialidad, pero no impedirán que el jugador realice las acciones generales del juego. No habrá progresión de estadísticas ni desbloqueos de equipamiento: las armas y el equipamiento previstos estarán disponibles desde el principio.
 
 ## 6. Interacción en realidad virtual
 
@@ -100,7 +108,7 @@ El avatar tendrá manos virtuales controladas mediante los mandos para realizar 
 - Abrir y cerrar puertas.
 - Interactuar con máquinas y dispositivos.
 - Sujetar y utilizar armas.
-- Realizar interacciones físicas diseñadas para los personajes.
+- Realizar interacciones físicas diseñadas para los personajes, como entregar objetos.
 
 Las interacciones se implementarán según las necesidades de cada objeto, mecanismo o situación. No se presupone que todos los elementos del escenario sean manipulables.
 
@@ -108,7 +116,7 @@ Las interacciones se implementarán según las necesidades de cada objeto, mecan
 
 Las armas y el equipamiento previstos estarán disponibles desde el principio. No habrá desbloqueo progresivo de armas, ropa, herramientas o habilidades.
 
-El diseño detallado concretará el catálogo de armas y su uso en cada campaña, sin añadir sistemas de progresión no acordados.
+El catálogo incluirá armas de fuego, armas cuerpo a cuerpo y armas o dispositivos tecnológicos. Su selección y uso concreto en cada campaña se definirán durante el diseño detallado, respetando la tecnología disponible en cada ciudad.
 
 ## 8. Dirección audiovisual
 
@@ -139,7 +147,7 @@ La configuración concreta de físicas, animaciones, rendimiento e interacción 
 
 ## Estado del diseño y del desarrollo
 
-El diseño general recogido en este documento refleja las decisiones acordadas. Quedan por concretar los espacios exactos de cada ciudad, el reparto definitivo de NPC por campaña, el catálogo de armas y el contenido individual de las misiones.
+El diseño general recogido en este documento refleja las decisiones acordadas. Quedan por concretar los espacios exactos de cada ciudad, el reparto definitivo de NPC por campaña, el catálogo detallado de armas y el contenido individual de las misiones.
 
 La existencia de una característica en este README **no significa que ya esté implementada**. El estado de cada sistema deberá verificarse en el proyecto y probarse en los dispositivos objetivo antes de marcarlo como terminado.
 
