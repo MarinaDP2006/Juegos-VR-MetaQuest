@@ -1,36 +1,48 @@
-# Arcane Experience · Catálogo de imágenes
+# ARCANE EXPERIENCE · Instrucciones para Muse
 
-Referencias visuales de las dos temporadas de *Arcane*. La fuente primaria para identidad artística, personajes y escenarios debe ser la serie y el material oficial de Fortiche/Riot. Las imágenes oficiales y el concept art se consideran protegidos salvo que la fuente indique expresamente lo contrario.
+## Encargo
 
-## 1. Piltover
+Busca en Internet **imágenes reales ya existentes** que sirvan como referencias visuales para desarrollar este videojuego VR. No generes imágenes con IA, no crees más documentos y no cambies el diseño del juego. Descarga los archivos de imagen y organízalos dentro de esta carpeta `Arcane/img/`, en las subcarpetas indicadas.
 
-- **Arquitectura, ciudad alta y puentes** — [League of Legends Wiki: categoría Piltover](https://wiki.leagueoflegends.com/en-us/Category:Piltover). Incluye conceptos y material de la serie; comprobar derechos y procedencia de cada archivo.
-- **Concept art oficial y proceso artístico** — [Fortiche: The Art and Making of Arcane](https://forticheprod.com/blog/the-art-and-making-of-arcane-artbook-arcane/). Muestra arte de escenarios, personajes y desarrollo visual de ambas temporadas; consulta, no redistribución.
-- **Art déco y art nouveau** — [Wikimedia Commons: Art Nouveau architecture](https://commons.wikimedia.org/wiki/Category:Art_Nouveau_architecture). Descargar fotografías con licencia abierta para estudiar fachadas, ornamentación y composición.
+La dirección artística es **realista y cinematográfica, conservando la identidad visual de Arcane**. La fuente visual principal para personajes, ciudades y tecnología son las dos temporadas de la serie. Las fotografías reales solo sirven como referencias complementarias de arquitectura, materiales, iluminación y ambientes.
 
-## 2. Zaun
+## Qué buscar y dónde guardarlo
 
-- **Arquitectura industrial, callejones y zonas bajas** — [Wikimedia Commons: Industrial architecture](https://commons.wikimedia.org/wiki/Category:Industrial_architecture). Usar como referencia de materiales, tuberías, estructuras y escala.
-- **Arte conceptual de Zaun** — [Fortiche: archivo visual de Arcane](https://forticheprod.com/blog/the-art-and-making-of-arcane-artbook-arcane/). Material protegido, solo referencia.
-- **Industria, humo y luz nocturna** — [Wikimedia Commons: Industrial buildings at night](https://commons.wikimedia.org/wiki/Category:Industrial_buildings_at_night). Comprobar licencia de cada imagen.
+1. **Piltover** → `Piltover/`
+   - Skyline, calles, plazas, puentes y arquitectura de la ciudad alta.
+   - Interiores importantes, laboratorios, edificios institucionales y espacios elegantes.
+   - Hextech, cristales, maquinaria, dispositivos y materiales.
+   - Iluminación limpia, tonos luminosos y contraste arquitectónico.
 
-## 3. Personajes
+2. **Zaun** → `Zaun/`
+   - Suburbios, calles estrechas, callejones, fábricas, tuberías y pasarelas.
+   - Interiores industriales, talleres, zonas de trabajo y espacios subterráneos.
+   - Quimtech, maquinaria, dispositivos, materiales y objetos.
+   - Humo, vapor, contaminación, luces de neón y ambiente denso.
 
-- **Diseños y evolución de personajes** — [Fortiche: The Art and Making of Arcane](https://forticheprod.com/blog/the-art-and-making-of-arcane-artbook-arcane/). Fuente oficial para estudiar siluetas, vestuario y evolución visual; no redistribuir imágenes protegidas.
-- **Galería de arte de temporada 2** — [GKIDS: Arcane, material adicional y Art Gallery](https://gkids.com/series/arcane/). La galería forma parte de extras oficiales; consultar disponibilidad y derechos.
+3. **Personajes** → `Personajes/`
+   - Jinx, Vi, Caitlyn, Ekko, Viktor, Jayce, Mel, Heimerdinger, Sevika, Vander y Singed.
+   - Busca diseños de las dos temporadas: rostro, silueta, peinado, vestuario, accesorios y expresiones.
+   - Separa por personaje si hay suficientes imágenes.
 
-## 4. Hextech, quimtech y objetos
+4. **Hextech** → `Hextech/`
+   - Laboratorios, cristales, dispositivos, máquinas, energía y mecanismos de Piltover.
 
-- **Diseño de tecnología y utilería** — [The Art and Making of Arcane · Melcher Media](https://melcher.com/book/the-art-and-making-of-arcane/). El libro documenta mapas, planos, objetos de mundo y diseño de producción; material protegido.
-- **Conceptos de la serie** — [League of Legends Wiki: Piltover](https://wiki.leagueoflegends.com/en-us/Category:Piltover). Buscar conceptos de tecnología, laboratorios y objetos, comprobando la fuente de cada imagen.
+5. **Quimtech** → `Quimtech/`
+   - Tecnología, máquinas, dispositivos, sustancias y entornos industriales de Zaun.
+   - Mantén la terminología **quimtech**, no la sustituyas por Hextech.
 
-## Clasificación recomendada dentro de esta carpeta
+6. **Armas y objetos** → `Armas_Objetos/`
+   - Armas de fuego, armas cuerpo a cuerpo y dispositivos tecnológicos presentes en la serie y coherentes con el juego.
+   - No inventes equipo nuevo ni incluyas objetos de otros universos.
 
-- `Piltover/` — skyline, arquitectura, puentes, interiores, laboratorios.
-- `Zaun/` — suburbios, calles, fábricas, tuberías, interiores.
-- `Personajes/` — Jinx, Vi, Caitlyn, Ekko, Viktor, Jayce, Mel, Heimerdinger, Sevika, Vander y Singed.
-- `Hextech/` — dispositivos, máquinas, laboratorio, energía.
-- `Quimtech/` — maquinaria, sustancias, tecnología y ambientes industriales.
-- `Armas_Objetos/` — armas y objetos confirmados para el juego.
+## Reglas de búsqueda y descarga
 
-**Importante:** mantener el contraste visual entre Piltover y Zaun y la estética pictórica de la serie. Las fotografías reales sirven para estudiar arquitectura/materiales, no para sustituir el estilo de Arcane. No redistribuir concept art protegido sin autorización.
+- Prioriza capturas oficiales, arte de producción y portfolios de los artistas para consulta visual. Comprueba los derechos de cada imagen.
+- Como el repositorio es público, **no subas fotogramas, concept art ni imágenes protegidas por copyright sin permiso de redistribución**. Para esas imágenes, deja el enlace a la fuente y anota titular/derechos; no copies el archivo.
+- Para fotografías abiertas y archivos descargables, guarda autor, URL original y licencia comprobada en `CREDITOS.md` dentro de cada subcarpeta. No inventes licencias.
+- No uses imágenes generadas por IA, fan art que contradiga la serie, duplicados, miniaturas ni material de adaptaciones ajenas.
+- No conviertas el estilo en una copia fotográfica genérica: las referencias deben conservar la composición, el diseño y la identidad pictórica de Arcane.
+- Usa nombres descriptivos, por ejemplo `zaun_industrial_alley_night.jpg`.
+- No modifiques ningún README general, documento de diseño ni código. Trabaja únicamente dentro de `Arcane/img/`.
+- Al terminar, informa cuántas imágenes descargaste, cuáles quedaron solo como enlaces por copyright y qué categorías siguen sin referencias suficientes.
