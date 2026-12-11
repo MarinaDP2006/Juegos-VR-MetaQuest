@@ -1,6 +1,5 @@
 # Arcane Experience
 
-![Icono de Arcane Experience](assets/icon.webp)
 
 Experiencia de realidad virtual para Meta Quest ambientada en el universo de *Arcane*, con dos ciudades explorables, personajes robóticos interactivos y un protagonista personalizable.
 
