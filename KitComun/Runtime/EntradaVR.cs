@@ -48,6 +48,31 @@ namespace KitComun
             return flanco;
         }
 
+        /// <summary>Cuánto está apretado el gatillo, de 0 a 1.</summary>
+        public static float Gatillo(XRNode mano)
+        {
+            var d = Mando(mano);
+            return d.isValid && d.TryGetFeatureValue(CommonUsages.trigger, out float v) ? v : 0f;
+        }
+
+        /// <summary>Cuánto está apretada la empuñadura, de 0 a 1.</summary>
+        public static float Empunadura(XRNode mano)
+        {
+            var d = Mando(mano);
+            return d.isValid && d.TryGetFeatureValue(CommonUsages.grip, out float v) ? v : 0f;
+        }
+
+        /// <summary>True si el pulgar toca A/B (X/Y) o el joystick: los sensores capacitivos de los mandos de Quest.</summary>
+        public static bool PulgarApoyado(XRNode mano)
+        {
+            var d = Mando(mano);
+            if (!d.isValid) return false;
+            bool v;
+            return (d.TryGetFeatureValue(CommonUsages.primaryTouch, out v) && v)
+                || (d.TryGetFeatureValue(CommonUsages.secondaryTouch, out v) && v)
+                || (d.TryGetFeatureValue(CommonUsages.primary2DAxisTouch, out v) && v);
+        }
+
         public static Vector2 Joystick(XRNode mano)
         {
             var d = Mando(mano);

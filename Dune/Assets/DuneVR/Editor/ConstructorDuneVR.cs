@@ -8,6 +8,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
+using KitComun;
 
 namespace DuneVR.Herramientas
 {
@@ -148,7 +149,7 @@ namespace DuneVR.Herramientas
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Exponential;
             RenderSettings.fogColor = PaletaDune.NeblinaSietch;
-            RenderSettings.fogDensity = 0.02f;
+            RenderSettings.fogDensity = 0.012f;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             RenderSettings.ambientLight = PaletaDune.AmbienteSietch;
             return sol;
@@ -201,10 +202,11 @@ namespace DuneVR.Herramientas
             Bloque(g, "Banco de piedra", new Vector3(0f, 0.25f, -35.5f), new Vector3(14f, 0.5f, 1.2f), roca, true);
 
             // lámparas cálidas, pocas y sin sombras (rendimiento en Quest)
-            foreach (var p in new[] { new Vector3(-7f, 6.5f, -12f), new Vector3(7f, 6.5f, -12f), new Vector3(-7f, 6.5f, -28f), new Vector3(7f, 6.5f, -28f) })
+            // (seis: la sala tiene que verse; antes era una cueva a oscuras)
+            foreach (var p in new[] { new Vector3(-7f, 6.5f, -12f), new Vector3(7f, 6.5f, -12f), new Vector3(-7f, 6.5f, -20f), new Vector3(7f, 6.5f, -20f), new Vector3(-7f, 6.5f, -28f), new Vector3(7f, 6.5f, -28f) })
             {
                 Cilindro(g, "Lámpara", p, 0.18f, 0.4f, lampara);
-                PuntoDeLuz(g, p + Vector3.down * 0.4f, PaletaDune.LuzLampara, 1.6f, 11f);
+                PuntoDeLuz(g, p + Vector3.down * 0.4f, PaletaDune.LuzLampara, 2.4f, 14f);
             }
 
             // mesa de trabajo y almacén (lugares de las rutinas)
@@ -247,7 +249,7 @@ namespace DuneVR.Herramientas
             Texto(g, "SIETCH TABR", new Vector3(0f, 6.2f, -37f), 0.8f, PaletaDune.TextoSecundarioHUD, Quaternion.identity);
 
             zonas["sietch"] = Zona("Sietch Tabr", new Vector3(0f, 5f, -16f), new Vector3(30f, 12f, 56f),
-                PaletaDune.NeblinaSietch, 0.02f, PaletaDune.AmbienteSietch, 0.7f, 0.08f, true);
+                PaletaDune.NeblinaSietch, 0.012f, PaletaDune.AmbienteSietch, 0.7f, 0.08f, true);
             Refugio("Sietch Tabr", new Vector3(0f, 5f, -16f), new Vector3(30f, 12f, 56f), new Vector3(0f, 0.05f, -24f));
         }
 
@@ -559,68 +561,68 @@ namespace DuneVR.Herramientas
             var guardia1 = P("Guardia 1", new Vector3(-1.5f, 0f, -1f));
             var guardia2 = P("Guardia 2", new Vector3(1.5f, 0f, -1f));
 
+            // Todos son robots vestidos como su personaje (VestuariosDune). Siete de menos de 30.
             // Líneas PROVISIONALES de prototipo: enseñan los sistemas. Los diálogos definitivos están por escribir.
-            var maestra = Npc(g, "Maestra del sietch", new Vector3(-2f, 0f, -24f), PaletaDune.Capa);
-            Rutina(maestra, (RutinaNPC.Accion.Esperar, null, 8f), (RutinaNPC.Accion.Caminar, pasillo1, 0f), (RutinaNPC.Accion.Esperar, null, 6f), (RutinaNPC.Accion.Caminar, pasillo3, 0f));
-            Dialogo(maestra, "Maestra del sietch", null,
+            var vestuarios = VestuariosDune.Crear();
+
+            var chani = Npc(g, "Chani", new Vector3(-2f, 0f, -24f), vestuarios["Chani"]);
+            Rutina(chani, (RutinaNPC.Accion.Esperar, null, 8f), (RutinaNPC.Accion.Caminar, pasillo1, 0f), (RutinaNPC.Accion.Esperar, null, 6f), (RutinaNPC.Accion.Caminar, pasillo3, 0f));
+            Dialogo(chani, "Chani", null,
                 "En la arena no camines con paso regular: el desierto lo oye.",
                 "Avanza a tramos cortos y detente un instante. Rompe el ritmo.",
                 "Correr sobre la arena es llamarlo. Si notas el temblor, sube a la roca.",
                 "En la roca no puede seguirte.");
 
-            var trabajador = Npc(g, "Trabajador del sietch", mesa.position, PaletaDune.TrajeDestilador);
-            Rutina(trabajador, (RutinaNPC.Accion.Trabajar, mesa, 12f), (RutinaNPC.Accion.Caminar, almacen, 0f), (RutinaNPC.Accion.Trabajar, almacen, 8f));
-            Dialogo(trabajador, "Trabajador del sietch", null,
+            var shishakli = Npc(g, "Shishakli", mesa.position, vestuarios["Shishakli"]);
+            Rutina(shishakli, (RutinaNPC.Accion.Trabajar, mesa, 12f), (RutinaNPC.Accion.Caminar, almacen, 0f), (RutinaNPC.Accion.Trabajar, almacen, 8f));
+            Dialogo(shishakli, "Shishakli", null,
                 "El calor de fuera no perdona. Busca la sombra de la roca o un refugio.",
                 "Hay un saliente de roca en el mar de dunas. Desde allí se ve el campo de especia.");
 
-            var luchadorA = Npc(g, "Luchador", entrenoA.position, PaletaDune.TrajeDestilador);
-            var luchadorB = Npc(g, "Luchadora", entrenoB.position, PaletaDune.TrajeDestilador);
-            Rutina(luchadorA, (RutinaNPC.Accion.Entrenar, entrenoA, 10f), (RutinaNPC.Accion.Conversar, luchadorB.transform, 7f));
-            Rutina(luchadorB, (RutinaNPC.Accion.Entrenar, entrenoB, 10f), (RutinaNPC.Accion.Conversar, luchadorA.transform, 7f));
+            var jamis = Npc(g, "Jamis", entrenoA.position, vestuarios["Jamis"]);
+            var luchadora = Npc(g, "Luchadora fremen", entrenoB.position, vestuarios["Luchadora fremen"]);
+            Rutina(jamis, (RutinaNPC.Accion.Entrenar, entrenoA, 10f), (RutinaNPC.Accion.Conversar, luchadora.transform, 7f));
+            Rutina(luchadora, (RutinaNPC.Accion.Entrenar, entrenoB, 10f), (RutinaNPC.Accion.Conversar, jamis.transform, 7f));
             var espadaRegalo = (Arma)PrefabUtility.InstantiatePrefab(armas.First(a => a.nombre == "Espada"));
             espadaRegalo.name = "Espada de práctica (entrega)";
             espadaRegalo.gameObject.SetActive(false);
-            Dialogo(luchadorA, "Luchador", espadaRegalo,
+            Dialogo(jamis, "Jamis", espadaRegalo,
                 "Practica con el muñeco antes de salir.",
                 "Toma esta espada. Golpea con decisión.");
 
-            var guardia = Npc(g, "Guardia de la entrada", guardia1.position, PaletaDune.Capa);
-            Rutina(guardia, (RutinaNPC.Accion.Caminar, guardia1, 0f), (RutinaNPC.Accion.Esperar, null, 5f), (RutinaNPC.Accion.Caminar, guardia2, 0f), (RutinaNPC.Accion.Esperar, null, 5f));
-            Dialogo(guardia, "Guardia de la entrada", null,
+            var stilgar = Npc(g, "Stilgar", guardia1.position, vestuarios["Stilgar"]);
+            Rutina(stilgar, (RutinaNPC.Accion.Caminar, guardia1, 0f), (RutinaNPC.Accion.Esperar, null, 5f), (RutinaNPC.Accion.Caminar, guardia2, 0f), (RutinaNPC.Accion.Esperar, null, 5f));
+            Dialogo(stilgar, "Stilgar", null,
                 "El cañón lleva al mar de dunas.",
                 "Si se levanta una tormenta, vuelve o busca refugio.");
 
-            var guia = Npc(g, "Guía", new Vector3(2f, 0f, 16f), PaletaDune.Capa);
-            guia.AddComponent<AcompananteNPC>();
+            var ramallo = Npc(g, "Reverenda Madre Ramallo", new Vector3(-3f, 0f, -34.6f), vestuarios["Reverenda Madre Ramallo"]);
+            var banco = P("Banco", new Vector3(3f, 0f, -34.6f));
+            Rutina(ramallo, (RutinaNPC.Accion.Esperar, null, 14f), (RutinaNPC.Accion.Caminar, banco, 0f), (RutinaNPC.Accion.Esperar, null, 10f), (RutinaNPC.Accion.Caminar, pasillo3, 0f));
+            ramallo.GetComponent<RutinaNPC>().velocidad = 0.55f;   // anciana: camina despacio
+            Dialogo(ramallo, "Reverenda Madre Ramallo", null,
+                "El agua de la tribu es sagrada. No derrames ni una gota.",
+                "El desierto pone a prueba a todos. También a ti.");
+
+            var kynes = Npc(g, "Liet-Kynes", new Vector3(2f, 0f, 16f), vestuarios["Liet-Kynes"]);
+            kynes.AddComponent<AcompananteNPC>();
         }
 
-        static GameObject Npc(Transform padre, string nombre, Vector3 pos, Color colorCapa)
+        /// <summary>NPC robot: el robot base del kit común con su vestuario, animado por código y con su rutina.</summary>
+        static GameObject Npc(Transform padre, string nombre, Vector3 pos, Vestuario vestuario)
         {
             var n = Grupo(nombre, padre);
             n.localPosition = pos;
+            n.gameObject.layer = CapaSinRayos;
             var cap = n.gameObject.AddComponent<CapsuleCollider>();
             cap.center = Vector3.up * 0.9f;
             cap.height = 1.8f;
             cap.radius = 0.3f;
-            var capaN = colorCapa == PaletaDune.Capa ? capa : traje;
-            Primitivo(PrimitiveType.Capsule, n, "Pierna I", new Vector3(-0.11f, 0.42f, 0f), new Vector3(0.16f, 0.42f, 0.16f), traje, true);
-            Primitivo(PrimitiveType.Capsule, n, "Pierna D", new Vector3(0.11f, 0.42f, 0f), new Vector3(0.16f, 0.42f, 0.16f), traje, true);
-            var torso = Grupo("Torso", n);
-            torso.localPosition = Vector3.up * 0.9f;
-            Primitivo(PrimitiveType.Capsule, torso, "Cuerpo", new Vector3(0f, 0.32f, 0f), new Vector3(0.44f, 0.36f, 0.3f), traje, true);
-            Primitivo(PrimitiveType.Cylinder, torso, "Capa", new Vector3(0f, 0.2f, -0.04f), new Vector3(0.56f, 0.42f, 0.42f), capaN, true);
-            Primitivo(PrimitiveType.Sphere, torso, "Cabeza", new Vector3(0f, 0.8f, 0.02f), Vector3.one * 0.22f, piel, true);
-            Primitivo(PrimitiveType.Sphere, torso, "Capucha", new Vector3(0f, 0.83f, -0.03f), new Vector3(0.27f, 0.27f, 0.27f), capaN, true);
-            foreach (var lado in new[] { -1, 1 })
-            {
-                var brazo = Grupo(lado < 0 ? "Brazo I" : "Brazo D", torso);
-                brazo.localPosition = new Vector3(lado * 0.27f, 0.6f, 0f);
-                Primitivo(PrimitiveType.Capsule, brazo, "Manga", new Vector3(0f, -0.28f, 0f), new Vector3(0.12f, 0.3f, 0.12f), capaN, true);
-            }
-            var rutina = n.gameObject.AddComponent<RutinaNPC>();
-            rutina.torso = torso;
-            CapaRecursiva(n.gameObject, CapaSinRayos);
+            var robot = n.gameObject.AddComponent<RobotHumanoide>();
+            robot.vestuario = vestuario;
+            robot.Reconstruir();
+            n.gameObject.AddComponent<AnimadorRobot>();
+            n.gameObject.AddComponent<RutinaNPC>();
             return n.gameObject;
         }
 

@@ -107,6 +107,8 @@ Habrá **menos de 30 NPC en total**. La selección inicial de personajes conocid
 
 También habrá habitantes, trabajadores de especia, soldados y personal de las instalaciones, siempre dentro del límite total de menos de 30 NPC.
 
+**Todos los personajes son robots**, el jugador incluido. Cada uno va vestido de forma característica como su personaje de las películas. El jugador ve en primera persona sus dos manos robot, que se animan con los mandos.
+
 Los personajes tendrán rutinas programadas, como caminar, trabajar, entrenar y conversar entre ellos. Los diálogos serán predeterminados; no habrá generación libre de conversaciones. La interacción con NPC incluirá algunas acciones físicas contextuales, como entregar objetos, además de los diálogos establecidos.
 
 En determinadas misiones, algunos NPC podrán acompañar al jugador. Mantendrán cierta distancia y actuarán mediante comportamientos predeterminados, sin mantener conversaciones libres con el jugador durante el acompañamiento.

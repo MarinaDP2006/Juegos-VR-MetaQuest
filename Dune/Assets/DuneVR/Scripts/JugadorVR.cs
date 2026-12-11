@@ -27,6 +27,46 @@ namespace DuneVR
             Transform espacio = Cabeza.parent != null ? Cabeza.parent : Raiz;
             ManoIzquierda = CrearMano("Mano izquierda (pose)", espacio);
             ManoDerecha = CrearMano("Mano derecha (pose)", espacio);
+            ManoRobot(ManoIzquierda, UnityEngine.XR.XRNode.LeftHand);
+            ManoRobot(ManoDerecha, UnityEngine.XR.XRNode.RightHand);
+            OcultarMandos();
+        }
+
+        /// <summary>
+        /// Manos robot del kit común: el jugador también es un robot. En el prototipo va de Fremen:
+        /// chasis de titanio gastado, ojos azul especia y la manga nervada del destiltraje.
+        /// </summary>
+        static void ManoRobot(Transform pose, UnityEngine.XR.XRNode nodo)
+        {
+            var m = pose.gameObject.AddComponent<KitComun.ManoRobot>();
+            m.mano = nodo;
+            m.chasis = PaletaDune.ChasisRobot;
+            m.juntas = PaletaDune.JuntasRobot;
+            m.luces = PaletaDune.OjosFremen;
+            m.manga = PaletaDune.TrajeDestilador;
+            m.nervaduras = PaletaDune.NervadurasTraje;
+        }
+
+        /// <summary>
+        /// Esconde los modelos de mando del XR Origin: en primera persona solo se ven las manos.
+        /// Los interactores (rayos, agarre) siguen funcionando; solo se apagan los renderizadores del modelo del mando.
+        /// </summary>
+        void OcultarMandos()
+        {
+            foreach (var r in Raiz.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r is LineRenderer) continue;
+                for (Transform t = r.transform; t != null && t != Raiz; t = t.parent)
+                {
+                    string n = t.name.ToLowerInvariant();
+                    if (n.Contains("controller visual") || n.Contains("controller model") || n.Contains("universalcontroller")
+                        || n.Contains("touch controller") || n.Contains("quest controller"))
+                    {
+                        r.enabled = false;
+                        break;
+                    }
+                }
+            }
         }
 
         static Transform CrearMano(string nombre, Transform padre)

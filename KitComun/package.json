@@ -1,9 +1,9 @@
 {
   "name": "com.marinadp.kitcomun",
   "displayName": "Kit Común VR",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "unity": "6000.0",
-  "description": "Componentes compartidos por los cuatro juegos VR (Dune, Arcane, Marvel, HTTYD): lectura de mandos de Meta Quest, guardado JSON y aparición de objetos en la mano. Sin probar en visor.",
+  "description": "Componentes compartidos por los cuatro juegos VR (Dune, Arcane, Marvel, HTTYD): lectura de mandos de Meta Quest, guardado JSON, aparición de objetos en la mano, manos robot en primera persona y personajes robot con vestuario. Sin probar en visor.",
   "dependencies": {
     "com.unity.modules.physics": "1.0.0",
     "com.unity.modules.jsonserialize": "1.0.0",

@@ -33,3 +33,16 @@
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Archivos de VS Code / Rider que no son del proyecto
+*.slnx
+.vscode/
+.github/modernize/
+
+# Imágenes de referencia con derechos de autor: solo en el PC, el repo es público
+*/img/**/*.jpg
+*/img/**/*.jpeg
+*/img/**/*.png
+*/img/**/*.webp
+*/img/**/*.avif
+*.zip

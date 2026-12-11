@@ -35,8 +35,11 @@ namespace DuneVR
         Transform brazoI, brazoD;
         Quaternion torsoBase = Quaternion.identity;
 
+        KitComun.AnimadorRobot animador;
+
         void Start()
         {
+            animador = GetComponent<KitComun.AnimadorRobot>();
             if (torso != null)
             {
                 torsoBase = torso.localRotation;
@@ -112,9 +115,23 @@ namespace DuneVR
             transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(d), 1f - Mathf.Exp(-rapidez * Time.deltaTime));
         }
 
-        // animación procedural mínima: pesada y deliberada, sin gestos exagerados
+        // animación: los NPC son robots del kit común (AnimadorRobot); el torso suelto queda para NPC antiguos
         void Animar(Accion a)
         {
+            if (animador != null)
+            {
+                caminando = false;   // el animador detecta solo si anda, por cómo se mueve
+                switch (a)
+                {
+                    case Accion.Trabajar: animador.accion = KitComun.AnimadorRobot.Accion.Trabajar; break;
+                    case Accion.Entrenar: animador.accion = KitComun.AnimadorRobot.Accion.Entrenar; break;
+                    case Accion.Conversar: animador.accion = KitComun.AnimadorRobot.Accion.Conversar; break;
+                    default: animador.accion = KitComun.AnimadorRobot.Accion.Reposo; break;
+                }
+                if (Pausada) { animador.mirarA = MirarA; animador.accion = KitComun.AnimadorRobot.Accion.Conversar; }
+                else animador.mirarA = a == Accion.Conversar && pasos.Length > 0 ? pasos[indice].objetivo : null;
+                return;
+            }
             if (torso == null) return;
             float t = Time.time;
             float inclina = 0f, balanceo = 0f, brazo = 0f;
