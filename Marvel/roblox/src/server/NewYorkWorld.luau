@@ -80,7 +80,27 @@ local function waterTower(m: Model, at: CFrame)
 	part({ Name = "TechoDeposito", Shape = Enum.PartType.Cylinder, Size = Vector3.new(1.2, 7, 7), CFrame = at * CFrame.new(0, 13.4, 0) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(60, 60, 62), Material = Enum.Material.CorrodedMetal, Parent = m })
 end
 
-local function building(parent: Instance, center: Vector3, w: number, d: number, facing: number)
+-- Edificios realistas de la Tienda de creadores (ServerStorage/ModelosEdificios).
+-- Son pesados, así que solo se usan en las manzanas centrales.
+local function storeBuilding(parent: Instance, center: Vector3, w: number, d: number, facing: number): boolean
+	local folder = game:GetService("ServerStorage"):FindFirstChild("ModelosEdificios")
+	local list = folder and folder:GetChildren() or {}
+	if #list == 0 then
+		return false
+	end
+	local m = (list[rng:NextInteger(1, #list)] :: Model):Clone()
+	local _, size = m:GetBoundingBox()
+	local fit = math.min(w, d) / math.max(size.X, size.Z)
+	m:ScaleTo(m:GetScale() * fit)
+	m:PivotTo(CFrame.new(center) * CFrame.Angles(0, math.rad(facing), 0))
+	m.Parent = parent
+	return true
+end
+
+local function building(parent: Instance, center: Vector3, w: number, d: number, facing: number, featured: boolean?)
+	if featured and storeBuilding(parent, center, w, d, facing) then
+		return
+	end
 	local office = rng:NextNumber() < 0.35
 	local h = if office then rng:NextInteger(70, 150) else rng:NextInteger(26, 70)
 	local m = model(office and "EdificioOficinas" or "EdificioLadrillo", parent)
@@ -364,7 +384,8 @@ function NewYorkWorld.build()
 					for lz = 0, 1 do
 						local c = top + Vector3.new((lx - 0.5) * lot, 0, (lz - 0.5) * lot)
 						local facing = if lz == 0 then 0 else 180
-						building(buildings, c, lot - 1, lot - 1, facing)
+						local featured = (bx == 1 or bx == 2) and (bz == 1 or bz == 2)
+						building(buildings, c, lot - 1, lot - 1, facing, featured)
 					end
 				end
 			end

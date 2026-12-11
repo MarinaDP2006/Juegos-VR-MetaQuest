@@ -33,6 +33,11 @@
       "ModelosCoches": {
         "$className": "Folder"
       }
+    },
+    "Workspace": {
+      "$properties": {
+        "StreamingEnabled": true
+      }
     }
   }
 }

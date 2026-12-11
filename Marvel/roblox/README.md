@@ -39,6 +39,11 @@ El guardado solo funciona en un lugar publicado con *Enable Studio Access to API
 - `Config.Hand.RollRight/RollLeft/Pitch`: orientación de las manos respecto a los mandos.
 - Escala de manos y alcance de agarre (`Config.Hand`).
 
+## Modelos de la Tienda de creadores
+Los modelos realistas (personas, coches y edificios de Nueva York) se insertaron en Studio y viven **solo en el lugar guardado** (`ServerStorage/ModelosNPC`, `ModelosCoches`, `ModelosEdificios`), no en el repositorio: pesan más de 100 MB y son de sus autores. Se les quitaron todos los scripts. Si una carpeta está vacía, el juego no pone NPC ni usa esos modelos.
+
+**Actualizar el código sin perder los modelos:** `rojo build code.project.json -o MarvelCodigo.rbxmx`, en Studio *Insertar › Importar modelo Roblox* en Workspace, y en la barra de comandos mover `Marvel`, `MarvelServer` y `MarvelClient` a ReplicatedStorage, ServerScriptService y StarterPlayerScripts sustituyendo los antiguos.
+
 ## Reglas
 - Nada de assets con copyright de Marvel (ni imágenes de las películas, ni logos). Los modelos de la Tienda de creadores se usan sin sus scripts.
 - No se publica nada en Roblox sin que Nina lo diga.
