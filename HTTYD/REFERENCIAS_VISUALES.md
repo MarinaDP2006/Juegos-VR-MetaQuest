@@ -199,3 +199,22 @@ Las películas, personajes, dragones y diseños reconocibles pertenecen a sus ti
 - Utilizar las películas animadas como fuente primaria de proporciones, siluetas y coloración. Excluir material live-action.
 
 **Ubicación prevista para futuras imágenes autorizadas:** `HTTYD/assets/referencias/`. La fotografía geográfica se muestra desde Wikimedia Commons; no se han copiado fotogramas ni arte protegido de DreamWorks.
+
+
+### Más referencias para islas, aldeas y costas
+
+![Cascada de Múlafossur y costa de las Feroe](https://commons.wikimedia.org/wiki/Special:FilePath/M%C3%BAlafossur1.jpg)
+
+- [Múlafossur1 — Wikimedia Commons](https://commons.wikimedia.org/wiki/File:M%C3%BAlafossur1.jpg). Fotografía de Ekrem Canli, CC BY-SA 4.0. Referencia de acantilado, cascada, vegetación y mar.
+
+![Pueblo de Gjógv en las Islas Feroe](https://commons.wikimedia.org/wiki/Special:FilePath/Gj%C3%B3gv_1_2022.jpg)
+
+- [Gjógv 1 2022 — Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Gj%C3%B3gv_1_2022.jpg). Fotografía de pueblo costero, útil para estudiar escala de asentamiento, costa y relación entre edificios y relieve. Verificar la licencia en la ficha original antes de reutilizar el archivo.
+
+![Cascada de Gásadalur](https://commons.wikimedia.org/wiki/Special:FilePath/FaroeIslands.jpg)
+
+- [FaroeIslands — Wikimedia Commons](https://commons.wikimedia.org/wiki/File:FaroeIslands.jpg). Fotografía de Modassar Khan, CC BY-SA 4.0. Referencia geográfica para paisajes de isla y acantilado.
+
+### Restricción de fuente cinematográfica
+
+Para dragones, personajes, Berk y diseño de producción, la fuente visual primaria sigue siendo la trilogía **animada** de DreamWorks. Estas fotografías sirven únicamente para estudiar paisajes y materiales reales; no se deben usar referencias del live-action ni cambiar la estilización cinematográfica de las películas animadas.
