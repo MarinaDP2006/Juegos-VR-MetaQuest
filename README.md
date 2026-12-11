@@ -86,7 +86,7 @@ Las reglas comunes son límites de planificación, no prueba de que los sistemas
 Los proyectos utilizan como base prevista Unity 6 LTS, C#, OpenXR y XR Interaction Toolkit. La configuración y los sistemas concretos pueden variar según las necesidades de cada juego. Consulta el README individual antes de asumir que una función, paquete o ajuste es compartido. La interacción prevista se basa en los mandos de Meta Quest y manos virtuales. No se presupone hand tracking ni micrófono como funciones comunes.
 
 ## Kit común
-La carpeta `KitComun/` documenta posibles componentes reutilizables. Solo se incorporarán como sistemas comunes aquellos que sean compatibles con los cuatro diseños. No se presupone que estén implementados ni que todos los juegos necesiten las mismas opciones. Por ahora, `KitComun/` es una propuesta de arquitectura compartida, no código integrado.
+La carpeta `KitComun/` documenta posibles componentes reutilizables. Solo se incorporarán como sistemas comunes aquellos que sean compatibles con los cuatro diseños. No se presupone que estén implementados ni que todos los juegos necesiten las mismas opciones. `KitComun/` es un paquete local de Unity que cada juego enlaza desde su `Packages/manifest.json` (`"com.marinadp.kitcomun": "file:../../KitComun"`), sin copiarlo dentro del juego. Dune ya lo enlaza; su código está sin probar en visor.
 
 ## Compilaciones
 Cuando exista una versión instalable, se podrá publicar en Releases. La documentación de diseño no garantiza que haya APK disponibles. Consulta Releases para comprobar si existe una versión instalable. No se afirma que haya un APK publicado mientras no exista una Release verificable.

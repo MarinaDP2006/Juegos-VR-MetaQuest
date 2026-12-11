@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "com.marinadp.kitcomun": "file:../../KitComun",
     "com.unity.render-pipelines.universal": "17.6.0",
     "com.unity.ugui": "2.6.0",
     "com.unity.xr.interaction.toolkit": "3.7.0",
