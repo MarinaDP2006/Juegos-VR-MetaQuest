@@ -93,6 +93,7 @@ Referencia principal para interactuar en VR: **First Hand, de Meta**.
 - Andar, tocar, coger objetos con las manos e interactuar con robots como los de First Hand.
 - No se busca aspecto de personas reales ni estilo Roblox barato.
 - Estilo visual: Arcane y Marvel, animación estilo Arcane (Marvel también estilo Marvel Rivals); Dune y HTTYD, visualización como First Hand.
+- Personajes: en **Dune y HTTYD todos los personajes son robots**, el jugador incluido, vestidos de forma característica como su personaje. En Arcane y Marvel no son robots.
 - Los cuatro juegos comparten esa forma de interactuar y de verse en VR, como el tutorial First Hand, pero son juegos, no un tutorial.
 
 ## Kit común

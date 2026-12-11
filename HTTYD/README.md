@@ -101,6 +101,8 @@ Aparecerán los personajes confirmados:
 
 No se añadirán personajes de la tercera película a esta selección acordada. La presencia concreta de cada personaje dependerá de la campaña y de su contexto en las películas.
 
+**Todos los personajes son robots**, el jugador incluido, vestidos de forma característica como su personaje de las películas animadas. Los dragones no: son criaturas. El jugador ve en primera persona sus dos manos, que se animan con los mandos.
+
 Los personajes tendrán rutinas sencillas y autónomas:
 - Caminar.
 - Trabajar.

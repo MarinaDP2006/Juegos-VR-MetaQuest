@@ -8,7 +8,7 @@ Esta carpeta documenta componentes que podrían reutilizarse entre los cuatro pr
 - Qué coger de First Hand: andar, tocar, agarrar objetos con las manos, interactuar, física y visión en primera persona.
 - Qué NO hacer: no copiar First Hand, no hacer un First Hand de cada juego. Cada juego es su propio mundo, con su historia, sus personajes y su estilo.
 - Parecido, no igual: que al interactuar se sienta parecido, pero que cada juego se vea y se juegue como él mismo. Arcane y Marvel, animación estilo Arcane; Dune y HTTYD, visualización como First Hand.
-- Los robots de First Hand son la referencia para interactuar y agarrar, no una regla de que todos los personajes sean robots.
+- Los robots de First Hand son la referencia para interactuar y agarrar. Además, en **Dune y HTTYD** todos los personajes son robots vestidos como su personaje; en Arcane y Marvel, no.
 
 ## Criterios para compartir componentes
 
@@ -36,7 +36,7 @@ Estos nombres son propuestas de organización, no nombres de scripts o prefabs y
 No se incluirán como sistemas universales:
 
 - **Paredes reales o escaneo de habitaciones:** no forman parte de los requisitos confirmados de todos los juegos.
-- **Personajes robot:** ninguno de los cuatro proyectos comparte esa premisa como personajes. Los robots de First Hand solo son referencia de cómo interactuar y agarrar, no para convertir a los personajes en robots.
+- **Personajes robot:** no son universales. Los usan Dune y HTTYD; Arcane y Marvel no. Por eso el robot es un componente que cada juego elige, no algo que el kit imponga.
 - **Detección de caminar físicamente:** cada juego tiene su propio esquema de movimiento; no se presupone un detector común.
 - **Hand tracking:** la interacción prevista se basa en mandos y manos virtuales; no se debe asumir seguimiento de manos.
 - **Micrófono:** no es una función universal y algunos diseños lo descartan expresamente.
@@ -79,19 +79,19 @@ Los scripts del juego que no tengan `.asmdef` propio ven el kit sin hacer nada (
 
 ### Manos y personajes robot (decisión del 11 de diciembre de 2026)
 
-En los cuatro juegos **todos los personajes son robots**, el jugador incluido, vestidos de forma característica como su personaje. El jugador se ve **las dos manos robot en primera persona**, iguales en los cuatro juegos. Todo se genera por código, sin modelos 3D externos. Así no depende de descargas ni de licencias de terceros.
+En **Dune y HTTYD todos los personajes son robots**, el jugador incluido, vestidos de forma característica como su personaje. Arcane y Marvel no usan robots: tendrán su propio estilo de animación Arcane. Las **manos en primera persona** sí son iguales en los cuatro juegos. Todo se genera por código, sin modelos 3D externos. Así no depende de descargas ni de licencias de terceros.
 
 | Script | Qué hace | Por qué es común a los cuatro |
 |---|---|---|
 | `Manos/ManoRobot.cs` | Mano robot de cinco dedos con tres falanges y la manga del traje. El gatillo mueve el índice, la empuñadura mueve el corazón, el anular y el meñique, y el pulgar se baja al tocar A/B o el joystick. Así salen el puño, apuntar, la pinza y el pulgar arriba. `Forzar()` fija una pose al agarrar algo. | Los cuatro usan mandos de Quest y manos virtuales, sin hand tracking. Cada juego elige los colores y la manga. |
-| `Personajes/RobotHumanoide.cs` | Robot base humanoide de 19 huesos con visor luminoso. Se ve también en el editor, sin darle a Play. Todo el robot, ropa incluida, es **un solo SkinnedMeshRenderer** con pocos materiales, lo que deja pocas llamadas de dibujo en Quest. | Es el mismo cuerpo en los cuatro juegos. |
+| `Personajes/RobotHumanoide.cs` | Robot base humanoide de 19 huesos con visor luminoso. Se ve también en el editor, sin darle a Play. Todo el robot, ropa incluida, es **un solo SkinnedMeshRenderer** con pocos materiales, lo que deja pocas llamadas de dibujo en Quest. | Lo comparten Dune y HTTYD. |
 | `Personajes/Vestuario.cs` | Asset con la altura, la complexión, la silueta, lo encorvado, la pintura del chasis, el color de los ojos y las piezas de ropa (capucha, turbante, pelo, máscara, tubos nasales, bufanda, capa, túnica, cinturón, bandolera, nervaduras, hombreras, pechera, brazales, botas, mochila, funda y placas). | El kit solo trae las piezas genéricas. Los vestuarios concretos (Stilgar, Jinx, Hipo…) son de cada juego. |
 | `Personajes/AnimadorRobot.cs` | Animación por código: andar, al ritmo de la velocidad real y sin patinar, además de reposo, trabajar, entrenar, conversar, saludar y mirar a alguien. | Son las rutinas de NPC que piden los cuatro README. |
 | `Mallas/GeneradorMallas.cs`, `Mallas/MallaArticulada.cs`, `Personajes/MaterialesRobot.cs` | Formas suaves (tornos, cápsulas, cajas biseladas), unión de piezas en una malla con esqueleto y materiales URP compartidos. | Es infraestructura. |
 
 `EntradaVR` añade `Gatillo()`, `Empunadura()` (0-1) y `PulgarApoyado()`.
 
-Dune es el juego de referencia: `Dune/Assets/DuneVR/Editor/VestuariosDune.cs`. Para Marvel, Arcane y HTTYD falta crear sus vestuarios igual, cuando tengan proyecto Unity.
+Dune es el juego de referencia: `Dune/Assets/DuneVR/Editor/VestuariosDune.cs`. Para HTTYD falta crear sus vestuarios igual, cuando tenga proyecto Unity.
 
 Aplazados hasta tener un juego probado: **MenuAjustes**, **MenuPausa** y **GuiaPrimerArranque** (dependen de opciones distintas en cada juego: Dune guarda desde la base y no tiene menú de comodidad; Arcane y Marvel guardan desde Ajustes; Marvel tiene dos idiomas). La detección sentado/de pie tampoco es común: solo Dune la exige automática.
 
