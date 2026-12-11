@@ -41,5 +41,39 @@ namespace DuneVR
                 if (t.name.Contains("Teleport Interactor") || t.name == "Teleportation") t.gameObject.SetActive(teletransporte);
             Resumen = "teletransporte " + (teletransporte ? "sí" : "no") + " (" + tele + " piezas), giro " + (giroSuave ? "suave" : "por pasos") + " (" + giros + " proveedores)";
         }
+
+        /// <summary>Apaga la locomoción del rig (andar, girar, teletransporte, gravedad, trepar) al subir a un vehículo
+        /// y guarda solo lo que estaba encendido, para no encender al bajar lo que estaba apagado (el teletransporte).</summary>
+        public static void Apagar(Transform rig, System.Collections.Generic.List<Behaviour> apagados)
+        {
+            apagados.Clear();
+            foreach (var b in rig.GetComponentsInChildren<Behaviour>(true))
+            {
+                if (b == null || !b.enabled) continue;
+                for (var t = b.GetType(); t != null; t = t.BaseType)
+                {
+                    string n = t.Name;
+                    if (n.Contains("ContinuousMove") || n.Contains("TurnProvider") || n.Contains("Teleportation") || n.Contains("Gravity") || n.Contains("Climb"))
+                    {
+                        b.enabled = false;
+                        apagados.Add(b);
+                        break;
+                    }
+                }
+            }
+        }
+
+        public static void Encender(System.Collections.Generic.List<Behaviour> apagados)
+        {
+            foreach (var b in apagados) if (b != null) b.enabled = true;
+            apagados.Clear();
+        }
+
+        /// <summary>La mano robot de un lado (para las poses al agarrar).</summary>
+        public static KitComun.ManoRobot Mano(UnityEngine.XR.XRNode nodo)
+        {
+            foreach (var m in FindObjectsByType<KitComun.ManoRobot>()) if (m.mano == nodo) return m;
+            return null;
+        }
     }
 }

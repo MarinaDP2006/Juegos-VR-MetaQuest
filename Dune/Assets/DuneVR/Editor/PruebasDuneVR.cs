@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using UnityEditor;
 using UnityEditor.PackageManager.UI;
@@ -78,6 +79,9 @@ namespace DuneVR.Herramientas
             VistasExtra.Add(("salida_canon", new Vector3(0f, 1.7f, 70f), new Vector3(0f, 3f, 300f)));
             VistasExtra.Add(("mapa_aire", new Vector3(0f, 420f, -300f), new Vector3(0f, 0f, 600f)));
             VistasExtra.Add(("canones_sur", new Vector3(-560f, 60f, -40f), new Vector3(-560f, 10f, 160f)));
+            VistasExtra.Add(("orni_atreides", a + new Vector3(-36f, 4f, -162f), a + new Vector3(-26f, 2f, -150f)));
+            VistasExtra.Add(("orni_harkonnen", new Vector3(-462f, 25f, 688f), new Vector3(-450f, 18f, 700f)));
+            VistasExtra.Add(("gusano_montable", new Vector3(72f, 8f, 252f), new Vector3(60f, 2f, 258f)));
         }
 
         [MenuItem("Dune VR/Pruebas/Probar la creación de personaje en Play")]
@@ -253,6 +257,40 @@ namespace DuneVR.Herramientas
             Linea("Objetos para coger: " + objetos.Length + " (con XRGrabInteractable: " + agarrables + ", sin suelo debajo: " + caidos + ")");
             if (objetos.Length == 0 || agarrables != objetos.Length) Fallo("faltan objetos agarrables");
             if (caidos > 0) Fallo(caidos + " objetos han atravesado el suelo");
+
+            // vehículos: subir y bajar del ornitóptero (sin mandos no se puede volar en la prueba)
+            var ornis = UnityEngine.Object.FindObjectsByType<VehiculoOrnitoptero>();
+            var gusanos = UnityEngine.Object.FindObjectsByType<MonturaGusano>();
+            Linea("Vehículos: " + ornis.Length + " ornitópteros (" + string.Join(", ", ornis.Select(o => o.faccion.ToString())) + "), " + gusanos.Length + " gusano montable");
+            if (ornis.Length != 2 || gusanos.Length != 1) Fallo("faltan vehículos");
+            var plano = BindingFlags.Instance | BindingFlags.NonPublic;
+            foreach (var o in ornis)
+            {
+                j.LlevarA(o.asiento.position - o.transform.right * 1.5f);
+                o.GetType().GetMethod("Update", plano).Invoke(o, null);   // coge el rig
+                o.GetType().GetMethod("Subir", plano).Invoke(o, null);
+                bool sentado = o.Pilotado && j.Raiz.parent == o.asiento && Mathf.Abs(j.Raiz.lossyScale.x - 1f) < 0.01f;
+                bool andarApagado = !j.Raiz.GetComponentsInChildren<Behaviour>().Any(b => b.enabled && b.GetType().Name.Contains("MoveProvider"));
+                o.GetType().GetMethod("Bajar", plano).Invoke(o, null);
+                bool bajado = !o.Pilotado && j.Raiz.parent == null && j.Raiz.GetComponentsInChildren<Behaviour>().Any(b => b.enabled && b.GetType().Name.Contains("MoveProvider"));
+                bool teleApagado = !j.Raiz.GetComponentsInChildren<Behaviour>().Any(b => b.enabled && b.GetType().Name == "TeleportationProvider");
+                Linea("  " + o.name + ": subir " + sentado + " (andar apagado " + andarApagado + "), bajar " + bajado + ", teletransporte sigue apagado " + teleApagado);
+                if (!sentado || !andarApagado || !bajado || !teleApagado) Fallo("subir o bajar del " + o.name + " no funciona");
+            }
+            foreach (var g in gusanos)
+            {
+                // ¿se alcanza un garfio desde la arena? mano a 1,2 m del suelo, al lado del gusano
+                var garfio = g.garfios[1];
+                Vector3 mano = g.transform.position + g.transform.right * 2.4f + Vector3.up * 1.2f;
+                Vector3 a = garfio.position - garfio.up * 1.4f, b = garfio.position + garfio.up * 1.4f;
+                float t = Mathf.Clamp01(Vector3.Dot(mano - a, b - a) / (b - a).sqrMagnitude);
+                float d = Vector3.Distance(mano, a + (b - a) * t);
+                Vector3 manoMontado = g.lomo.position + Vector3.up * 1.0f + g.transform.right * 0.35f;
+                t = Mathf.Clamp01(Vector3.Dot(manoMontado - a, b - a) / (b - a).sqrMagnitude);
+                float d2 = Vector3.Distance(manoMontado, a + (b - a) * t);
+                Linea("  gusano: " + g.segmentos.Length + " segmentos; garfio a " + d.ToString("0.00") + " m de la mano desde la arena y a " + d2.ToString("0.00") + " m montado");
+                if (d > 0.7f || d2 > 0.7f) Fallo("los garfios del gusano no se alcanzan");
+            }
         }
 
         // ------------------------------------------------------------ prueba de la creación de personaje
