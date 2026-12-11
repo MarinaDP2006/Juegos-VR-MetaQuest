@@ -18,13 +18,13 @@ Cada README individual recoge el concepto, los sistemas acordados, las decisione
 - Diseño documentado de los cuatro juegos.
 - Bibliotecas de referencias visuales en los cuatro juegos: `REFERENCIAS_VISUALES.md`.
 - Iconos de cada proyecto en `assets/icon.webp`.
-- Una carpeta de código pequeña, solo en Arcane: `Arcane/ArcaneVR/`.
+- Código de prototipo en Arcane (`Arcane/ArcaneVR/`) y en Dune (`Dune/Assets/DuneVR/`, proyecto Unity con URP).
 - 31 skills de desarrollo de juegos en `.agents/skills/` y una copia idéntica en `.claude/skills/`.
 
 **No hay, en `main`:**
 - No hay versiones jugables de los cuatro juegos.
 - No hay APK publicados.
-- No hay código Unity en Marvel, Dune ni HTTYD.
+- No hay código Unity en Marvel ni HTTYD.
 - No hay `GUIA.md` ni `PROMPTS.md` en Marvel, Dune ni HTTYD. Solo existen en Arcane.
 
 ## Estructura del repositorio
