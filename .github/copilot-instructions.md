@@ -1,0 +1,1 @@
+Antes de cualquier tarea, lee `TRABAJO_PARA_COPILOT.md` en la raíz del repositorio y el README del juego que toques (ahora solo `Dune/README.md`). Esa lista dice qué hacer y en qué orden. Responde y comenta el código en español.
