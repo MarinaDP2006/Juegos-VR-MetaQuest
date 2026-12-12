@@ -1,1 +1,1 @@
-Antes de cualquier tarea, lee `TRABAJO_PARA_COPILOT.md` en la raíz del repositorio y el README del juego que toques (ahora solo `Dune/README.md`). Esa lista dice qué hacer y en qué orden. Responde y comenta el código en español.
+Antes de cualquier tarea, lee `Skills/Copilot/SKILL.md`, `RobloxVR/TRABAJO_IA_VSCODE.md` y el README del juego que toques en `RobloxVR/<Juego>/`. Todo es Roblox Studio VR para Meta Quest 3, en Luau. Empezamos por Marvel. Responde y comenta el código en español.
