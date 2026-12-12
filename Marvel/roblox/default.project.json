@@ -1,0 +1,43 @@
+{
+  "name": "MarvelTVA",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Marvel": {
+        "$path": "src/shared"
+      }
+    },
+    "ServerScriptService": {
+      "MarvelServer": {
+        "$path": "src/server"
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "MarvelClient": {
+          "$path": "src/client"
+        }
+      }
+    },
+    "Lighting": {
+      "$properties": {
+        "Technology": {
+          "Enum": 3
+        }
+      }
+    },
+    "ServerStorage": {
+      "ModelosNPC": {
+        "$className": "Folder"
+      },
+      "ModelosCoches": {
+        "$className": "Folder"
+      }
+    },
+    "Workspace": {
+      "$properties": {
+        "StreamingEnabled": true
+      }
+    }
+  }
+}
