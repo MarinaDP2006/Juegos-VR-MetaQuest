@@ -22,3 +22,7 @@ Una comunidad/grupo de Roblox para Marvel + Dune + HTTYD:
 mismo grupo, anuncios de novedades, eventos en los 3 juegos,
 sala social comun y normas claras. Enlazar los 3 juegos entre si
 con portales/teletransportes a las otras experiencias.
+
+## Descripción en Roblox
+Cada juego tiene su propia nota de inspiración y su música en su README:
+`Marvel/README.md`, `Dune/README.md` y `HTTYD/README.md`.
