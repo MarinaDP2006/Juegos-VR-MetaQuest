@@ -1,9 +1,0 @@
-{
-  "name": "MarvelCodigo",
-  "tree": {
-    "$className": "Folder",
-    "Marvel": { "$path": "src/shared" },
-    "MarvelServer": { "$path": "src/server" },
-    "MarvelClient": { "$path": "src/client" }
-  }
-}
