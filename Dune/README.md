@@ -29,6 +29,17 @@ Se contemplan ocho grandes zonas:
 
 No todas las zonas estarán disponibles de la misma manera en cada campaña. El acceso dependerá de la facción y de los acontecimientos del juego.
 
+### Colocación de las zonas sobre el mapa de Arrakis
+
+Las zonas se sitúan según un mapa de Arrakis usado como **plano de situación** (no se recrea el planeta entero ni se hace mundo abierto). Cada zona es un terreno propio hecho con **Unity Terrain**, con aspecto realista: relieve, capas de textura de arena y roca, niebla y luz del desierto. Se viaja entre zonas desde la base o en ornitóptero.
+
+- Sietch Tabr, Depresión del Tuono y Cañones rocosos: en la Muralla Escudo, al oeste.
+- Arrakeen (bases Atreides y Harkonnen) y Zona de aterrizaje: al norte de la Muralla Escudo, junto a la Depresión Imperial.
+- Instalaciones Harkonnen: Carthag, en la Depresión Hagga.
+- Mar de dunas, Campos de especia y Refugios del desierto: fuera de la Muralla Escudo (Erg Menor y la gran extensión).
+
+Los mapas y artes usados como referencia no se suben al repositorio; terrenos, texturas y modelos serán originales.
+
 ### Bases de las facciones
 
 Cada facción tendrá **una única base propia**. No habrá una base común entre campañas.
@@ -129,7 +140,12 @@ La supervivencia ambiental formará parte de la exploración y las misiones.
 
 Los encuentros aleatorios dependerán de cómo se pise la arena y de la intensidad de las pisadas. El jugador tendrá que aprender el movimiento rítmico que le enseñen personajes como Paul o Chani para desplazarse por las dunas con cuidado.
 
-Según la facción, el jugador aprenderá a evitar los gusanos o tendrá la posibilidad de montarlos. Habrá una experiencia específica para aprender la opción que corresponda a su facción. No se asigna aquí una capacidad concreta a cada facción más allá de esa regla general, hasta que se detalle su diseño.
+Según la facción, el jugador aprenderá a evitar los gusanos o tendrá la posibilidad de montarlos. Habrá una experiencia específica para aprender la opción que corresponda a su facción.
+
+- **Fremen:** montan los gusanos. Es su transporte por el desierto.
+- **Casa Atreides y Casa Harkonnen:** aprenden a evitarlos.
+
+**Aspecto del gusano:** un solo cuerpo continuo, sin segmentos separados. Superficie anillada con placas y vetas onduladas, color arena pálido y mate. Boca circular al frente con láminas radiales finas hacia un centro oscuro, rodeada de grandes placas curvas que se abren como mandíbulas. Escala monumental.
 
 ## 6. Actividades, vehículos y movimiento
 
