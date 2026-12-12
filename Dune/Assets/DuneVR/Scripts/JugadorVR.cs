@@ -27,6 +27,43 @@ namespace DuneVR
             Transform espacio = Cabeza.parent != null ? Cabeza.parent : Raiz;
             ManoIzquierda = CrearMano("Mano izquierda (pose)", espacio);
             ManoDerecha = CrearMano("Mano derecha (pose)", espacio);
+            ManoRobot(ManoIzquierda, UnityEngine.XR.XRNode.LeftHand);
+            ManoRobot(ManoDerecha, UnityEngine.XR.XRNode.RightHand);
+            OcultarMandos();
+        }
+
+        /// <summary>
+        /// Manos robot del kit común: el jugador también es un robot, con los colores de su facción.
+        /// </summary>
+        static void ManoRobot(Transform pose, UnityEngine.XR.XRNode nodo)
+        {
+            var m = pose.gameObject.AddComponent<KitComun.ManoRobot>();
+            m.mano = nodo;
+            // colores de la facción guardada (Fremen: titanio gastado y manga nervada del destiltraje); la forma no cambia
+            var f = GestorPartida.Almacen.Existe ? GestorPartida.Almacen.Cargar().faccion : Faccion.Fremen;
+            VestuarioJugador.ColoresMano(m, f);
+        }
+
+        /// <summary>
+        /// Esconde los modelos de mando del XR Origin: en primera persona solo se ven las manos.
+        /// Los interactores (rayos, agarre) siguen funcionando; solo se apagan los renderizadores del modelo del mando.
+        /// </summary>
+        void OcultarMandos()
+        {
+            foreach (var r in Raiz.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r is LineRenderer) continue;
+                for (Transform t = r.transform; t != null && t != Raiz; t = t.parent)
+                {
+                    string n = t.name.ToLowerInvariant();
+                    if (n.Contains("controller visual") || n.Contains("controller model") || n.Contains("universalcontroller")
+                        || n.Contains("touch controller") || n.Contains("quest controller"))
+                    {
+                        r.enabled = false;
+                        break;
+                    }
+                }
+            }
         }
 
         static Transform CrearMano(string nombre, Transform padre)
@@ -38,8 +75,8 @@ namespace DuneVR
 
         void Update()
         {
-            Colocar(UnityEngine.XR.XRNode.LeftHand, ManoIzquierda, new Vector3(-0.2f, -0.4f, 0.3f));
-            Colocar(UnityEngine.XR.XRNode.RightHand, ManoDerecha, new Vector3(0.2f, -0.4f, 0.3f));
+            Colocar(UnityEngine.XR.XRNode.LeftHand, ManoIzquierda, new Vector3(-0.17f, -0.2f, 0.42f));
+            Colocar(UnityEngine.XR.XRNode.RightHand, ManoDerecha, new Vector3(0.17f, -0.2f, 0.42f));
         }
 
         void Colocar(UnityEngine.XR.XRNode nodo, Transform mano, Vector3 sinMando)

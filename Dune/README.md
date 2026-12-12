@@ -107,6 +107,8 @@ Habrá **menos de 30 NPC en total**. La selección inicial de personajes conocid
 
 También habrá habitantes, trabajadores de especia, soldados y personal de las instalaciones, siempre dentro del límite total de menos de 30 NPC.
 
+**Todos los personajes son robots**, el jugador incluido. Cada uno va vestido de forma característica como su personaje de las películas. Los NPC y la vista previa se muestran de cintura hacia arriba, siguiendo la presentación visual de First Hand sin copiar sus modelos. El jugador ve en primera persona solo sus dos manos robot, que se animan con los mandos.
+
 Los personajes tendrán rutinas programadas, como caminar, trabajar, entrenar y conversar entre ellos. Los diálogos serán predeterminados; no habrá generación libre de conversaciones. La interacción con NPC incluirá algunas acciones físicas contextuales, como entregar objetos, además de los diálogos establecidos.
 
 En determinadas misiones, algunos NPC podrán acompañar al jugador. Mantendrán cierta distancia y actuarán mediante comportamientos predeterminados, sin mantener conversaciones libres con el jugador durante el acompañamiento.

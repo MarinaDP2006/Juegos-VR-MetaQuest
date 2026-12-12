@@ -86,10 +86,10 @@ Habrá un máximo de cinco analistas aleatorios. Loki y Mobius serán NPC intera
 
 Desde la TVA se podrá:
 - Elegir destino y campaña.
-- Viajar mediante TemPad y portales.
+- Viajar mediante TemPad y portales (`TeleportService` entre *places* de Roblox).
 - Gestionar personaje, vestimenta y armas.
-- Consultar pantallas y mapas interactivos.
-- Guardar partidas desde Ajustes, mediante la opción **Guardar**.
+- Consultar pantallas y mapas interactivos (`SurfaceGui`).
+- Guardar partidas desde Ajustes, mediante la opción **Guardar** (`DataStoreService`).
 
 ## 2. Campañas y misiones
 Cada héroe jugable tendrá una campaña personalizada y diferenciada, con misiones, acontecimientos, progresión, diálogos y final propios.
@@ -113,28 +113,28 @@ Las relaciones y la afinidad respetarán las relaciones canónicas del MCU y var
 Las voces serán originales y no imitarán directamente las voces de los actores del MCU.
 
 ## 4. Interacción física VR
-La interacción se realizará mediante los mandos de Meta Quest. **No se utilizará hand tracking.**
+La interacción se realizará mediante los mandos de Meta Quest dentro de **Roblox VR** (`VRService` y `UserInputService`). **No se utilizará hand tracking.**
 
-El jugador podrá agarrar y soltar objetos, abrir y cerrar puertas, activar mecanismos, manipular armas y equipamiento, tocar personajes, entregar y recibir objetos con las manos, dar la mano cuando un personaje la extienda y responder a gestos y acercamientos.
+El jugador podrá agarrar y soltar objetos, abrir y cerrar puertas, activar mecanismos, manipular armas y equipamiento, tocar personajes, entregar y recibir objetos con las manos, dar la mano cuando un personaje la extienda y responder a gestos y acercamientos mediante manos articuladas en primera persona (sin mostrar el avatar genérico de Roblox).
 
-Los poderes se activarán mediante combinaciones de gestos y botones. Se buscarán físicas realistas para armas, objetos y poderes dentro de los límites de rendimiento del dispositivo.
+Los poderes se activarán mediante combinaciones de gestos con los mandos y botones. Se buscarán físicas estables para armas, objetos y poderes dentro de los límites de rendimiento de Roblox en Quest.
 
 ## 5. Movimiento y comodidad
 Se combinarán:
-- Movimiento físico dentro del espacio de juego escaneado.
+- Movimiento físico de cabeza y manos dentro del espacio de juego.
 - Joystick para desplazarse más allá de la habitación.
 - Teletransporte opcional.
 
-Habrá opciones de accesibilidad y comodidad para ajustar altura y movimiento y reducir el mareo.
+Habrá opciones de accesibilidad y comodidad en Ajustes (giro por pasos o continuo, viñeta de comodidad y ajuste de altura) para reducir el mareo.
 
 ## 6. Cooperativo online
-Se podrá jugar individualmente o permitir que un segundo jugador se una online desde el menú inicial.
+Se podrá jugar individualmente o permitir que un segundo jugador se una online desde el menú inicial mediante el **multijugador nativo de Roblox** (servidores privados o salas reservadas para 2 jugadores).
 
 - Cada jugador controlará un héroe diferente.
 - Las misiones se adaptarán a dos héroes.
 - El juego detectará la presencia del segundo jugador y ajustará la experiencia.
 - El cooperativo permitirá completar las campañas más rápidamente.
-- Cada jugador conservará su propio progreso de campaña.
+- Cada jugador conservará su propio progreso de campaña en su cuenta de Roblox (`DataStoreService`).
 
 El cooperativo será opcional y para dos jugadores. El modo individual seguirá estando disponible.
 
@@ -151,22 +151,21 @@ Los personajes utilizarán una mochila o maleta situada en la espalda para selec
 La representación exacta del wakandiano y su traducción se concretarán durante el desarrollo.
 
 ## 9. Dirección visual
-Se busca una estética estilizada de alta calidad, tomando como referencias la animación de *Arcane* y los juegos VR de Marvel investigados. La dirección artística definitiva y su adaptación al rendimiento de cada visor se concretarán mediante pruebas. La iluminación y las físicas deberán responder dinámicamente cuando sea viable en el hardware objetivo.
+Se busca una estética estilizada de alta calidad, tomando como referencias la animación de *Arcane*, *Marvel Rivals* y los juegos VR de Marvel investigados. Aunque el juego se desarrolle en **Roblox Studio**, se evitará el aspecto de «Roblox barato» (muñecos R6/R15 cuadriculados por defecto): los héroes, NPC y manos en primera persona usarán mallas personalizadas estilizadas y materiales PBR (`SurfaceAppearance`). La dirección artística definitiva y su adaptación al rendimiento de cada visor se concretarán mediante pruebas. La iluminación y las físicas deberán responder dinámicamente cuando sea viable en el hardware objetivo.
 
 ## Plataforma objetivo
-- Meta Quest 2.
-- Meta Quest 3.
-- Meta Quest 3S.
-
-Será una experiencia VR nativa. No habrá modo tradicional de pantalla plana.
+- Meta Quest 2, Meta Quest 3 y Meta Quest 3S **a través de la aplicación oficial de Roblox (Roblox VR)**.
+- También compatible con visores PC VR en Roblox. Será una experiencia VR en primera persona, sin modo tradicional de pantalla plana.
 
 ## Tecnología prevista
-- Unity 6 LTS.
-- C#.
-- OpenXR.
-- XR Interaction Toolkit.
+- **Roblox Studio** y **Luau** (no Unity ni `KitComun/`).
+- API VR de Roblox: `VRService`, `UserInputService`, `HapticService`, `SurfaceGui` y `RenderStepped`.
+- `DataStoreService` para guardado y `TeleportService` para viajes entre mundos (TVA, Nueva York, Wakanda, Asgard) y cooperativo de 2 jugadores.
 
-La arquitectura de red, sincronización cooperativa, comportamientos programados de personajes, físicas y sistemas de guardado se concretarán durante el desarrollo. El juego no incorporará IA generativa, chatbots ni generación automática de diálogos.
+El juego no incorporará IA generativa, chatbots ni generación automática de diálogos.
 
-## Instalación
-Consulta **[Releases](../../../releases)** para comprobar si existe una versión instalable. No se afirma que haya un APK publicado mientras no exista una Release verificable.
+## Cómo jugar / Instalación
+A diferencia de Dune y HTTYD, **no habrá `.apk` para Marvel**:
+1. Abrir el proyecto en **Roblox Studio** o publicarlo en Roblox con modo VR habilitado.
+2. Entrar desde la aplicación oficial de **Roblox** en Meta Quest 2, 3 o 3S.
+3. Consulta **[ROBLOX_VR.md](ROBLOX_VR.md)** para la guía técnica de configuración VR.
