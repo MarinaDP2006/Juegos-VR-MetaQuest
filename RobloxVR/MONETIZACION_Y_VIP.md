@@ -22,3 +22,8 @@ Una comunidad/grupo de Roblox para Marvel + Dune + HTTYD:
 mismo grupo, anuncios de novedades, eventos en los 3 juegos,
 sala social comun y normas claras. Enlazar los 3 juegos entre si
 con portales/teletransportes a las otras experiencias.
+
+## Descripción en Roblox y derechos
+Cada juego lleva en su descripción de qué va, cómo se juega y una nota de inspiración:
+"Experiencia de fans inspirada en el UCM de Marvel Studios / las películas de Dune de Denis Villeneuve / la animación de Cómo entrenar a tu dragón. No oficial ni afiliada a sus titulares."
+La nota no da permiso para usar marcas: si un titular reclama, Roblox puede retirar el juego. Por eso: nada de logos ni nombres oficiales en el título, música y modelos originales o de la tienda de creadores revisados, y monetización solo cosmética.
