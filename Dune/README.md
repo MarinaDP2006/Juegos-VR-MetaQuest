@@ -143,6 +143,7 @@ Los encuentros aleatorios dependerán de cómo se pise la arena y de la intensid
 Según la facción, el jugador aprenderá a evitar los gusanos o tendrá la posibilidad de montarlos. Habrá una experiencia específica para aprender la opción que corresponda a su facción.
 
 - **Fremen:** montan los gusanos. Es su transporte por el desierto.
+- **Cómo se llama al gusano:** con un **martilleador** clavado en la arena. Sus golpes rítmicos atraen al gusano para montarlo.
 - **Casa Atreides y Casa Harkonnen:** aprenden a evitarlos.
 
 **Aspecto del gusano:** un solo cuerpo continuo, sin segmentos separados. Superficie anillada con placas y vetas onduladas, color arena pálido y mate. Boca circular al frente con láminas radiales finas hacia un centro oscuro, rodeada de grandes placas curvas que se abren como mandíbulas. Escala monumental.
@@ -214,9 +215,7 @@ No se ha previsto un menú adicional de opciones de comodidad o accesibilidad pa
 
 ## Plataforma objetivo
 
-- Meta Quest 2.
-- Meta Quest 3.
-- Meta Quest 3S.
+- **Solo Meta Quest 3** (decisión del 12-12-2026). Quest 2 y Quest 3S quedan fuera; el presupuesto de rendimiento se calcula para Quest 3.
 
 Será una experiencia VR nativa, no un modo tradicional de pantalla plana.
 
