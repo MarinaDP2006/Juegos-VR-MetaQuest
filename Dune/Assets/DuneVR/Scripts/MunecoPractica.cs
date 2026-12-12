@@ -22,14 +22,22 @@ namespace DuneVR
         void OnTriggerEnter(Collider otro)
         {
             var arma = otro.GetComponentInParent<Arma>();
-            if (arma == null || arma.Velocidad < velocidadMinima || Time.time - ultimoGolpe < 0.25f) return;
+            if (arma == null || arma.Velocidad < velocidadMinima) return;
+            if (RegistrarGolpe(otro.transform.position, arma.Velocidad * 4f))
+                EntradaVR.VibrarAmbas(0.5f, 0.06f);
+        }
+
+        /// <summary>Registra un golpe desde arma cuerpo a cuerpo, proyectil o láser y balancea el muñeco.</summary>
+        public bool RegistrarGolpe(Vector3 origenImpacto, float impulsoVisual)
+        {
+            if (Time.time - ultimoGolpe < 0.2f) return false;
             ultimoGolpe = Time.time;
             golpes++;
-            balanceo = Mathf.Clamp(arma.Velocidad * 4f, 6f, 20f);
-            direccion = transform.position - otro.transform.position;
+            balanceo = Mathf.Clamp(impulsoVisual, 6f, 20f);
+            direccion = transform.position - origenImpacto;
             direccion.y = 0f;
             if (marcador != null) marcador.text = "Golpes: " + golpes;
-            EntradaVR.VibrarAmbas(0.5f, 0.06f);
+            return true;
         }
 
         void Update()

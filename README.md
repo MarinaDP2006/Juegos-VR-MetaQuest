@@ -69,7 +69,10 @@ Las dos carpetas contienen los mismos 31 skills, con los mismos archivos `SKILL.
 Las reglas comunes son límites de planificación, no prueba de que los sistemas estén construidos.
 
 ## Tecnologías previstas
-Los proyectos utilizan como base prevista Unity 6 LTS, C#, OpenXR y XR Interaction Toolkit. La configuración y los sistemas concretos pueden variar según las necesidades de cada juego. Consulta el README individual antes de asumir que una función, paquete o ajuste es compartido. La interacción prevista se basa en los mandos de Meta Quest y manos virtuales. No se presupone hand tracking ni micrófono como funciones comunes.
+- **Dune y HTTYD (Meta Quest nativo):** Unity 6 LTS, C#, OpenXR y XR Interaction Toolkit, compilados como `.apk`.
+- **Marvel (Roblox VR):** Roblox Studio, Luau y API VR de Roblox (`VRService`), jugable desde la app oficial de Roblox en Meta Quest 2, 3 y 3S sin instalar `.apk`.
+
+La configuración y los sistemas concretos pueden variar según las necesidades de cada juego. Consulta el README individual antes de asumir que una función, paquete o ajuste es compartido. La interacción prevista se basa en los mandos de Meta Quest y manos virtuales. No se presupone hand tracking ni micrófono como funciones comunes.
 
 ## Estilo de interacción y visualización
 
@@ -79,10 +82,12 @@ Referencia principal para interactuar en VR: **First Hand, de Meta**.
 - Andar, tocar, coger objetos con las manos e interactuar con robots como los de First Hand.
 - No se busca aspecto de personas reales ni estilo Roblox barato.
 - Estilo visual: Arcane y Marvel, animación estilo Arcane (Marvel también estilo Marvel Rivals); Dune y HTTYD, visualización como First Hand.
+- Personajes: en **Dune y HTTYD todos los personajes son robots**, el jugador incluido, vestidos de forma característica como su personaje. En Arcane y Marvel no son robots.
 - Los cuatro juegos comparten esa forma de interactuar y de verse en VR, como el tutorial First Hand, pero son juegos, no un tutorial.
 
 ## Kit común
-La carpeta `KitComun/` documenta posibles componentes reutilizables. Solo se incorporarán como sistemas comunes aquellos que sean compatibles con los cuatro diseños. No se presupone que estén implementados ni que todos los juegos necesiten las mismas opciones. `KitComun/` es un paquete local de Unity que cada juego enlaza desde su `Packages/manifest.json` (`"com.marinadp.kitcomun": "file:../../KitComun"`), sin copiarlo dentro del juego. Dune ya lo enlaza; su código está sin probar en visor.
+La carpeta `KitComun/` documenta y reúne componentes reutilizables de Unity/C# para **Dune** y **HTTYD** (`"com.marinadp.kitcomun": "file:../../KitComun"` en `Packages/manifest.json`). **Marvel** se desarrolla en Roblox Studio VR (Luau), por lo que no usa `KitComun`, aunque comparte la filosofía de interacción con mandos de Quest y manos en primera persona. Dune ya enlaza `KitComun`; su código está sin probar en visor.
 
 ## Compilaciones
-Cuando exista una versión instalable, se podrá publicar en Releases. La documentación de diseño no garantiza que haya APK disponibles. Consulta Releases para comprobar si existe una versión instalable. No se afirma que haya un APK publicado mientras no exista una Release verificable.
+- **Dune y HTTYD:** cuando exista una versión instalable (`.apk`), se podrá publicar en Releases. Consulta Releases para comprobar si existe una versión instalable; no se afirma que haya un APK publicado mientras no exista una Release verificable.
+- **Marvel:** se publica como experiencia para **Roblox VR** desde Roblox Studio, sin archivo `.apk`. Consulta [`Marvel/ROBLOX_VR.md`](Marvel/ROBLOX_VR.md).

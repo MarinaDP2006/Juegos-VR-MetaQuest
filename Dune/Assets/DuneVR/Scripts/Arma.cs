@@ -1,4 +1,6 @@
 using UnityEngine;
+using UnityEngine.XR;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
 namespace DuneVR
 {
@@ -14,13 +16,42 @@ namespace DuneVR
         public float Velocidad { get; private set; }
 
         Rigidbody rb;
+        XRGrabInteractable agarre;
         Vector3 posAnterior, puntoDeAparicion;
         bool movida;
 
         void Awake()
         {
             rb = GetComponent<Rigidbody>();
+            agarre = GetComponent<XRGrabInteractable>();
             posAnterior = transform.position;
+        }
+
+        void OnCollisionEnter(Collision colision)
+        {
+            if (Velocidad <= 1.5f) return;
+
+            var escudo = colision.collider.GetComponentInParent<EscudoHoltzman>();
+            if (escudo != null && escudo.Detiene(Velocidad))
+            {
+                VibrarSiAgarrada(0.45f, 0.06f);
+                return;
+            }
+
+            var objetivo = colision.collider.GetComponentInParent<RecibeGolpe>();
+            if (objetivo == null) return;
+            Vector3 punto = colision.contacts.Length > 0 ? colision.contacts[0].point : transform.position;
+            Vector3 direccion = (colision.transform.position - transform.position).normalized;
+            objetivo.Golpe(punto, direccion, Velocidad * 0.12f, nombre);
+            VibrarSiAgarrada(0.35f, 0.05f);
+        }
+
+        void VibrarSiAgarrada(float amplitud, float duracion)
+        {
+            if (agarre == null || !agarre.isSelected) return;
+            var interactor = agarre.firstInteractorSelecting;
+            bool tieneNodo = ObjetoAgarrable.TryObtenerNodo(interactor, out XRNode nodo);
+            ObjetoAgarrable.Vibrar(interactor, tieneNodo, nodo, amplitud, duracion);
         }
 
         /// <summary>La muñeca la llama al sacarla: queda quieta en el aire, al alcance de la mano.</summary>
