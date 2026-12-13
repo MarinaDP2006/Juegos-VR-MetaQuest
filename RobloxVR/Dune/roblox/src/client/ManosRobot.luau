@@ -174,8 +174,20 @@ function ManosRobot.new()
 	self.derecha = construirMano("Right", carpeta)
 	self.izquierda = construirMano("Left", carpeta)
 	self.esVR = VRService.VREnabled
+	self.modoVR = false
 	self.agarrarEscritorio = false
+	self:setModoVR(false)
 	return self
+end
+
+-- Muestra las manos robot solo cuando el modo VR (1a persona) esta activado en Ajustes.
+function ManosRobot:setModoVR(activo: boolean)
+	self.modoVR = activo
+	for _, pieza in self.carpeta:GetDescendants() do
+		if pieza:IsA("BasePart") then
+			pieza.Transparency = activo and 0 or 1
+		end
+	end
 end
 
 local function leerMando(lado: string): (number, boolean, boolean)
@@ -204,15 +216,24 @@ function ManosRobot:_cframeMano(mano: Mano): CFrame
 	if not camara then
 		return CFrame.new()
 	end
-	if self.esVR then
+	if self.modoVR and self.esVR then
 		local cframeUsuario = mano.lado == "Right" and Enum.UserCFrame.RightHand or Enum.UserCFrame.LeftHand
 		local mando = VRService:GetUserCFrame(cframeUsuario)
 		local escalado = mando.Rotation + mando.Position * camara.HeadScale
 		local roll = mano.lado == "Right" and Config.Mano.RollRight or Config.Mano.RollLeft
 		return camara.CFrame * escalado * CFrame.Angles(math.rad(Config.Mano.Pitch), 0, math.rad(roll))
 	end
-	local desplazamiento = mano.lado == "Right" and Vector3.new(0.6, -0.6, -2.1) or Vector3.new(-0.6, -0.6, -2.1)
-	return camara.CFrame * CFrame.new(desplazamiento) * CFrame.Angles(math.rad(-10), 0, 0)
+	if self.modoVR then
+		local desplazamiento = mano.lado == "Right" and Vector3.new(0.6, -0.6, -2.1) or Vector3.new(-0.6, -0.6, -2.1)
+		return camara.CFrame * CFrame.new(desplazamiento) * CFrame.Angles(math.rad(-10), 0, 0)
+	end
+	-- Modo PC en 3a persona: el punto de agarre va delante del personaje, no de la camara.
+	local personaje = Players.LocalPlayer.Character
+	local raiz = personaje and personaje:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if raiz then
+		return raiz.CFrame * CFrame.new(0.85 * mano.signo, 0.35, -2.4)
+	end
+	return camara.CFrame * CFrame.new(0.6 * mano.signo, -0.6, -2.1)
 end
 
 local function colocar(mano: Mano, cf: CFrame)
@@ -306,7 +327,7 @@ local function objetoMasCercano(posicion: Vector3, alcance: number): BasePart?
 end
 
 function ManosRobot:_agarrar(mano: Mano): boolean
-	local alcance = self.esVR and Config.Mano.Alcance or Config.Mano.AlcanceEscritorio
+	local alcance = (self.modoVR and self.esVR) and Config.Mano.Alcance or Config.Mano.AlcanceEscritorio
 	local objetivo = objetoMasCercano(mano.cframe.Position, alcance)
 	if not objetivo then
 		return false
@@ -319,9 +340,10 @@ function ManosRobot:_agarrar(mano: Mano): boolean
 
 	PedirAgarre:FireServer(objetivo)
 	mano.agarrado = objetivo
-	mano.desplazamientoAgarre = if self.esVR
+	mano.desplazamientoAgarre = if (self.modoVR and self.esVR)
 		then mano.cframe:ToObjectSpace(objetivo.CFrame)
-		else CFrame.new(0, -0.25, -0.4)
+		elseif self.modoVR then CFrame.new(0, -0.25, -0.4)
+		else CFrame.new(0, 0, 0)
 
 	local atache = Instance.new("Attachment")
 	atache.Name = "AgarreMano"
@@ -410,7 +432,7 @@ function ManosRobot:update(dt: number)
 		mano.ultimaPosicion = cf.Position
 
 		local disparador, empunadura, pulgarAbajo
-		if self.esVR then
+		if self.modoVR and self.esVR then
 			disparador, empunadura, pulgarAbajo = leerMando(mano.lado)
 		else
 			disparador = mano.lado == "Right" and (UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1) and 1 or 0) or 0
@@ -435,7 +457,9 @@ function ManosRobot:update(dt: number)
 		end
 		mano.agarrarPresionado = empunadura
 
-		colocar(mano, cf)
+		if self.modoVR then
+			colocar(mano, cf)
+		end
 		self:_actualizarAgarre(mano)
 	end
 end

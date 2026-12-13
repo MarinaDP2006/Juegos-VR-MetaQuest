@@ -15,7 +15,7 @@ local function redondear(inst: Instance, radio: number)
 	corner.Parent = inst
 end
 
-function InterfazDune.start(manos: any)
+function InterfazDune.start(manos: any, alCambiarModoVR: ((boolean) -> ())?)
 	local jugador = Players.LocalPlayer
 	local playerGui = jugador:WaitForChild("PlayerGui")
 
@@ -185,19 +185,116 @@ function InterfazDune.start(manos: any)
 	cuerpoDialogo.Text = ""
 	cuerpoDialogo.Parent = cajaDialogo
 
+	-- Boton superior derecho de Ajustes (permite cambiar entre 3a persona y Modo VR)
+	local botonAjustes = Instance.new("TextButton")
+	botonAjustes.Name = "BotonAjustes"
+	botonAjustes.AnchorPoint = Vector2.new(1, 0)
+	botonAjustes.Position = UDim2.new(1, -14, 0, 14)
+	botonAjustes.Size = UDim2.fromOffset(118, 34)
+	botonAjustes.BackgroundColor3 = Color3.fromRGB(34, 28, 22)
+	botonAjustes.BackgroundTransparency = 0.16
+	botonAjustes.TextColor3 = Color3.fromRGB(242, 224, 190)
+	botonAjustes.Font = Enum.Font.GothamBold
+	botonAjustes.TextSize = 14
+	botonAjustes.Text = "Ajustes"
+	botonAjustes.Parent = gui
+	redondear(botonAjustes, 8)
+
+	local panelAjustes = Instance.new("Frame")
+	panelAjustes.Name = "PanelAjustes"
+	panelAjustes.AnchorPoint = Vector2.new(1, 0)
+	panelAjustes.Position = UDim2.new(1, -14, 0, 56)
+	panelAjustes.Size = UDim2.fromOffset(290, 196)
+	panelAjustes.BackgroundColor3 = Color3.fromRGB(24, 20, 16)
+	panelAjustes.BackgroundTransparency = 0.1
+	panelAjustes.Visible = false
+	panelAjustes.Parent = gui
+	redondear(panelAjustes, 10)
+
+	local tituloAjustes = Instance.new("TextLabel")
+	tituloAjustes.Position = UDim2.fromOffset(14, 10)
+	tituloAjustes.Size = UDim2.new(1, -28, 0, 24)
+	tituloAjustes.BackgroundTransparency = 1
+	tituloAjustes.TextXAlignment = Enum.TextXAlignment.Left
+	tituloAjustes.Font = Enum.Font.GothamBold
+	tituloAjustes.TextSize = 16
+	tituloAjustes.TextColor3 = Color3.fromRGB(238, 206, 152)
+	tituloAjustes.Text = "Ajustes de Dune"
+	tituloAjustes.Parent = panelAjustes
+
+	local infoVista = Instance.new("TextLabel")
+	infoVista.Position = UDim2.fromOffset(14, 38)
+	infoVista.Size = UDim2.new(1, -28, 0, 44)
+	infoVista.BackgroundTransparency = 1
+	infoVista.TextXAlignment = Enum.TextXAlignment.Left
+	infoVista.TextYAlignment = Enum.TextYAlignment.Top
+	infoVista.TextWrapped = true
+	infoVista.Font = Enum.Font.Gotham
+	infoVista.TextSize = 12
+	infoVista.TextColor3 = Color3.fromRGB(224, 216, 202)
+	infoVista.Text = "Por defecto se juega en 3a persona (PC). Activa Modo VR para 1a persona y manos robot."
+	infoVista.Parent = panelAjustes
+
+	local modoVRActivo = false
+	local botonModoVR = Instance.new("TextButton")
+	botonModoVR.Name = "AlternarModoVR"
+	botonModoVR.Position = UDim2.fromOffset(14, 88)
+	botonModoVR.Size = UDim2.new(1, -28, 0, 36)
+	botonModoVR.BackgroundColor3 = Color3.fromRGB(68, 98, 78)
+	botonModoVR.TextColor3 = Color3.fromRGB(255, 246, 230)
+	botonModoVR.Font = Enum.Font.GothamBold
+	botonModoVR.TextSize = 13
+	botonModoVR.Text = "Vista: 3a persona (PC)"
+	botonModoVR.Parent = panelAjustes
+	redondear(botonModoVR, 6)
+
+	local botonGuardarAjustes = Instance.new("TextButton")
+	botonGuardarAjustes.Name = "GuardarDesdeAjustes"
+	botonGuardarAjustes.Position = UDim2.fromOffset(14, 134)
+	botonGuardarAjustes.Size = UDim2.new(1, -28, 0, 34)
+	botonGuardarAjustes.BackgroundColor3 = Color3.fromRGB(134, 83, 49)
+	botonGuardarAjustes.TextColor3 = Color3.fromRGB(255, 246, 230)
+	botonGuardarAjustes.Font = Enum.Font.GothamBold
+	botonGuardarAjustes.TextSize = 13
+	botonGuardarAjustes.Text = "Guardar progreso ahora"
+	botonGuardarAjustes.Parent = panelAjustes
+	redondear(botonGuardarAjustes, 6)
+
+	botonAjustes.MouseButton1Click:Connect(function()
+		panelAjustes.Visible = not panelAjustes.Visible
+	end)
+
+	botonModoVR.MouseButton1Click:Connect(function()
+		modoVRActivo = not modoVRActivo
+		if modoVRActivo then
+			botonModoVR.Text = "Vista: Modo VR (1a persona)"
+			botonModoVR.BackgroundColor3 = Color3.fromRGB(162, 108, 52)
+		else
+			botonModoVR.Text = "Vista: 3a persona (PC)"
+			botonModoVR.BackgroundColor3 = Color3.fromRGB(68, 98, 78)
+		end
+		if alCambiarModoVR then
+			alCambiarModoVR(modoVRActivo)
+		end
+	end)
+
+	botonGuardarAjustes.MouseButton1Click:Connect(function()
+		guardarPartidaRemote:FireServer()
+	end)
+
 	-- Ayuda compacta de controles en escritorio
 	if not VRService.VREnabled then
 		local ayuda = Instance.new("TextLabel")
 		ayuda.Name = "AyudaControles"
 		ayuda.AnchorPoint = Vector2.new(0, 1)
 		ayuda.Position = UDim2.new(0, 14, 1, -12)
-		ayuda.Size = UDim2.fromOffset(560, 24)
+		ayuda.Size = UDim2.fromOffset(620, 24)
 		ayuda.BackgroundColor3 = Color3.fromRGB(22, 18, 15)
 		ayuda.BackgroundTransparency = 0.35
 		ayuda.Font = Enum.Font.Gotham
 		ayuda.TextSize = 12
 		ayuda.TextColor3 = Color3.fromRGB(226, 214, 192)
-		ayuda.Text = "  E: Agarrar/Soltar | F: Hablar/Ornitoptero/Martilleador | Clic: Indice | Shift: Correr | G: Guardar"
+		ayuda.Text = "  E: Agarrar/Soltar | F: Hablar/Ornitoptero/Martilleador | Shift: Correr | G: Guardar | Ajustes: Modo VR"
 		ayuda.TextXAlignment = Enum.TextXAlignment.Left
 		ayuda.Parent = gui
 		redondear(ayuda, 6)
@@ -285,7 +382,7 @@ function InterfazDune.start(manos: any)
 			then Color3.fromRGB(205, 68, 42)
 			else Color3.fromRGB(220, 148, 52)
 		etiquetaGusano.Text = "Ritmo en arena: " .. tostring(nivel) .. "%"
-		if nivel >= 55 and manos and manos.esVR then
+		if nivel >= 55 and manos and manos.modoVR and manos.esVR then
 			manos.vibrar("Left", 0.35, 0.08)
 			manos.vibrar("Right", 0.35, 0.08)
 		end
