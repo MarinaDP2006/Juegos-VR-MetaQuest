@@ -49,6 +49,14 @@ Config.Hand = {
 	Pitch = -15,
 }
 
+-- Zonas del mapa (todas en el mismo lugar, separadas por distancia). El cliente
+-- las usa para cambiar cielo y luz al entrar en cada una; lo que no cae en
+-- ninguna es la TVA (interior).
+Config.Zonas = {
+	{ id = "asgard", centro = Vector3.new(0, 0, 3000), medio = 1000 },
+	{ id = "nuevayork", centro = Vector3.new(1000, 0, 0), medio = 400 },
+}
+
 Config.Server = {
 	MaxGrabDistance = 25, -- distancia máxima del personaje al objeto para aceptar un agarre
 	SaveCooldown = 10, -- segundos entre guardados
