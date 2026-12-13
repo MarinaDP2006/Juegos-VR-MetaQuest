@@ -292,12 +292,48 @@ local function clonarAvatarHumanoReal(def: DefinicionNPC, baseCF: CFrame): (Mode
 	for _, desc in clon:GetDescendants() do
 		if desc:IsA("LuaSourceContainer") then
 			desc:Destroy()
+		elseif desc:IsA("SurfaceAppearance") and def.plantilla == "PersonajeHombreRthro" then
+			desc:Destroy()
+		elseif (desc:IsA("Shirt") or desc:IsA("Pants") or desc:IsA("ShirtGraphic")) and def.plantilla == "PersonajeHombreRthro" then
+			desc:Destroy()
 		elseif desc:IsA("BasePart") then
 			desc.Anchored = true
 			desc.CanCollide = (desc.Name == "HumanoidRootPart")
+			if def.plantilla == "PersonajeHombreRthro" then
+				local n = desc.Name
+				if n:find("Torso") or n:find("Arm") or n:find("Hand") then
+					desc.Color = def.colorTorso
+					desc.Material = Enum.Material.Fabric
+					if desc:IsA("MeshPart") then
+						desc.TextureID = ""
+					end
+				elseif n:find("Leg") or n:find("Foot") then
+					desc.Color = def.colorPiernas
+					desc.Material = Enum.Material.Fabric
+					if desc:IsA("MeshPart") then
+						desc.TextureID = ""
+					end
+				elseif n == "Head" then
+					desc.Color = def.colorPiel
+				end
+			end
 		elseif desc:IsA("Humanoid") then
 			desc.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 			desc.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+		end
+	end
+	if def.plantilla == "PersonajeHombreRthro" then
+		-- Tine el pelo del avatar a tono oscuro fiel a Paul Atreides y Stilgar
+		for _, acc in clon:GetChildren() do
+			if acc:IsA("Accessory") then
+				local h = acc:FindFirstChild("Handle")
+				if h and h:IsA("BasePart") then
+					h.Color = Color3.fromRGB(36, 28, 24)
+					if h:IsA("MeshPart") then
+						h.TextureID = ""
+					end
+				end
+			end
 		end
 	end
 

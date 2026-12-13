@@ -123,11 +123,12 @@ function InterfazDune.start(manos: any, opciones: { esRobloxVR: boolean, alCambi
 
 	local tituloLugar = Instance.new("TextLabel")
 	tituloLugar.Position = UDim2.fromOffset(14, 10)
-	tituloLugar.Size = UDim2.new(1, -124, 0, 24)
+	tituloLugar.Size = UDim2.new(1, -134, 0, 24)
 	tituloLugar.BackgroundTransparency = 1
 	tituloLugar.TextXAlignment = Enum.TextXAlignment.Left
+	tituloLugar.TextTruncate = Enum.TextTruncate.AtEnd
 	tituloLugar.Font = FUENTE_TITULO
-	tituloLugar.TextSize = 14
+	tituloLugar.TextSize = 13
 	tituloLugar.TextColor3 = COLOR_ORO
 	tituloLugar.Text = "ARRAKEEN"
 	tituloLugar.Parent = panelEstado

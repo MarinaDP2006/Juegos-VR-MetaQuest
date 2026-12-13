@@ -125,56 +125,9 @@ local function alturaTerrenoEn(x: number, z: number): number
 	return if resultado then resultado.Position.Y else 0
 end
 
--- Cordilleras PBR realistas de arenisca alrededor del horizonte de Arrakis.
-local function colocarRelievePBR(carpeta: Instance)
-	local modelos = ServerStorage:FindFirstChild("Modelos")
-	if not modelos then
-		return
-	end
-	local montana = modelos:FindFirstChild("MontanaDesiertoPBR")
-	if not (montana and montana:IsA("Model")) then
-		return
-	end
-
-	local grupo = Instance.new("Folder")
-	grupo.Name = "CordillerasPBR"
-	grupo.Parent = carpeta
-
-	local posiciones = {
-		{ Vector3.new(-620, 8, -540), 35, 3.2 },
-		{ Vector3.new(-440, 10, -610), -10, 3.4 },
-		{ Vector3.new(-630, 8, -120), 110, 3.0 },
-		{ Vector3.new(-610, 8, 340), 160, 3.2 },
-		{ Vector3.new(-160, 8, -620), -20, 3.2 },
-		{ Vector3.new(280, 10, -610), 40, 3.3 },
-		{ Vector3.new(610, 10, -420), -70, 3.2 },
-		{ Vector3.new(640, 8, -40), 15, 3.1 },
-		{ Vector3.new(610, 10, 420), 130, 3.4 },
-		{ Vector3.new(20, 10, 625), 175, 3.5 },
-		{ Vector3.new(-280, 8, 595), 85, 3.2 },
-		{ Vector3.new(290, 8, 600), 145, 3.2 },
-	}
-	for i, dato in posiciones do
-		local clon = montana:Clone()
-		clon.Name = "MontanaPBR_" .. i
-		for _, d in clon:GetDescendants() do
-			if d:IsA("LuaSourceContainer") then
-				d:Destroy()
-			elseif d:IsA("BasePart") then
-				d.Anchored = true
-				if d:IsA("MeshPart") then
-					pcall(function()
-						d.DoubleSided = true
-					end)
-				end
-			end
-		end
-		pcall(function()
-			clon:ScaleTo(dato[3])
-		end)
-		clon:PivotTo(CFrame.new(dato[1]) * CFrame.Angles(0, math.rad(dato[2]), 0))
-		clon.Parent = grupo
-	end
+-- El relieve del horizonte se esculpe integramente con terreno organico Sandstone/Sand para evitar bordes recortados.
+local function colocarRelievePBR(_carpeta: Instance)
+	-- Reservado para cordilleras cerradas 360°; actualmente el anillo montanoso del Terrain crea el horizonte limpio de Arrakis.
 end
 
 local function construirMarDeDunas(carpeta: Instance, centro: Vector3)
