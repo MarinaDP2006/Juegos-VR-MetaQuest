@@ -167,3 +167,11 @@ Sin tocar Quest/VR: dame una checklist para jugar las 10 misiones de Dune en mod
 Sin Claude: Antigravity para código Luau con estos prompts, Copilot para completar líneas en VS Code, Friday para diseño, revisión de modelos y coordinación.
 El jueves, con Claude de vuelta, revisión de arquitectura de lo que Antigravity haya cambiado.
 Documentos de detalle que acompañan a este: errores del traje, qué falta en Dune, NPC y mundo no funcionan, objetivo realista.
+
+## 6. Cómo usar estos prompts sin fallos (mascaíto)
+Reglas para Nina: pegar UN prompt, esperar a que Antigravity termine, abrir Roblox Studio, Play en modo normal, mirar consola (View > Output), comprobar lo que dice "debe verse", y solo si está bien pegar el siguiente. Si falla, copiar el error exacto de consola y pegárselo a Antigravity diciendo "corrige solo esto". Nunca pegar dos prompts a la vez. Nunca aceptar que toque Marvel/HTTYD ni que borre archivos. Quest no se prueba por ahora o nunca.
+Regla para Antigravity al inicio de cada sesión:
+```
+Trabajas solo en RobloxVR/Dune. Una sola tarea por prompt. No toques Marvel ni HTTYD. No borres archivos. No cambies remotes, misiones ni diálogos salvo que el prompt lo diga. Antes de editar dime archivo y líneas; al terminar dime qué cambiaste, cómo probarlo en Studio modo normal y qué debe verse si está bien. Si quieres tocar más de 2 archivos, para y pregunta.
+```
+Debe verse tras cada bloque: NPC caminando con capa/arma soldadas y trabajando por facción, asentamientos con props y vida cerca del spawn, traje visible sin ropa de plantilla, luz cálida cinematográfica, consola sin errores rojos. Error a apuntar siempre: nombre del NPC/lugar, qué hacía, y texto exacto de consola.
