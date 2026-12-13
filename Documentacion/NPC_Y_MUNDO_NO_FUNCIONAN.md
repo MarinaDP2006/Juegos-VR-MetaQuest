@@ -78,3 +78,34 @@ Sin tocar Quest/VR: dime cómo probar en Roblox Studio en modo normal que (1) lo
 ## Nota para el jueves
 
 Claude vuelve el jueves a las 12:00. Hasta entonces Antigravity debe hacer una tarea por prompt y Nina probar en normal tras cada una. No generar todo de golpe: fue así como el código llegó a prometer vida que en juego no existe.
+
+
+## Objetivo visual (referencia The Dune Universe, Roblox)
+Mundo cinematográfico, no fotorrealista ni blocky: luz cálida polvorienta, tormentas de arena, dunas/rocas con textura PBR, Future lighting, Atmosphere, sol bajo, asentamientos fieles a Villeneuve (Arrakeen, Sietch Tabr, Carthag, campos de especia), destiltraje oscuro con capa, soldados por facción en filas/patrulla, gusanos gigantes, ornitópteros. Personajes Roblox semi-realistas. Nada de losa plana vacía.
+
+## Funcionamiento completo de Dune (lo que debe ser)
+Campaña 10 misiones Arrakeen→destiltraje→ornitóptero→Kynes→Muralla Escudo→Sietch Tabr→crysknife→especia→Carthag→martilleador/gusano. NPC se mueven y trabajan por facción: Fremen patrulla/cosecha/vigía, Atreides guardia/oficial/mecánico, Harkonnen patrulla/obrero. Mundo poblado cerca del spawn, mínimo 3-4 NPC por asentamiento principal, hasta MaxNPC 29. Traje por facción visible, capa/mochila sin solapar, ojos Ibad. Manos/agarre normal (E) y VR, HUD cinematográfico, tienda Robux 10-100 solo cosmético/comodidad, VIP solo quien contacte con Nina y ella apruebe, guardado DataStore, música subida a Creator Hub con AssetId en Config. Modo normal primero; Quest NO se prueba por ahora o nunca, no bloquear por Quest. Sin Claude hasta jueves 12:00: solo Antigravity/Gemini + Copilot, una tarea por prompt.
+
+## Reglas para Antigravity (pegar al inicio de cada sesión)
+```
+Trabajas solo en RobloxVR/Dune. Una sola tarea por prompt. No toques Marvel ni HTTYD. No borres archivos. No cambies nombres de remotes, misiones ni diálogos salvo que el prompt lo diga. Antes de editar dime archivo y líneas; al terminar dime qué cambiaste, cómo probarlo en Studio modo normal y qué debe verse si está bien. Si quieres tocar más de 2 archivos, para y pregunta.
+```
+
+## Prompts mascaítos extra (uno a uno)
+### Prompt 7 — Animación de andar
+Archivo: NPCServidor. No tocar diálogos/trajes/misiones.
+```
+Añade animación de andar a NPC usando la animación por defecto del Humanoid si existe; si no, balanceo suave de brazos al moverse. Prueba normal: Paul camina y mueve brazos/piernas, al parar se queda quieto. Error: T-pose, se desliza sin mover piernas, consola roja.
+```
+### Prompt 8 — Trabajo visible por facción
+```
+Cada NPC en su parada de trabajo debe mirar su punto, esperar 5-10s y hacer gesto simple: cosechador agachado junto a especia, guardia mirando plaza, obrero junto a cajas, mecánico junto a ornitóptero. Sin animaciones externas. Prueba: en Sietch un Fremen cosecha, en Arrakeen un Atreides vigila, en Carthag un Harkonnen trabaja. Error: miran a la pared, atraviesan objetos, se quedan atascados.
+```
+### Prompt 9 — Anti-atasco y rendimiento
+```
+Si un NPC no llega en 8s, salta una vez y pasa al siguiente punto; máximo 29 NPC; NPC lejanos al jugador pausan su bucle. Prueba normal 5 minutos: ningún NPC atascado contra pared, consola sin errores, FPS estable. Error apuntar: nombre NPC, lugar y qué hacía.
+```
+### Prompt 10 — Checklist final normal (sin Quest)
+```
+Sin modificar código: checklist Play normal: spawn Arrakeen con vida visible, NPC caminando con capa/arma, hablar con NPC en movimiento, viajar a Sietch y Carthag y ver rutinas, consola limpia. Quest no se prueba. Dame resultado punto por punto.
+```
