@@ -1,9 +1,14 @@
--- Cliente de Dune VR: manos, agarre y movimiento normal.
+-- Cliente de Dune VR: manos robot, agarre, interfaz de campana y movimiento normal/VR.
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local StarterGui = game:GetService("StarterGui")
 local UserInputService = game:GetService("UserInputService")
 local VRService = game:GetService("VRService")
+
+local Shared = ReplicatedStorage:WaitForChild("Dune")
+local Remotes = Shared:WaitForChild("Remotes")
+local GuardarPartida = Remotes:WaitForChild("GuardarPartida") :: RemoteEvent
 
 local player = Players.LocalPlayer
 player.CameraMode = Enum.CameraMode.LockFirstPerson
@@ -25,7 +30,10 @@ if VRService.VREnabled then
 end
 
 local ManosRobot = require(script:WaitForChild("ManosRobot"))
+local InterfazDune = require(script:WaitForChild("InterfazDune"))
+
 local manos = ManosRobot.new()
+InterfazDune.start(manos)
 
 local function ocultarAvatar()
 	local personaje = player.Character
@@ -56,9 +64,11 @@ UserInputService.InputBegan:Connect(function(entrada, procesada)
 	end
 	if not VRService.VREnabled then
 		if entrada.KeyCode == Enum.KeyCode.E then
-			manos.agarrarEscritorio = not manos.agarrarEscritorio
+			manos:alternarAgarreEscritorio()
 		elseif entrada.KeyCode == Enum.KeyCode.LeftShift then
 			aplicarVelocidad(true)
+		elseif entrada.KeyCode == Enum.KeyCode.G then
+			GuardarPartida:FireServer()
 		end
 	elseif entrada.KeyCode == Enum.KeyCode.ButtonL3 then
 		aplicarVelocidad(true)
@@ -84,4 +94,4 @@ RunService:BindToRenderStep("DuneManosRobot", Enum.RenderPriority.Camera.Value +
 	manos:update(dt)
 end)
 
-print("[Dune] Manos robot listas. VR:", VRService.VREnabled)
+print("[Dune] Cliente listo (manos robot, interfaz y campana). VR:", VRService.VREnabled)

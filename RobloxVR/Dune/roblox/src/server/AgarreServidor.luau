@@ -14,7 +14,7 @@ local function valido(objeto: any): boolean
 	return typeof(objeto) == "Instance"
 		and objeto:IsA("BasePart")
 		and objeto:IsDescendantOf(workspace)
-		and CollectionService:HasTag(objeto, "Agarrable")
+		and CollectionService:HasTag(objeto, Config.Servidor.EtiquetaAgarrable)
 		and not objeto.Anchored
 end
 
@@ -27,7 +27,7 @@ local function cercaDelJugador(jugador: Player, objeto: BasePart): boolean
 	return (raiz.Position - objeto.Position).Magnitude <= Config.Servidor.MaxDistanciaAgarre
 end
 
-function AgarreServidor.start(remotes: Folder)
+function AgarreServidor.start(remotes: Folder, alAgarrar: ((Player, BasePart) -> ())?)
 	local pedir = remotes:WaitForChild("PedirAgarre") :: RemoteEvent
 	local soltar = remotes:WaitForChild("Soltar") :: RemoteEvent
 
@@ -51,6 +51,9 @@ function AgarreServidor.start(remotes: Folder)
 		end)
 		if ok then
 			objeto:SetAttribute("HeldBy", jugador.UserId)
+			if alAgarrar then
+				alAgarrar(jugador, objeto)
+			end
 		end
 	end)
 
@@ -70,7 +73,7 @@ function AgarreServidor.start(remotes: Folder)
 
 	Players.PlayerRemoving:Connect(function(jugador)
 		ultimaPeticion[jugador] = nil
-		for _, objeto in CollectionService:GetTagged("Agarrable") do
+		for _, objeto in CollectionService:GetTagged(Config.Servidor.EtiquetaAgarrable) do
 			if objeto:IsA("BasePart") and objeto:GetAttribute("HeldBy") == jugador.UserId then
 				objeto:SetAttribute("HeldBy", nil)
 				pcall(function()

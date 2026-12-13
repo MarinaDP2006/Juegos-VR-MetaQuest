@@ -1,83 +1,46 @@
--- Arranque del servidor de Dune: remotos, guardado y sala de pruebas.
-local DataStoreService = game:GetService("DataStoreService")
+-- Arranque del servidor de Dune Experience VR: remotos, Arrakis, agarre, guardado, NPC, campana y desierto.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Dune")
-local Config = require(Shared:WaitForChild("Config"))
 
+-- Crear todos los RemoteEvents en un unico punto antes de iniciar los modulos.
 local remotes = Instance.new("Folder")
 remotes.Name = "Remotes"
-for _, nombre in { "PedirAgarre", "Soltar" } do
+for _, nombre in {
+	"PedirAgarre",
+	"Soltar",
+	"GuardarPartida",
+	"ResultadoGuardado",
+	"ElegirFaccion",
+	"EstadoCampana",
+	"PedirEstado",
+	"DialogoNPC",
+	"NotificacionDune",
+	"AlertaGusano",
+	"ViajarOrnitoptero",
+} do
 	local remoto = Instance.new("RemoteEvent")
 	remoto.Name = nombre
 	remoto.Parent = remotes
 end
 remotes.Parent = Shared
 
-local store: DataStore? = nil
-local okStore, resultadoStore = pcall(function()
-	return DataStoreService:GetDataStore(Config.Servidor.DataStore)
+local ArrakisWorld = require(script:WaitForChild("ArrakisWorld"))
+local AgarreServidor = require(script:WaitForChild("AgarreServidor"))
+local GuardadoServidor = require(script:WaitForChild("GuardadoServidor"))
+local CampanaServidor = require(script:WaitForChild("CampanaServidor"))
+local NPCServidor = require(script:WaitForChild("NPCServidor"))
+local DesiertoServidor = require(script:WaitForChild("DesiertoServidor"))
+
+ArrakisWorld.build()
+GuardadoServidor.start(remotes)
+CampanaServidor.start(remotes, GuardadoServidor)
+AgarreServidor.start(remotes, function(jugador, objeto)
+	CampanaServidor.registrarAgarre(jugador, objeto)
 end)
-if okStore then
-	store = resultadoStore
-else
-	warn("[Dune] DataStore no disponible:", resultadoStore)
-end
-
-local function conReintentos(funcion)
-	for intento = 1, 3 do
-		local ok, resultado = pcall(funcion)
-		if ok then
-			return true, resultado
-		end
-		warn("[Dune] DataStore intento", intento, "fallo:", resultado)
-		task.wait(intento)
-	end
-	return false, nil
-end
-
-local function claveJugador(jugador: Player): string
-	return "u_" .. jugador.UserId
-end
-
-local function cargarJugador(jugador: Player)
-	if not store then
-		jugador:SetAttribute("ProgresoCargado", false)
-		return
-	end
-	local ok, datos = conReintentos(function()
-		return (store :: DataStore):GetAsync(claveJugador(jugador))
-	end)
-	jugador:SetAttribute("ProgresoCargado", ok and type(datos) == "table")
-end
-
-local function guardarJugador(jugador: Player)
-	if not store then
-		return
-	end
-	conReintentos(function()
-		return (store :: DataStore):SetAsync(claveJugador(jugador), {
-			version = 1,
-			lugar = jugador:GetAttribute("Lugar") or "Arrakeen",
-		}, { jugador.UserId })
-	end)
-end
-
-Players.PlayerAdded:Connect(cargarJugador)
-for _, jugador in Players:GetPlayers() do
-	task.spawn(cargarJugador, jugador)
-end
-
-Players.PlayerRemoving:Connect(guardarJugador)
-game:BindToClose(function()
-	for _, jugador in Players:GetPlayers() do
-		guardarJugador(jugador)
-	end
-end)
-
-require(script.AgarreServidor).start(remotes)
-require(script.ArrakisWorld).build()
+NPCServidor.start(remotes, CampanaServidor)
+DesiertoServidor.start(remotes, ArrakisWorld, CampanaServidor, GuardadoServidor)
 
 Players.CharacterAutoLoads = true
-print("[Dune] Sala de pruebas lista.")
+print("[Dune] Arrakis, manos/agarre, NPC, campana y guardado listos.")

@@ -66,6 +66,7 @@ type Mano = {
 	juntas: { Part },
 	puntas: { Part },
 	pulgar: { Part },
+	juntasPulgar: { Part },
 	cerrarIndice: number,
 	cerrarAgarrar: number,
 	cerrarPulgar: number,
@@ -88,13 +89,14 @@ local function construirMano(lado: string, carpeta: Instance): Mano
 	local palma = crearPieza("Palma", PALMA, Config.Mano.Palma, modelo)
 	palma.Material = Enum.Material.Metal
 
-	local manga = crearPieza("MangaDestiltraje", Vector3.new(0.26, 0.26, 0.42), Config.Mano.Manga, modelo)
+	-- En Roblox Cylinder usa X como longitud y Y/Z como diametro (rotado 90 grados en Y queda hacia el codo).
+	local manga = crearPieza("MangaDestiltraje", Vector3.new(0.42, 0.26, 0.26), Config.Mano.Manga, modelo)
 	manga.Shape = Enum.PartType.Cylinder
 	manga.Material = Enum.Material.SmoothPlastic
 
 	local anillos = {}
 	for i = 1, 4 do
-		local anillo = crearPieza("Nervadura" .. i, Vector3.new(0.285, 0.285, 0.025), Config.Mano.MangaAnillos, modelo)
+		local anillo = crearPieza("Nervadura" .. i, Vector3.new(0.025, 0.285, 0.285), Config.Mano.MangaAnillos, modelo)
 		anillo.Shape = Enum.PartType.Cylinder
 		anillo.Material = Enum.Material.Metal
 		table.insert(anillos, anillo)
@@ -115,7 +117,7 @@ local function construirMano(lado: string, carpeta: Instance): Mano
 			table.insert(juntas, junta)
 
 			if numeroFalange == 3 then
-				local punta = crearPieza(dedo.nombre .. "Luz", Vector3.new(0.058, 0.058, 0.025), Config.Mano.LuzDedos, modelo)
+				local punta = crearPieza(dedo.nombre .. "Luz", Vector3.new(0.058, 0.058, 0.058), Config.Mano.LuzDedos, modelo)
 				punta.Shape = Enum.PartType.Ball
 				punta.Material = Enum.Material.Neon
 				table.insert(puntas, punta)
@@ -123,12 +125,19 @@ local function construirMano(lado: string, carpeta: Instance): Mano
 		end
 	end
 
+	-- Pulgar cobrizo con dos falanges alargadas y juntas negras en bola.
 	local pulgar = {
 		crearPieza("Pulgar1", Vector3.new(0.085, 0.085, 0.13), Config.Mano.Pulgar, modelo),
 		crearPieza("Pulgar2", Vector3.new(0.08, 0.08, 0.1), Config.Mano.Pulgar, modelo),
 	}
-	pulgar[1].Shape = Enum.PartType.Ball
-	pulgar[2].Shape = Enum.PartType.Ball
+	local juntasPulgar = {
+		crearPieza("PulgarJunta1", Vector3.new(0.09, 0.09, 0.09), Config.Mano.Juntas, modelo),
+		crearPieza("PulgarJunta2", Vector3.new(0.086, 0.086, 0.086), Config.Mano.Juntas, modelo),
+	}
+	juntasPulgar[1].Shape = Enum.PartType.Ball
+	juntasPulgar[1].Material = Enum.Material.SmoothPlastic
+	juntasPulgar[2].Shape = Enum.PartType.Ball
+	juntasPulgar[2].Material = Enum.Material.SmoothPlastic
 
 	return {
 		lado = lado,
@@ -141,6 +150,7 @@ local function construirMano(lado: string, carpeta: Instance): Mano
 		juntas = juntas,
 		puntas = puntas,
 		pulgar = pulgar,
+		juntasPulgar = juntasPulgar,
 		cerrarIndice = 0,
 		cerrarAgarrar = 0,
 		cerrarPulgar = 0,
@@ -171,8 +181,8 @@ end
 local function leerMando(lado: string): (number, boolean, boolean)
 	local gatillo = lado == "Right" and Enum.KeyCode.ButtonR2 or Enum.KeyCode.ButtonL2
 	local empunadura = lado == "Right" and Enum.KeyCode.ButtonR1 or Enum.KeyCode.ButtonL1
-	local abajoDerecha = lado == "Right" and Enum.KeyCode.ButtonA or Enum.KeyCode.ButtonX
-	local abajoDerechaB = lado == "Right" and Enum.KeyCode.ButtonB or Enum.KeyCode.ButtonY
+	local abajoA = lado == "Right" and Enum.KeyCode.ButtonA or Enum.KeyCode.ButtonX
+	local abajoB = lado == "Right" and Enum.KeyCode.ButtonB or Enum.KeyCode.ButtonY
 	local disparador, agarre = 0, false
 	local pulgarAbajo = false
 	for _, entrada in UserInputService:GetGamepadState(Enum.UserInputType.Gamepad1) do
@@ -180,11 +190,9 @@ local function leerMando(lado: string): (number, boolean, boolean)
 			disparador = math.clamp(entrada.Position.Z, 0, 1)
 		elseif entrada.KeyCode == empunadura then
 			agarre = entrada.UserInputState == Enum.UserInputState.Begin or entrada.Position.Z > 0.5
-		elseif entrada.KeyCode == abajoDerecha or entrada.KeyCode == abajoDerechaB then
-			if entrada.UserInputState == Enum.UserInputState.Begin or entrada.UserInputState == Enum.UserInputState.Change then
-				pulgarAbajo = entrada.Position.Z > 0.5
-			elseif entrada.UserInputState == Enum.UserInputState.End then
-				pulgarAbajo = false
+		elseif entrada.KeyCode == abajoA or entrada.KeyCode == abajoB then
+			if entrada.UserInputState == Enum.UserInputState.Begin or entrada.Position.Z > 0.5 then
+				pulgarAbajo = true
 			end
 		end
 	end
@@ -193,6 +201,9 @@ end
 
 function ManosRobot:_cframeMano(mano: Mano): CFrame
 	local camara = workspace.CurrentCamera
+	if not camara then
+		return CFrame.new()
+	end
 	if self.esVR then
 		local cframeUsuario = mano.lado == "Right" and Enum.UserCFrame.RightHand or Enum.UserCFrame.LeftHand
 		local mando = VRService:GetUserCFrame(cframeUsuario)
@@ -204,26 +215,24 @@ function ManosRobot:_cframeMano(mano: Mano): CFrame
 	return camara.CFrame * CFrame.new(desplazamiento) * CFrame.Angles(math.rad(-10), 0, 0)
 end
 
-local function colocar(mano: Mano, piezas: { BasePart }, cf: CFrame)
+local function colocar(mano: Mano, cf: CFrame)
 	local partes = {}
 	local posiciones = {}
 	table.insert(partes, mano.palma)
 	table.insert(posiciones, cf)
 
 	for i, anillo in mano.anillos do
-		local z = 0.12 + i * 0.075
+		local z = 0.22 + (i - 1) * 0.085
 		table.insert(partes, anillo)
 		table.insert(posiciones, cf * CFrame.new(0, 0, z) * CFrame.Angles(0, math.rad(90), 0))
 	end
 
 	table.insert(partes, mano.manga)
-	table.insert(posiciones, cf * CFrame.new(0, 0, 0.42) * CFrame.Angles(0, math.rad(90), 0))
+	table.insert(posiciones, cf * CFrame.new(0, 0, 0.39) * CFrame.Angles(0, math.rad(90), 0))
 
-	local juntasPorDedo = {}
 	local articulaciones = {}
 	for numeroDedo, dedo in DEDOS do
-		juntasPorDedo[numeroDedo] = cf * CFrame.new(-dedo.x * mano.signo, 0, -PALMA.Z / 2)
-		articulaciones[numeroDedo] = juntasPorDedo[numeroDedo]
+		articulaciones[numeroDedo] = cf * CFrame.new(-dedo.x * mano.signo, 0, -PALMA.Z / 2)
 	end
 
 	local indiceSegmento = 1
@@ -247,22 +256,25 @@ local function colocar(mano: Mano, piezas: { BasePart }, cf: CFrame)
 		end
 	end
 
-	local puntaIndice = 1
 	for numeroPunta, punta in mano.puntas do
 		local numeroDed = math.clamp(numeroPunta, 1, 4)
 		local base = articulaciones[numeroDed] * CFrame.new(0, 0, -0.02)
 		table.insert(partes, punta)
 		table.insert(posiciones, base)
-		puntaIndice += 1
 	end
 
 	local pulgarCierre = mano.cerrarPulgar
 	local basePulgar = cf * CFrame.new(-PALMA.X / 2 * mano.signo, -0.02, 0.04)
 	basePulgar = basePulgar * CFrame.Angles(0, math.rad(35) * mano.signo, 0)
 	basePulgar = basePulgar * CFrame.Angles(-pulgarCierre * math.rad(30), -pulgarCierre * math.rad(45) * mano.signo, 0)
+	table.insert(partes, mano.juntasPulgar[1])
+	table.insert(posiciones, basePulgar)
 	table.insert(partes, mano.pulgar[1])
 	table.insert(posiciones, basePulgar * CFrame.new(0, 0, -0.065))
+
 	basePulgar = basePulgar * CFrame.new(0, 0, -0.13) * CFrame.Angles(0, -pulgarCierre * math.rad(40) * mano.signo, 0)
+	table.insert(partes, mano.juntasPulgar[2])
+	table.insert(posiciones, basePulgar)
 	table.insert(partes, mano.pulgar[2])
 	table.insert(posiciones, basePulgar * CFrame.new(0, 0, -0.05))
 
@@ -273,7 +285,7 @@ local function objetoMasCercano(posicion: Vector3, alcance: number): BasePart?
 	local mejor: BasePart? = nil
 	local mejorDistancia = alcance
 	local jugador = Players.LocalPlayer
-	for _, objeto in CollectionService:GetTagged("Agarrable") do
+	for _, objeto in CollectionService:GetTagged(Config.Servidor.EtiquetaAgarrable) do
 		if objeto:IsA("BasePart") and not objeto.Anchored and objeto:IsDescendantOf(workspace) then
 			local posicionLocal = objeto.CFrame:PointToObjectSpace(posicion)
 			local mitad = objeto.Size / 2
@@ -293,11 +305,11 @@ local function objetoMasCercano(posicion: Vector3, alcance: number): BasePart?
 	return mejor
 end
 
-function ManosRobot:_agarrar(mano: Mano)
+function ManosRobot:_agarrar(mano: Mano): boolean
 	local alcance = self.esVR and Config.Mano.Alcance or Config.Mano.AlcanceEscritorio
 	local objetivo = objetoMasCercano(mano.cframe.Position, alcance)
 	if not objetivo then
-		return
+		return false
 	end
 	for _, otra in { self.derecha, self.izquierda } do
 		if otra ~= mano and otra.agarrado == objetivo then
@@ -331,6 +343,7 @@ function ManosRobot:_agarrar(mano: Mano)
 	orientacion.Parent = objetivo
 	mano.restricciones = { atache, posicion, orientacion }
 	vibrar(mano.lado, 0.5, 0.06)
+	return true
 end
 
 function ManosRobot:_soltar(mano: Mano, lanzar: boolean)
@@ -369,7 +382,27 @@ function ManosRobot:_actualizarAgarre(mano: Mano)
 	orientacion.CFrame = destino.Rotation
 end
 
+-- En escritorio evita quedar atascado en "agarrando" si se pulsa E sin un objeto cerca.
+function ManosRobot:alternarAgarreEscritorio()
+	if self.derecha.agarrado then
+		self.agarrarEscritorio = false
+		self:_soltar(self.derecha, true)
+		self.derecha.agarrarPresionado = false
+		return
+	end
+	if self:_agarrar(self.derecha) then
+		self.agarrarEscritorio = true
+		self.derecha.agarrarPresionado = true
+	else
+		self.agarrarEscritorio = false
+	end
+end
+
 function ManosRobot:update(dt: number)
+	if self.carpeta.Parent ~= workspace.CurrentCamera and workspace.CurrentCamera then
+		self.carpeta.Parent = workspace.CurrentCamera
+	end
+
 	for _, mano in { self.derecha, self.izquierda } do
 		local cf = self:_cframeMano(mano)
 		mano.cframe = cf
@@ -389,7 +422,8 @@ function ManosRobot:update(dt: number)
 		if mano.agarrado then
 			cierreAgarrar = math.max(cierreAgarrar, 0.65)
 		end
-		mano.cerrarIndice += (disparador - mano.cerrarIndice) * math.min(1, dt * 18)
+		local objetivoIndice = math.max(disparador, mano.agarrado and 0.6 or 0)
+		mano.cerrarIndice += (objetivoIndice - mano.cerrarIndice) * math.min(1, dt * 18)
 		mano.cerrarAgarrar += (cierreAgarrar - mano.cerrarAgarrar) * math.min(1, dt * 18)
 		local pulgarObjetivo = pulgarAbajo and 1 or 0
 		mano.cerrarPulgar += (pulgarObjetivo - mano.cerrarPulgar) * math.min(1, dt * 18)
@@ -401,7 +435,7 @@ function ManosRobot:update(dt: number)
 		end
 		mano.agarrarPresionado = empunadura
 
-		colocar(mano, {}, cf)
+		colocar(mano, cf)
 		self:_actualizarAgarre(mano)
 	end
 end

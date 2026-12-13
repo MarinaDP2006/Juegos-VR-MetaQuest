@@ -4,9 +4,9 @@ Guía técnica para construir **Marvel Experience** en **Roblox Studio** y jugar
 
 > Este documento define la arquitectura técnica prevista tras la decisión del 11-12-2026. No afirma que el proyecto `.rbxl` esté ya creado ni probado en visor.
 
-## Por qué Roblox VR para Marvel
-- **Dune** y **HTTYD** se desarrollan en **Unity 6 LTS** y generan archivos `.apk` para instalar en visores Meta Quest con acceso de desarrollador / sideload.
-- **Marvel** pasa a **Roblox Studio VR (Luau)** para poder probarlo y jugarlo directamente en la app oficial de Roblox en Meta Quest cuando el visor no permite instalar `.apk` externos.
+## Tecnología de los tres juegos
+- **Marvel, Dune y HTTYD** se desarrollan en **Roblox Studio**, con scripts Luau y estructura Rojo.
+- Se prueban en Roblox normal y, al terminar el juego, en la aplicación oficial de Roblox para Meta Quest 2 / 3 / 3S. No se generan APK.
 
 ## Reglas visuales en Roblox Studio
 - **Prohibido el estilo «Roblox barato»**: no usar avatares R6/R15 genéricos ni bloques sin acabado. Los héroes jugables, NPC y manos en primera persona deben usar mallas personalizadas estilizadas (*Arcane* / *Marvel Rivals*) con `SurfaceAppearance` (PBR) y materiales cuidados.
@@ -25,11 +25,11 @@ Guía técnica para construir **Marvel Experience** en **Roblox Studio** y jugar
 | Mundos y cooperativo (2 jugadores) | `TeleportService` + servidores privados/reservados | Viajes desde la **TVA** hacia Nueva York, Wakanda y Asgard; salas cooperativas opcionales de 2 héroes. |
 | Pantallas e interfaz VR | `SurfaceGui` en objetos 3D / TemPad | Menú 3D inmersivo en la TVA y TemPad física en la mano/muñeca (evitar `ScreenGui` planos pegados a la cara). |
 
-## Estructura recomendada del proyecto en Roblox Studio
-Cuando se inicie el desarrollo de Marvel (después de Dune y HTTYD), organizar en `Marvel/`:
+## Estructura del proyecto en Roblox Studio
+El proyecto Marvel se organiza en `RobloxVR/Marvel/roblox/`:
 - Un lugar (*Place*) principal para la **TVA** (menú inicial 3D, selección de héroe, portales, Ajustes/Guardar).
 - Sub-lugares (*Places* dentro del mismo *Universe*) para **Tierra (Nueva York / Wakanda)** y **Asgard**, conectados mediante `TeleportService`.
-- Scripts Luau versionados en el repo (por ejemplo bajo `Marvel/src/` compatible con Rojo o exportados desde Studio):
+- Scripts Luau versionados en el repo bajo `RobloxVR/Marvel/roblox/src/` y sincronizados con Rojo:
   - `ReplicatedStorage/`: datos de héroes, misiones y diálogos predeterminados (sin IA generativa).
   - `StarterPlayerScripts/`: controlador VR de manos, movimiento (físico + joystick + teletransporte opcional + opciones de comodidad), gestos de poderes e inventario de mochila/hechicero.
   - `ServerScriptService/`: guardado (`DataStoreService`), rutinas de NPC (< 30 NPC globales) y estado cooperativo para 1–2 jugadores.
