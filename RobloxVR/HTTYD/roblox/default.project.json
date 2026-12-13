@@ -1,17 +1,43 @@
 {
-  "name": "HTTYD Experience VR",
+  "name": "HTTYD Experience",
   "tree": {
     "$className": "DataModel",
+    "ReplicatedStorage": {
+      "HTTYD": {
+        "$path": "src/shared"
+      }
+    },
     "ServerScriptService": {
-      "$path": "src/server"
+      "HTTYDServer": {
+        "$path": "src/server"
+      }
     },
     "StarterPlayer": {
       "StarterPlayerScripts": {
-        "$path": "src/client"
+        "HTTYDClient": {
+          "$path": "src/client"
+        }
       }
     },
-    "ReplicatedStorage": {
-      "$path": "src/shared"
+    "Lighting": {
+      "$properties": {
+        "Technology": {
+          "Enum": 4
+        }
+      }
+    },
+    "ServerStorage": {
+      "ModelosNPC": {
+        "$className": "Folder"
+      },
+      "ModelosDragones": {
+        "$className": "Folder"
+      }
+    },
+    "Workspace": {
+      "$properties": {
+        "StreamingEnabled": true
+      }
     }
   }
 }
