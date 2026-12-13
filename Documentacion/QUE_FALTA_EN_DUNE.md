@@ -2,6 +2,17 @@
 
 Nina no tiene Claude hasta el jueves a las 12:00. Este plan funciona solo con Antigravity/Gemini y Copilot, en tareas pequeñas y probables una a una. No subir nada a GitHub sin aprobación de Nina.
 
+
+## ⚠️ REGLA OBLIGATORIA — TODO EN 3D REAL, NADA CUTRE NI BARATO
+
+**Todo está hecho en 3D de verdad dentro del mundo.** Sin excepciones:
+
+- Mundo, asentamientos, dunas, props, NPC, trajes, armas, vehículos y efectos: **objetos 3D reales** (meshes, Parts/WedgeParts con volumen, materiales PBR, luces y sombras reales), que se ven bien desde cualquier ángulo y al caminar alrededor.
+- **Prohibido**: imágenes superpuestas, billboards o carteles planos haciendo de objeto/personaje/fondo, fondos planos pintados, sprites, planos con textura fingiendo volumen, y cualquier solución cutre o barata que solo se vea bien desde una cámara.
+- **Prohibido** disfrazar el mundo con HUD: el HUD es solo interfaz (misión, vida, zona, botones). Nada del mundo ni de los NPC puede ser un elemento de pantalla.
+- Si algo no se puede hacer en 3D real con calidad, se dice y se deja pendiente; **no** se sustituye por una imagen ni por un apaño barato.
+- Prueba obligatoria de cada tarea: girar la cámara 360° y caminar alrededor de lo creado; si desde algún ángulo se ve plano, como una imagen o como un cartel, está mal y hay que rehacerlo en 3D.
+
 ## Estado actual de Dune
 
 Dune es el juego más avanzado de los tres en código: 23 archivos Luau, unas 6.863 líneas.
@@ -46,41 +57,57 @@ Dune es el juego más avanzado de los tres en código: 23 archivos Luau, unas 6.
 Regla para Nina: pegar un prompt, esperar, probar en Studio modo normal, luego en Quest 3, y solo entonces el siguiente. Si Antigravity quiere tocar muchos archivos, decirle que pare y haga solo esa tarea.
 
 ### Prompt 1 — Inventario sin tocar nada
+
+> **Regla 3D (obligatoria en este prompt):** todo lo que crees o arregles debe ser 3D real en el mundo (meshes/parts con volumen, materiales, luces). Prohibido imágenes superpuestas, billboards/carteles planos, fondos planos, HUD disfrazado de mundo y soluciones cutres o baratas. El HUD es solo interfaz; mundo y NPC, siempre 3D. Al probar, gira la cámara 360°: si algo se ve plano desde algún ángulo, está mal.
 ```
 En el repo Juegos-VR-MetaQuest, carpeta RobloxVR/Dune, haz solo inventario: lista archivos Luau, qué hace cada uno en una línea y errores evidentes que veas. No modifiques ningún archivo. No borres nada. Hoy solo Dune, nada de Marvel ni HTTYD.
 ```
 
 ### Prompt 2 — Traje NPC que no se tiñe
+
+> **Regla 3D (obligatoria en este prompt):** todo lo que crees o arregles debe ser 3D real en el mundo (meshes/parts con volumen, materiales, luces). Prohibido imágenes superpuestas, billboards/carteles planos, fondos planos, HUD disfrazado de mundo y soluciones cutres o baratas. El HUD es solo interfaz; mundo y NPC, siempre 3D. Al probar, gira la cámara 360°: si algo se ve plano desde algún ángulo, está mal.
 ```
 En RobloxVR/Dune/roblox/src/server/NPCServidor.luau, corrige solo esto: el recolor y borrado de Shirt/Pants/SurfaceAppearance solo se aplica a PersonajeHombreRthro. Haz que se aplique también a SoldadoRthro y PersonajeMujerR15, conservando pelo y rostro. No cambies nombres de remotes ni otros archivos. Al terminar dime archivo, líneas cambiadas y cómo probarlo en Studio.
 ```
 
 ### Prompt 3 — Traje del jugador visible
+
+> **Regla 3D (obligatoria en este prompt):** todo lo que crees o arregles debe ser 3D real en el mundo (meshes/parts con volumen, materiales, luces). Prohibido imágenes superpuestas, billboards/carteles planos, fondos planos, HUD disfrazado de mundo y soluciones cutres o baratas. El HUD es solo interfaz; mundo y NPC, siempre 3D. Al probar, gira la cámara 360°: si algo se ve plano desde algún ángulo, está mal.
 ```
 En RobloxVR/Dune/roblox/src/server/VestuarioServidor.luau, corrige solo esto: al aplicar el traje, destruye Shirt, Pants y ShirtGraphic del personaje antes de pintar BodyColors, quita accesorios de torso/espalda que choquen con capa y mochila conservando el pelo, y aplica el traje también tras CharacterAppearanceLoaded además del delay de 0,4 segundos. Una sola tarea, sin tocar otros archivos.
 ```
 
 ### Prompt 4 — Capa, mochila, insignia y ojos
+
+> **Regla 3D (obligatoria en este prompt):** todo lo que crees o arregles debe ser 3D real en el mundo (meshes/parts con volumen, materiales, luces). Prohibido imágenes superpuestas, billboards/carteles planos, fondos planos, HUD disfrazado de mundo y soluciones cutres o baratas. El HUD es solo interfaz; mundo y NPC, siempre 3D. Al probar, gira la cámara 360°: si algo se ve plano desde algún ángulo, está mal.
 ```
 En VestuarioServidor.luau y NPCServidor.luau de Dune, corrige solo geometría del traje: capa Size 1.55x2.2x0.06 con offset (0,-0.55,0.78), mochila en z 0,52 por delante de la capa, insignia con z = -(UpperTorso.Size.Z/2+0.05) y ojos con z = -(Head.Size.Z/2+0.03). En soldarPieza añade CanQuery=false y CanTouch=false. Sin otros cambios.
 ```
 
 ### Prompt 5 — NPC sin bloque invisible ni piezas flotantes
+
+> **Regla 3D (obligatoria en este prompt):** todo lo que crees o arregles debe ser 3D real en el mundo (meshes/parts con volumen, materiales, luces). Prohibido imágenes superpuestas, billboards/carteles planos, fondos planos, HUD disfrazado de mundo y soluciones cutres o baratas. El HUD es solo interfaz; mundo y NPC, siempre 3D. Al probar, gira la cámara 360°: si algo se ve plano desde algún ángulo, está mal.
 ```
 En NPCServidor.luau de Dune, corrige solo esto: CanCollide=false en todas las partes del NPC, y arma/capa/ojos soldados con WeldConstraint a mano/torso/cabeza con Anchored=false en la pieza. Nombra los ojos OjoIbadIzq y OjoIbadDer. Sin tocar diálogos ni misiones.
 ```
 
 ### Prompt 6 — Rendimiento Quest 3
+
+> **Regla 3D (obligatoria en este prompt):** todo lo que crees o arregles debe ser 3D real en el mundo (meshes/parts con volumen, materiales, luces). Prohibido imágenes superpuestas, billboards/carteles planos, fondos planos, HUD disfrazado de mundo y soluciones cutres o baratas. El HUD es solo interfaz; mundo y NPC, siempre 3D. Al probar, gira la cámara 360°: si algo se ve plano desde algún ángulo, está mal.
 ```
 En Dune, quita la PointLight por jugador de VestuarioServidor.luau dejando solo Neon con transparencia en los ojos de Ibad. Revisa StreamingEnabled y distancias en ArrakisWorld sin cambiar el diseño del mundo. Dime qué has tocado y qué FPS debería mirar en Quest 3.
 ```
 
 ### Prompt 7 — Prueba completa de campaña
+
+> **Regla 3D (obligatoria en este prompt):** todo lo que crees o arregles debe ser 3D real en el mundo (meshes/parts con volumen, materiales, luces). Prohibido imágenes superpuestas, billboards/carteles planos, fondos planos, HUD disfrazado de mundo y soluciones cutres o baratas. El HUD es solo interfaz; mundo y NPC, siempre 3D. Al probar, gira la cámara 360°: si algo se ve plano desde algún ángulo, está mal.
 ```
 Sin modificar código: dame una checklist para jugar las 10 misiones de Dune en modo normal y luego en VR Quest 3, misión a misión, con qué debe pasar en cada una según Misiones.luau y qué error apuntar si falla.
 ```
 
 ### Prompt 8 — Música
+
+> **Regla 3D (obligatoria en este prompt):** todo lo que crees o arregles debe ser 3D real en el mundo (meshes/parts con volumen, materiales, luces). Prohibido imágenes superpuestas, billboards/carteles planos, fondos planos, HUD disfrazado de mundo y soluciones cutres o baratas. El HUD es solo interfaz; mundo y NPC, siempre 3D. Al probar, gira la cámara 360°: si algo se ve plano desde algún ángulo, está mal.
 ```
 En Dune, dime exactamente dónde pegar el AssetId de la música subida a Creator Hub en Config.luau y qué escribir en assets/CREDITOS_MUSICA.md. No subas audio ni uses enlaces de YouTube en el juego.
 ```
@@ -113,15 +140,21 @@ Trabajas solo en RobloxVR/Dune. Una sola tarea por prompt. No toques Marvel ni H
 Cada prompt: pegar, esperar, Play en Studio normal, mirar consola, comprobar "debe verse", apuntar error exacto si falla, no seguir al siguiente si falla.
 
 ### Prompt A — Tormenta y luz cinematográfica
+
+> **Regla 3D (obligatoria en este prompt):** todo lo que crees o arregles debe ser 3D real en el mundo (meshes/parts con volumen, materiales, luces). Prohibido imágenes superpuestas, billboards/carteles planos, fondos planos, HUD disfrazado de mundo y soluciones cutres o baratas. El HUD es solo interfaz; mundo y NPC, siempre 3D. Al probar, gira la cámara 360°: si algo se ve plano desde algún ángulo, está mal.
 Archivo: ArrakisWorld/DesiertoServidor. No tocar NPC/misiones.
 ```
 En Dune, añade solo ambiente: Atmosphere cálida, niebla de polvo suave, sol bajo y tormenta de arena periódica que reduzca visibilidad 30s sin matar al jugador. No toques NPC, traje ni misiones. Prueba normal: al dar Play en Arrakeen se ve luz cálida y polvo; a los minutos entra tormenta y se ve peor. Error a apuntar: pantalla blanca/negra o FPS caído.
 ```
 ### Prompt B — Combate y especia (referencia, sin copiar)
+
+> **Regla 3D (obligatoria en este prompt):** todo lo que crees o arregles debe ser 3D real en el mundo (meshes/parts con volumen, materiales, luces). Prohibido imágenes superpuestas, billboards/carteles planos, fondos planos, HUD disfrazado de mundo y soluciones cutres o baratas. El HUD es solo interfaz; mundo y NPC, siempre 3D. Al probar, gira la cámara 360°: si algo se ve plano desde algún ángulo, está mal.
 ```
 En Dune, revisa solo que crysknife/espada y cosecha de especia funcionen en normal con tecla E, con pausa y efecto visual simple. No añadas sistemas nuevos ni toques campaña. Prueba: equipar, golpear objetivo, cosechar especia y ver contador. Error: no equipa, no cuenta, consola roja.
 ```
 ### Prompt C — Cierre de sesión
+
+> **Regla 3D (obligatoria en este prompt):** todo lo que crees o arregles debe ser 3D real en el mundo (meshes/parts con volumen, materiales, luces). Prohibido imágenes superpuestas, billboards/carteles planos, fondos planos, HUD disfrazado de mundo y soluciones cutres o baratas. El HUD es solo interfaz; mundo y NPC, siempre 3D. Al probar, gira la cámara 360°: si algo se ve plano desde algún ángulo, está mal.
 ```
 Sin modificar código: resume archivos tocados hoy, pruebas hechas en normal, qué se vio bien, errores pendientes con archivo/línea y siguiente tarea única. No generes nada más.
 ```

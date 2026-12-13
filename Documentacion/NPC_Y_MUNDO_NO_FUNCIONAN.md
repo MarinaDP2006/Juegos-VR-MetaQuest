@@ -4,6 +4,17 @@ Auditoría del repo `MarinaDP2006/Juegos-VR-MetaQuest`, carpeta `RobloxVR/Dune/r
 Sin Claude hasta el jueves 12:00: todo está pensado para Antigravity/Gemini y Copilot.
 No se ha subido nada a GitHub.
 
+
+## ⚠️ REGLA OBLIGATORIA — TODO EN 3D REAL, NADA CUTRE NI BARATO
+
+**Todo está hecho en 3D de verdad dentro del mundo.** Sin excepciones:
+
+- Mundo, asentamientos, dunas, props, NPC, trajes, armas, vehículos y efectos: **objetos 3D reales** (meshes, Parts/WedgeParts con volumen, materiales PBR, luces y sombras reales), que se ven bien desde cualquier ángulo y al caminar alrededor.
+- **Prohibido**: imágenes superpuestas, billboards o carteles planos haciendo de objeto/personaje/fondo, fondos planos pintados, sprites, planos con textura fingiendo volumen, y cualquier solución cutre o barata que solo se vea bien desde una cámara.
+- **Prohibido** disfrazar el mundo con HUD: el HUD es solo interfaz (misión, vida, zona, botones). Nada del mundo ni de los NPC puede ser un elemento de pantalla.
+- Si algo no se puede hacer en 3D real con calidad, se dice y se deja pendiente; **no** se sustituye por una imagen ni por un apaño barato.
+- Prueba obligatoria de cada tarea: girar la cámara 360° y caminar alrededor de lo creado; si desde algún ángulo se ve plano, como una imagen o como un cartel, está mal y hay que rehacerlo en 3D.
+
 ## La verdad en una frase
 
 Nina tiene razón: eso **no está en el juego**. El código promete personajes humanos con diálogos y un mundo abierto 1600×1600, pero los NPC nacen **anclados como estatuas**, no existe ni una línea de movimiento ni de rutina por facción, solo hay **8 NPC** para 8 lugares separados por cientos de studs, y los asentamientos son unas decenas de piezas de bloque sobre mesetas planas. En pantalla: estatuas en un desierto enorme y vacío.
@@ -46,31 +57,43 @@ En `src/server/NPCServidor.luau`:
 ## Prompts exactos para Antigravity (pegar uno a uno, probar entre cada uno)
 
 ### Prompt 1 — Inventario sin tocar nada
+
+> **Regla 3D (obligatoria en este prompt):** todo lo que crees o arregles debe ser 3D real en el mundo (meshes/parts con volumen, materiales, luces). Prohibido imágenes superpuestas, billboards/carteles planos, fondos planos, HUD disfrazado de mundo y soluciones cutres o baratas. El HUD es solo interfaz; mundo y NPC, siempre 3D. Al probar, gira la cámara 360°: si algo se ve plano desde algún ángulo, está mal.
 ```
 En RobloxVR/Dune/roblox, lee src/server/NPCServidor.luau, ArrakisWorld.luau, ArrakisAsentamientos.luau, init.server.luau y src/shared/Config.luau. No modifiques nada. Dime: cuántos NPC se crean, si están anclados, si existe algún MoveTo/Pathfinding/rutina, y qué piezas construye cada asentamiento. Responde con archivo y línea.
 ```
 
 ### Prompt 2 — NPC que caminan (solo movimiento, sin rutinas aún)
+
+> **Regla 3D (obligatoria en este prompt):** todo lo que crees o arregles debe ser 3D real en el mundo (meshes/parts con volumen, materiales, luces). Prohibido imágenes superpuestas, billboards/carteles planos, fondos planos, HUD disfrazado de mundo y soluciones cutres o baratas. El HUD es solo interfaz; mundo y NPC, siempre 3D. Al probar, gira la cámara 360°: si algo se ve plano desde algún ángulo, está mal.
 ```
 En src/server/NPCServidor.luau: los NPC nacen Anchored=true (líneas ~300 y ~384) y por eso no se mueven. Corrige solo esto: piezas del NPC sin anclar, HumanoidRootPart CanCollide=false, arma/capa/insignia/ojos soldados con WeldConstraint a mano/torso/cabeza y CanQuery=false, CanTouch=false. Añade a cada NPC 3 puntos de patrulla alrededor de su lugar (desplazamientos en su definición) y un bucle con Humanoid:MoveTo, WalkSpeed 10, pausa de 3-6 s al llegar y giro hacia el siguiente punto. Si MoveToFinished no llega en 8 s, salta y pasa al siguiente punto. No cambies diálogos, trajes ni misiones. Prueba: en Play, Paul y Stilgar deben caminar y su capa y arma moverse con ellos.
 ```
 
 ### Prompt 3 — Rutinas por facción
+
+> **Regla 3D (obligatoria en este prompt):** todo lo que crees o arregles debe ser 3D real en el mundo (meshes/parts con volumen, materiales, luces). Prohibido imágenes superpuestas, billboards/carteles planos, fondos planos, HUD disfrazado de mundo y soluciones cutres o baratas. El HUD es solo interfaz; mundo y NPC, siempre 3D. Al probar, gira la cámara 360°: si algo se ve plano desde algún ángulo, está mal.
 ```
 Añade campo rutina a cada NPC de LISTA_NPC en NPCServidor.luau y ejecútala: Fremen patrulla/vigía/cosecha de especia con pausa agachado junto a un brillo de especia; Atreides guardia de plaza y oficial palacio-puerto; Harkonnen patrulla de Carthag y obrero que va y viene de la fundición; Duncan entre ornitópteros; Liet-Kynes entre refugios. Cada rutina es una lista de paradas {posicion, esperaSegundos, accion} reutilizando el movimiento del paso anterior. Sin animaciones externas: usa pausas, giros y agacharse bajando el HumanoidRootPart no; si no hay animación, quédate quieto mirando el punto de trabajo. No rompas el diálogo con ProximityPrompt.
 ```
 
 ### Prompt 4 — Población ambiental hasta 29
+
+> **Regla 3D (obligatoria en este prompt):** todo lo que crees o arregles debe ser 3D real en el mundo (meshes/parts con volumen, materiales, luces). Prohibido imágenes superpuestas, billboards/carteles planos, fondos planos, HUD disfrazado de mundo y soluciones cutres o baratas. El HUD es solo interfaz; mundo y NPC, siempre 3D. Al probar, gira la cámara 360°: si algo se ve plano desde algún ángulo, está mal.
 ```
 Crea NPC de fondo reutilizando plantillas y trajes de NPCServidor: 4 guardias/obrero en Arrakeen, 4 fremen en Sietch Tabr, 4 harkonnen en Carthag, 2 en Zona de Aterrizaje, 2 en Campos de Especia, 2 en Refugios, sin pasar Config.MaxNPC=29 contando los 8 con nombre. Nombres genéricos por facción, sin diálogo de misión, con patrullas cortas de su rutina. Si baja el rendimiento en Studio, reduce primero los de lugares lejanos al spawn.
 ```
 
 ### Prompt 5 — Asentamientos no vacíos
+
+> **Regla 3D (obligatoria en este prompt):** todo lo que crees o arregles debe ser 3D real en el mundo (meshes/parts con volumen, materiales, luces). Prohibido imágenes superpuestas, billboards/carteles planos, fondos planos, HUD disfrazado de mundo y soluciones cutres o baratas. El HUD es solo interfaz; mundo y NPC, siempre 3D. Al probar, gira la cámara 360°: si algo se ve plano desde algún ángulo, está mal.
 ```
 En ArrakisAsentamientos.luau añade props por código en cada asentamiento sin modelos externos: cajas, barriles, tiendas de campaña, rocas, restos metálicos, carteles de facción, caminos de losas entre edificios y faroles ya existentes reutilizados. Mínimo 25 props por asentamiento principal, todos Anchored, CanCollide solo en los grandes. Añade scatter de rocas y arbustos secos entre asentamientos usando alturaTerrenoEn de ArrakisWorld, máximo 300 piezas en todo el mapa. Objetivo: desde el spawn de Arrakeen se ve actividad y objetos, no una losa vacía.
 ```
 
 ### Prompt 6 — Verificación en normal
+
+> **Regla 3D (obligatoria en este prompt):** todo lo que crees o arregles debe ser 3D real en el mundo (meshes/parts con volumen, materiales, luces). Prohibido imágenes superpuestas, billboards/carteles planos, fondos planos, HUD disfrazado de mundo y soluciones cutres o baratas. El HUD es solo interfaz; mundo y NPC, siempre 3D. Al probar, gira la cámara 360°: si algo se ve plano desde algún ángulo, está mal.
 ```
 Sin tocar Quest/VR: dime cómo probar en Roblox Studio en modo normal que (1) los NPC caminan con capa y arma soldadas, (2) cada facción hace su rutina, (3) hablar con un NPC en movimiento funciona, (4) la consola no da errores. Si algo falla, corrige solo eso y dime archivo y línea.
 ```
@@ -93,19 +116,27 @@ Trabajas solo en RobloxVR/Dune. Una sola tarea por prompt. No toques Marvel ni H
 
 ## Prompts mascaítos extra (uno a uno)
 ### Prompt 7 — Animación de andar
+
+> **Regla 3D (obligatoria en este prompt):** todo lo que crees o arregles debe ser 3D real en el mundo (meshes/parts con volumen, materiales, luces). Prohibido imágenes superpuestas, billboards/carteles planos, fondos planos, HUD disfrazado de mundo y soluciones cutres o baratas. El HUD es solo interfaz; mundo y NPC, siempre 3D. Al probar, gira la cámara 360°: si algo se ve plano desde algún ángulo, está mal.
 Archivo: NPCServidor. No tocar diálogos/trajes/misiones.
 ```
 Añade animación de andar a NPC usando la animación por defecto del Humanoid si existe; si no, balanceo suave de brazos al moverse. Prueba normal: Paul camina y mueve brazos/piernas, al parar se queda quieto. Error: T-pose, se desliza sin mover piernas, consola roja.
 ```
 ### Prompt 8 — Trabajo visible por facción
+
+> **Regla 3D (obligatoria en este prompt):** todo lo que crees o arregles debe ser 3D real en el mundo (meshes/parts con volumen, materiales, luces). Prohibido imágenes superpuestas, billboards/carteles planos, fondos planos, HUD disfrazado de mundo y soluciones cutres o baratas. El HUD es solo interfaz; mundo y NPC, siempre 3D. Al probar, gira la cámara 360°: si algo se ve plano desde algún ángulo, está mal.
 ```
 Cada NPC en su parada de trabajo debe mirar su punto, esperar 5-10s y hacer gesto simple: cosechador agachado junto a especia, guardia mirando plaza, obrero junto a cajas, mecánico junto a ornitóptero. Sin animaciones externas. Prueba: en Sietch un Fremen cosecha, en Arrakeen un Atreides vigila, en Carthag un Harkonnen trabaja. Error: miran a la pared, atraviesan objetos, se quedan atascados.
 ```
 ### Prompt 9 — Anti-atasco y rendimiento
+
+> **Regla 3D (obligatoria en este prompt):** todo lo que crees o arregles debe ser 3D real en el mundo (meshes/parts con volumen, materiales, luces). Prohibido imágenes superpuestas, billboards/carteles planos, fondos planos, HUD disfrazado de mundo y soluciones cutres o baratas. El HUD es solo interfaz; mundo y NPC, siempre 3D. Al probar, gira la cámara 360°: si algo se ve plano desde algún ángulo, está mal.
 ```
 Si un NPC no llega en 8s, salta una vez y pasa al siguiente punto; máximo 29 NPC; NPC lejanos al jugador pausan su bucle. Prueba normal 5 minutos: ningún NPC atascado contra pared, consola sin errores, FPS estable. Error apuntar: nombre NPC, lugar y qué hacía.
 ```
 ### Prompt 10 — Checklist final normal (sin Quest)
+
+> **Regla 3D (obligatoria en este prompt):** todo lo que crees o arregles debe ser 3D real en el mundo (meshes/parts con volumen, materiales, luces). Prohibido imágenes superpuestas, billboards/carteles planos, fondos planos, HUD disfrazado de mundo y soluciones cutres o baratas. El HUD es solo interfaz; mundo y NPC, siempre 3D. Al probar, gira la cámara 360°: si algo se ve plano desde algún ángulo, está mal.
 ```
 Sin modificar código: checklist Play normal: spawn Arrakeen con vida visible, NPC caminando con capa/arma, hablar con NPC en movimiento, viajar a Sietch y Carthag y ver rutinas, consola limpia. Quest no se prueba. Dame resultado punto por punto.
 ```

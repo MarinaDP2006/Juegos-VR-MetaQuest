@@ -7,6 +7,17 @@ Quest 3: Nina no lo probará por ahora, quizá en otro momento o nunca. Priorida
 
 > La verdad hoy: el código promete un Arrakis vivo, pero en el juego los NPC no se mueven ni trabajan y el mundo se ve vacío. Eso es lo primero que hay que arreglar, antes que nada bonito.
 
+
+## ⚠️ REGLA OBLIGATORIA — TODO EN 3D REAL, NADA CUTRE NI BARATO
+
+**Todo está hecho en 3D de verdad dentro del mundo.** Sin excepciones:
+
+- Mundo, asentamientos, dunas, props, NPC, trajes, armas, vehículos y efectos: **objetos 3D reales** (meshes, Parts/WedgeParts con volumen, materiales PBR, luces y sombras reales), que se ven bien desde cualquier ángulo y al caminar alrededor.
+- **Prohibido**: imágenes superpuestas, billboards o carteles planos haciendo de objeto/personaje/fondo, fondos planos pintados, sprites, planos con textura fingiendo volumen, y cualquier solución cutre o barata que solo se vea bien desde una cámara.
+- **Prohibido** disfrazar el mundo con HUD: el HUD es solo interfaz (misión, vida, zona, botones). Nada del mundo ni de los NPC puede ser un elemento de pantalla.
+- Si algo no se puede hacer en 3D real con calidad, se dice y se deja pendiente; **no** se sustituye por una imagen ni por un apaño barato.
+- Prueba obligatoria de cada tarea: girar la cámara 360° y caminar alrededor de lo creado; si desde algún ángulo se ve plano, como una imagen o como un cartel, está mal y hay que rehacerlo en 3D.
+
 ## 1. Objetivo visual (referencia: The Dune Universe, Roblox)
 
 Reel de referencia visto: https://www.instagram.com/reel/De3niSDhhYl/ — The Dune Universe en Roblox.
@@ -113,51 +124,71 @@ Si Antigravity quiere tocar muchos archivos de golpe, decirle que pare: una tare
 Fue generar todo de golpe lo que dejó código que promete vida que en juego no existe.
 
 ### Prompt 1 — Inventario sin tocar nada
+
+> **Regla 3D (obligatoria en este prompt):** todo lo que crees o arregles debe ser 3D real en el mundo (meshes/parts con volumen, materiales, luces). Prohibido imágenes superpuestas, billboards/carteles planos, fondos planos, HUD disfrazado de mundo y soluciones cutres o baratas. El HUD es solo interfaz; mundo y NPC, siempre 3D. Al probar, gira la cámara 360°: si algo se ve plano desde algún ángulo, está mal.
 ```
 En RobloxVR/Dune/roblox, lee src/server/NPCServidor.luau, ArrakisWorld.luau, ArrakisAsentamientos.luau, init.server.luau y src/shared/Config.luau. No modifiques nada. Dime: cuántos NPC se crean, si están anclados, si existe algún MoveTo/Pathfinding/rutina, y qué piezas construye cada asentamiento. Responde con archivo y línea. Hoy solo Dune.
 ```
 
 ### Prompt 2 — NPC que caminan
+
+> **Regla 3D (obligatoria en este prompt):** todo lo que crees o arregles debe ser 3D real en el mundo (meshes/parts con volumen, materiales, luces). Prohibido imágenes superpuestas, billboards/carteles planos, fondos planos, HUD disfrazado de mundo y soluciones cutres o baratas. El HUD es solo interfaz; mundo y NPC, siempre 3D. Al probar, gira la cámara 360°: si algo se ve plano desde algún ángulo, está mal.
 ```
 En src/server/NPCServidor.luau: los NPC nacen Anchored=true (líneas ~300 y ~384) y por eso no se mueven. Corrige solo esto: piezas del NPC sin anclar, HumanoidRootPart CanCollide=false, arma/capa/insignia/ojos soldados con WeldConstraint a mano/torso/cabeza y CanQuery=false, CanTouch=false. Añade a cada NPC 3 puntos de patrulla alrededor de su lugar y un bucle con Humanoid:MoveTo, WalkSpeed 10, pausa de 3-6 s al llegar y giro hacia el siguiente punto. Si MoveToFinished no llega en 8 s, salta y pasa al siguiente punto. No cambies diálogos, trajes ni misiones. Prueba: en Play, Paul y Stilgar deben caminar y su capa y arma moverse con ellos.
 ```
 
 ### Prompt 3 — Rutinas por facción
+
+> **Regla 3D (obligatoria en este prompt):** todo lo que crees o arregles debe ser 3D real en el mundo (meshes/parts con volumen, materiales, luces). Prohibido imágenes superpuestas, billboards/carteles planos, fondos planos, HUD disfrazado de mundo y soluciones cutres o baratas. El HUD es solo interfaz; mundo y NPC, siempre 3D. Al probar, gira la cámara 360°: si algo se ve plano desde algún ángulo, está mal.
 ```
 Añade campo rutina a cada NPC de LISTA_NPC en NPCServidor.luau y ejecútala: Fremen patrulla/vigía/cosecha de especia con pausa junto a un brillo de especia; Atreides guardia de plaza y oficial palacio-puerto; Harkonnen patrulla de Carthag y obrero que va y viene de la fundición; Duncan entre ornitópteros; Liet-Kynes entre refugios. Cada rutina es una lista de paradas {posicion, esperaSegundos, accion} reutilizando el movimiento anterior. Sin animaciones externas: pausas, giros y quedarse mirando el punto de trabajo. No rompas el diálogo con ProximityPrompt.
 ```
 
 ### Prompt 4 — Población ambiental hasta 29
+
+> **Regla 3D (obligatoria en este prompt):** todo lo que crees o arregles debe ser 3D real en el mundo (meshes/parts con volumen, materiales, luces). Prohibido imágenes superpuestas, billboards/carteles planos, fondos planos, HUD disfrazado de mundo y soluciones cutres o baratas. El HUD es solo interfaz; mundo y NPC, siempre 3D. Al probar, gira la cámara 360°: si algo se ve plano desde algún ángulo, está mal.
 ```
 Crea NPC de fondo reutilizando plantillas y trajes de NPCServidor: 4 guardias/obrero en Arrakeen, 4 fremen en Sietch Tabr, 4 harkonnen en Carthag, 2 en Zona de Aterrizaje, 2 en Campos de Especia, 2 en Refugios, sin pasar Config.MaxNPC=29 contando los 8 con nombre. Nombres genéricos por facción, sin diálogo de misión, con patrullas cortas de su rutina. Si baja el rendimiento en Studio, reduce primero los de lugares lejanos al spawn.
 ```
 
 ### Prompt 5 — Asentamientos no vacíos
+
+> **Regla 3D (obligatoria en este prompt):** todo lo que crees o arregles debe ser 3D real en el mundo (meshes/parts con volumen, materiales, luces). Prohibido imágenes superpuestas, billboards/carteles planos, fondos planos, HUD disfrazado de mundo y soluciones cutres o baratas. El HUD es solo interfaz; mundo y NPC, siempre 3D. Al probar, gira la cámara 360°: si algo se ve plano desde algún ángulo, está mal.
 ```
 En ArrakisAsentamientos.luau añade props por código en cada asentamiento sin modelos externos: cajas, barriles, tiendas de campaña, rocas, restos metálicos, carteles de facción, caminos de losas entre edificios y faroles reutilizados. Mínimo 25 props por asentamiento principal, todos Anchored, CanCollide solo en los grandes. Añade scatter de rocas y arbustos secos entre asentamientos usando alturaTerrenoEn de ArrakisWorld, máximo 300 piezas en todo el mapa. Objetivo: desde el spawn de Arrakeen se ve actividad y objetos, no una losa vacía.
 ```
 
 ### Prompt 6 — Traje NPC que no se tiñe
+
+> **Regla 3D (obligatoria en este prompt):** todo lo que crees o arregles debe ser 3D real en el mundo (meshes/parts con volumen, materiales, luces). Prohibido imágenes superpuestas, billboards/carteles planos, fondos planos, HUD disfrazado de mundo y soluciones cutres o baratas. El HUD es solo interfaz; mundo y NPC, siempre 3D. Al probar, gira la cámara 360°: si algo se ve plano desde algún ángulo, está mal.
 ```
 En NPCServidor.luau, corrige solo esto: el recolor y borrado de Shirt/Pants/SurfaceAppearance solo se aplica a PersonajeHombreRthro. Haz que se aplique también a SoldadoRthro y PersonajeMujerR15, conservando pelo y rostro. Tiñe solo accesorios de pelo. No cambies nombres de remotes ni otros archivos. Al terminar dime archivo, líneas cambiadas y cómo probarlo en Studio.
 ```
 
 ### Prompt 7 — Traje del jugador visible y geometría
+
+> **Regla 3D (obligatoria en este prompt):** todo lo que crees o arregles debe ser 3D real en el mundo (meshes/parts con volumen, materiales, luces). Prohibido imágenes superpuestas, billboards/carteles planos, fondos planos, HUD disfrazado de mundo y soluciones cutres o baratas. El HUD es solo interfaz; mundo y NPC, siempre 3D. Al probar, gira la cámara 360°: si algo se ve plano desde algún ángulo, está mal.
 ```
 En VestuarioServidor.luau y NPCServidor.luau, corrige solo el traje: al aplicar, destruye Shirt/Pants/ShirtGraphic antes de pintar BodyColors y reaplica tras CharacterAppearanceLoaded además del delay de 0,4 s. Capa Size 1.55x2.2x0.06 offset (0,-0.55,0.78), mochila en z 0,52 por delante de la capa, insignia z=-(UpperTorso.Size.Z/2+0.05), ojos z=-(Head.Size.Z/2+0.03). En soldarPieza añade CanQuery=false y CanTouch=false. Quita la PointLight por jugador, deja Neon con transparencia, y nombra los ojos OjoIbadIzq/OjoIbadDer.
 ```
 
 ### Prompt 8 — Realismo visual tipo The Dune Universe
+
+> **Regla 3D (obligatoria en este prompt):** todo lo que crees o arregles debe ser 3D real en el mundo (meshes/parts con volumen, materiales, luces). Prohibido imágenes superpuestas, billboards/carteles planos, fondos planos, HUD disfrazado de mundo y soluciones cutres o baratas. El HUD es solo interfaz; mundo y NPC, siempre 3D. Al probar, gira la cámara 360°: si algo se ve plano desde algún ángulo, está mal.
 ```
 Sin tocar NPC ni misiones: mejora solo el aspecto de Dune hacia mundo cinematográfico tipo The Dune Universe de Roblox. Future lighting, Atmosphere con niebla cálida, sol bajo, dunas con relieve orgánico y rocas con textura, tormenta de arena anaranjada periódica que reduzca visibilidad y avise en HUD. Nada blocky en el entorno. Dime qué archivos tocas y cómo probarlo en modo normal.
 ```
 
 ### Prompt 9 — Música
+
+> **Regla 3D (obligatoria en este prompt):** todo lo que crees o arregles debe ser 3D real en el mundo (meshes/parts con volumen, materiales, luces). Prohibido imágenes superpuestas, billboards/carteles planos, fondos planos, HUD disfrazado de mundo y soluciones cutres o baratas. El HUD es solo interfaz; mundo y NPC, siempre 3D. Al probar, gira la cámara 360°: si algo se ve plano desde algún ángulo, está mal.
 ```
 En Dune, dime exactamente dónde pegar el AssetId de la música subida a Creator Hub en Config.luau y qué escribir en assets/CREDITOS_MUSICA.md. No subas audio ni uses enlaces de YouTube en el juego.
 ```
 
 ### Prompt 10 — Verificación en normal y campaña
+
+> **Regla 3D (obligatoria en este prompt):** todo lo que crees o arregles debe ser 3D real en el mundo (meshes/parts con volumen, materiales, luces). Prohibido imágenes superpuestas, billboards/carteles planos, fondos planos, HUD disfrazado de mundo y soluciones cutres o baratas. El HUD es solo interfaz; mundo y NPC, siempre 3D. Al probar, gira la cámara 360°: si algo se ve plano desde algún ángulo, está mal.
 ```
 Sin tocar Quest/VR: dame una checklist para jugar las 10 misiones de Dune en modo normal, misión a misión, con qué debe pasar en cada una según Misiones.luau, y cómo comprobar que los NPC caminan con capa y arma soldadas, cada facción hace su rutina, hablar con un NPC en movimiento funciona y la consola no da errores. Si algo falla, corrige solo eso y dime archivo y línea.
 ```
