@@ -5,7 +5,7 @@
 - 25 Robux: herramienta u objeto util, ropa, accesorio.
 - 50 Robux: zona extra pequena, vehiculo/montura especial, heroe/faccion variante.
 - 100 Robux: pack grande, lugar extra, objeto legendario cosmetico.
-Reglas: con Robux se desbloquean mejoras (equipo, guantes, poderes, mejoras de dragon en HTTYD); las misiones nunca se pagan. Lo de pago es mejora,
+Reglas: con Robux se desbloquean mejoras (equipo, guantes, poderes…); las misiones nunca se pagan. Lo de pago es mejora,
 cosmetico, comodidad o extra. Precios en Developer Products / Game Passes
 creados en Creator Dashboard, IDs en src/shared/Config.luau de cada juego.
 Nunca vender fuera de Roblox ni prometer Robux gratis.
