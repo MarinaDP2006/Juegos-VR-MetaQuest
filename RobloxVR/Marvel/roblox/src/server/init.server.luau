@@ -17,13 +17,31 @@ remotes.Parent = Shared
 require(script.TVAWorld).build()
 local NY = require(script.NewYorkWorld)
 NY.build()
+local Wakanda = require(script.WakandaWorld)
+Wakanda.build()
+local NuevoAsgard = require(script.NuevoAsgardWorld)
+NuevoAsgard.build()
 require(script.GrabServer).start(remotes)
 require(script.ProgressServer).start(remotes)
 
-require(script.Travel).start({
+local Travel = require(script.Travel)
+Travel.start({
 	tva = CFrame.lookAt(Vector3.new(0, 4, -38), Vector3.new(0, 4, 0)),
 	nuevayork = NY.SPAWN,
+	wakanda = Wakanda.SPAWN,
+	nuevoasgard = NuevoAsgard.SPAWN,
 })
+-- Portal a Wakanda en la sala de la TVA, a la izquierda del principal, salvo
+-- que ya haya uno colocado a mano en el lugar.
+if not Travel.hayPortal("wakanda") then
+	local tva = workspace:FindFirstChild("TVA") or workspace
+	Travel.portal(tva, CFrame.lookAt(Vector3.new(-30, 0, -50), Vector3.new(-30, 0, 0)), "wakanda")
+end
+-- Portal a Nuevo Asgard, a la derecha del principal (simétrico al de Wakanda)
+if not Travel.hayPortal("nuevoasgard") then
+	local tva = workspace:FindFirstChild("TVA") or workspace
+	Travel.portal(tva, CFrame.lookAt(Vector3.new(30, 0, -50), Vector3.new(30, 0, 0)), "nuevoasgard")
+end
 require(script.Traffic).start(NY, 10)
 
 -- Taxis conducibles: quien se sienta al volante simula su física (sin retardo)

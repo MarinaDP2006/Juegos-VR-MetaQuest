@@ -17,6 +17,7 @@ local SaveResult = Remotes:WaitForChild("SaveResult") :: RemoteEvent
 local Hands = require(script:WaitForChild("Hands"))
 local TemPad = require(script:WaitForChild("TemPad"))
 local Driving = require(script:WaitForChild("Driving"))
+local Ambiente = require(script:WaitForChild("Ambiente"))
 
 local player = Players.LocalPlayer
 player.CameraMode = Enum.CameraMode.LockFirstPerson
@@ -39,6 +40,7 @@ end
 
 local hands = Hands.new()
 Driving.start(Hands.rumble)
+Ambiente.start() -- cielo y luz según la zona (TVA, Nueva York, Wakanda)
 local tempad = TemPad.new(hands.folder)
 
 local function refreshHero()
