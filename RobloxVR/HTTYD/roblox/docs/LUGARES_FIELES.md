@@ -6,4 +6,4 @@ Referencia: peliculas animadas Como entrenar a tu dragon, no live-action.
 - Isla Melodia: valles, cascadas, costa rocosa, arco natural.
 - Isla de los Dragones: columnas de basalto, cuevas, costa volcanica.
 Viaje entre islas en barco o dragon. Ambiente: Feroe e Irlanda del Norte,
-ciclo dia/noche en Berk, robots vikingos, dragones como criaturas.
+ciclo dia/noche en Berk, vikingos semi-realistas (personas), dragones como criaturas.
