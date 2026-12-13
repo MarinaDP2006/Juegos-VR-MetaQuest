@@ -1,6 +1,6 @@
 # Juegos VR · Meta Quest — Roblox
 
-Tres experiencias Roblox Studio VR para Meta Quest 3: Marvel (fiel al UCM),
+Tres experiencias Roblox Studio, para Roblox normal y para VR en Meta Quest 3: Marvel (fiel al UCM),
 Dune (fiel a Villeneuve) y HTTYD (fiel a la animacion).
 
 ## Estructura

@@ -1,6 +1,6 @@
 # Skill Friday — Juegos VR Roblox
 
-**Papel:** Diseño, ambiente y coordinación (Muse de Meta).
+**Papel:** Diseño, entorno, coordinación y revisión de modelos de la Tienda de creadores (Muse de Meta).
 
 ## Qué hace
 - Diseño de lugares y ambiente: luz, `Atmosphere`, niebla, sonido espacial, escala.
@@ -9,10 +9,10 @@
 - Física y sensación VR (cómo se siente coger, tocar, moverse), sin copiar juegos existentes.
 
 ## Reglas comunes
-- Solo Roblox Studio VR para Meta Quest 3. Sin Unity, sin APK, sin tienda de Meta.
+- Solo Roblox Studio. Cada juego funciona en Roblox normal (ratón y teclado, sin visor) y en VR con Meta Quest 3. Sin Unity, sin APK, sin tienda de Meta.
 - Un juego cada vez, en este orden: **Marvel → Dune → HTTYD**. Ahora: **Marvel**.
-- Tareas pequeñas: un lugar o un sistema; se prueba en Studio y en Quest 3 antes de seguir.
-- Realista, nada de cuadritos: mallas PBR, `Lighting.Technology = Future`, `Atmosphere`, escala real.
+- Tareas pequeñas: un lugar o un sistema; se prueba en Studio (modo normal y VR) y en Quest 3 antes de seguir.
+- Semi-realista, nada de bloques: mallas PBR, `Lighting.Technology = Future`, `Atmosphere`, escala real.
 - Modelos de la Tienda de creadores **revisados**: borrar todo `Script`/`LocalScript`/`ModuleScript` que traigan antes de usarlos. Anotar autor en `roblox/assets/tienda-creadores/CREDITOS.md`.
 - Código Luau en `RobloxVR/<Juego>/roblox/src` (client, server, shared), estructura Rojo.
 - Menos de 30 NPC por juego; 10 a 15 misiones por campaña; diálogos escritos (sin IA generativa en el juego).
