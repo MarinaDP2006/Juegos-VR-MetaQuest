@@ -11,7 +11,8 @@
 - ServerScriptService: src/server (guardado, NPC, misiones)
 - StarterPlayerScripts: src/client (manos VR, agarre, movimiento)
 - ReplicatedStorage: src/shared (Config, datos de misiones)
-- Workspace/Lugares: Arrakeen, SietchTabr, Canyones, MarDeDunas, CamposEspecia, InstalacionesHarkonnen, Refugios, ZonaAterrizaje
+- Workspace/Lugares: Arrakeen, SietchTabr, Canyones, MarDeDunas, CamposEspecia, InstalacionesHarkonnen, Refugios, ZonaAterrizaje. El servidor los genera desde `src/server/ArrakisWorld.luau`.
+- El terreno y los hitos actuales son una base jugable generada en Luau; sustituir/acabar los hitos con MeshParts PBR revisados cuando haya modelos aprobados.
 - ServerStorage/Modelos: modelos de la tienda de creadores revisados
 - ReplicatedStorage/Mallas: MeshParts con SurfaceAppearance PBR
 
@@ -20,9 +21,9 @@ Busca modelos realistas, revisa que no traigan scripts desconocidos,
 quita scripts sospechosos, deja solo mallas/materiales y anota autor en assets/tienda-creadores/CREDITOS.md.
 Estilo buscado: First Hand, robots vestidos de personaje, desierto cinematografico.
 
-## 4. Probar en Quest 3
-Publica privado, abre Roblox en las Quest 3, entra a tu experiencia.
-Sin modo desarrollador, sin APK, sin tienda de Meta.
+## 4. Pruebas durante el desarrollo
+Prueba cada paso en Roblox Studio con Play y revisa la consola de salida.
+La prueba en Quest 3 se hara cuando el juego este terminado.
 
 ## 5. Orden de trabajo
 1) Un lugar jugable. 2) Manos y agarre. 3) Un NPC. 4) Una mision.

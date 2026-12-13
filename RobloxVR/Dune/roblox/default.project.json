@@ -2,16 +2,42 @@
   "name": "Dune Experience VR",
   "tree": {
     "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Dune": {
+        "$path": "src/shared"
+      },
+      "Mallas": {
+        "$className": "Folder"
+      }
+    },
+    "ServerStorage": {
+      "Modelos": {
+        "$className": "Folder"
+      }
+    },
     "ServerScriptService": {
-      "$path": "src/server"
+      "DuneServer": {
+        "$path": "src/server"
+      }
     },
     "StarterPlayer": {
       "StarterPlayerScripts": {
-        "$path": "src/client"
+        "DuneClient": {
+          "$path": "src/client"
+        }
       }
     },
-    "ReplicatedStorage": {
-      "$path": "src/shared"
+    "Lighting": {
+      "$properties": {
+        "Technology": {
+          "Enum": 3
+        }
+      }
+    },
+    "Workspace": {
+      "$properties": {
+        "StreamingEnabled": true
+      }
     }
   }
 }
