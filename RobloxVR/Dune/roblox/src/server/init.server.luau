@@ -1,4 +1,4 @@
--- Arranque del servidor de Dune Experience VR: remotos, Arrakis, agarre, guardado, NPC, campana y desierto.
+-- Arranque del servidor de Dune Experience VR: remotos, Arrakis (naves e interiores), agarre, tienda, guardado, NPC, campana y desierto.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -19,6 +19,8 @@ for _, nombre in {
 	"NotificacionDune",
 	"AlertaGusano",
 	"ViajarOrnitoptero",
+	"ViajarMapa",
+	"AccionTienda",
 } do
 	local remoto = Instance.new("RemoteEvent")
 	remoto.Name = nombre
@@ -30,17 +32,21 @@ local ArrakisWorld = require(script:WaitForChild("ArrakisWorld"))
 local AgarreServidor = require(script:WaitForChild("AgarreServidor"))
 local GuardadoServidor = require(script:WaitForChild("GuardadoServidor"))
 local CampanaServidor = require(script:WaitForChild("CampanaServidor"))
+local TiendaServidor = require(script:WaitForChild("TiendaServidor"))
 local NPCServidor = require(script:WaitForChild("NPCServidor"))
 local DesiertoServidor = require(script:WaitForChild("DesiertoServidor"))
 
 ArrakisWorld.build()
-GuardadoServidor.start(remotes)
+GuardadoServidor.start(remotes, ArrakisWorld)
 CampanaServidor.start(remotes, GuardadoServidor)
+TiendaServidor.start(remotes, GuardadoServidor)
+DesiertoServidor.start(remotes, ArrakisWorld, CampanaServidor, GuardadoServidor)
 AgarreServidor.start(remotes, function(jugador, objeto)
 	CampanaServidor.registrarAgarre(jugador, objeto)
+end, function(jugador)
+	DesiertoServidor.activarMartilleadorPorJugador(jugador)
 end)
 NPCServidor.start(remotes, CampanaServidor)
-DesiertoServidor.start(remotes, ArrakisWorld, CampanaServidor, GuardadoServidor)
 
 Players.CharacterAutoLoads = true
-print("[Dune] Arrakis, manos/agarre, NPC, campana y guardado listos.")
+print("[Dune] Arrakis completo (interiores, naves, facciones, tienda, NPC, campana y guardado) listo.")

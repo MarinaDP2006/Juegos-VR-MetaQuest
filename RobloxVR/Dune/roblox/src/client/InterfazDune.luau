@@ -1,21 +1,73 @@
--- Interfaz ligera de Dune: lugar actual, faccion, campana, dialogos NPC, alerta de gusano y guardado.
+-- Interfaz cinematografica de Dune: tipografia estilizada, vistas 3D, mapa interactivo con teletransporte, tienda y ajustes.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local VRService = game:GetService("VRService")
 
 local Shared = ReplicatedStorage:WaitForChild("Dune")
 local Config = require(Shared:WaitForChild("Config"))
+local PreciosRobux = require(Shared:WaitForChild("PreciosRobux"))
 local Remotes = Shared:WaitForChild("Remotes")
+local Vistas3D = require(script.Parent:WaitForChild("Vistas3D"))
 
 local InterfazDune = {}
 
+-- Tipografias cinematograficas (estilo Dune)
+local FUENTE_TITULO = Enum.Font.Michroma
+local FUENTE_CUERPO = Enum.Font.Jura
+
+local COLOR_FONDO = Color3.fromRGB(20, 16, 12)
+local COLOR_TARJETA = Color3.fromRGB(32, 26, 20)
+local COLOR_BORDE = Color3.fromRGB(168, 126, 72)
+local COLOR_ORO = Color3.fromRGB(242, 208, 146)
+local COLOR_TEXTO = Color3.fromRGB(244, 236, 222)
+local COLOR_SUBTEXTO = Color3.fromRGB(198, 184, 160)
+
+local COLOR_FACCION_MAPA = {
+	Atreides = Color3.fromRGB(72, 132, 94),
+	Fremen = Color3.fromRGB(214, 158, 76),
+	Harkonnen = Color3.fromRGB(178, 74, 58),
+	Neutral = Color3.fromRGB(146, 122, 88),
+}
+
 local function redondear(inst: Instance, radio: number)
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, radio)
-	corner.Parent = inst
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, radio)
+	c.Parent = inst
 end
 
-function InterfazDune.start(manos: any, alCambiarModoVR: ((boolean) -> ())?)
+local function borde(inst: Instance, color: Color3?, grosor: number?, transp: number?)
+	local s = Instance.new("UIStroke")
+	s.Color = color or COLOR_BORDE
+	s.Thickness = grosor or 1.2
+	s.Transparency = transp or 0.38
+	s.Parent = inst
+end
+
+local function degradado(inst: Instance, arriba: Color3, abajo: Color3)
+	local g = Instance.new("UIGradient")
+	g.Rotation = 90
+	g.Color = ColorSequence.new(arriba, abajo)
+	g.Parent = inst
+end
+
+local function crearBoton(padre: Instance, nombre: string, texto: string, tamano: UDim2, colorFondo: Color3, orden: number?): TextButton
+	local b = Instance.new("TextButton")
+	b.Name = nombre
+	b.Size = tamano
+	b.BackgroundColor3 = colorFondo
+	b.TextColor3 = Color3.fromRGB(255, 246, 230)
+	b.Font = FUENTE_CUERPO
+	b.TextSize = 14
+	b.Text = texto
+	b.AutoButtonColor = true
+	if orden then
+		b.LayoutOrder = orden
+	end
+	b.Parent = padre
+	redondear(b, 8)
+	return b
+end
+
+function InterfazDune.start(manos: any, opciones: { esRobloxVR: boolean, alCambiarModoVR: (boolean) -> (), alCambiarVolumen: (number) -> () })
 	local jugador = Players.LocalPlayer
 	local playerGui = jugador:WaitForChild("PlayerGui")
 
@@ -24,117 +76,140 @@ function InterfazDune.start(manos: any, alCambiarModoVR: ((boolean) -> ())?)
 		existente:Destroy()
 	end
 
+	local elegirFaccionRemote = Remotes:WaitForChild("ElegirFaccion") :: RemoteEvent
+	local guardarPartidaRemote = Remotes:WaitForChild("GuardarPartida") :: RemoteEvent
+	local accionTiendaRemote = Remotes:WaitForChild("AccionTienda") :: RemoteEvent
+	local viajarMapaRemote = Remotes:WaitForChild("ViajarMapa") :: RemoteEvent
+	local estadoRemote = Remotes:WaitForChild("EstadoCampana") :: RemoteEvent
+	local dialogoRemote = Remotes:WaitForChild("DialogoNPC") :: RemoteEvent
+	local notificacionRemote = Remotes:WaitForChild("NotificacionDune") :: RemoteEvent
+	local alertaGusanoRemote = Remotes:WaitForChild("AlertaGusano") :: RemoteEvent
+	local resultadoGuardadoRemote = Remotes:WaitForChild("ResultadoGuardado") :: RemoteEvent
+	local pedirEstadoRemote = Remotes:WaitForChild("PedirEstado") :: RemoteEvent
+
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "InterfazDune"
 	gui.ResetOnSpawn = false
-	gui.DisplayOrder = 5
+	gui.DisplayOrder = 10
 	gui.Parent = playerGui
 
-	-- Panel superior izquierdo: lugar, mision actual, faccion y guardado
-	local panel = Instance.new("Frame")
-	panel.Name = "PanelEstado"
-	panel.Position = UDim2.fromOffset(14, 14)
-	panel.Size = VRService.VREnabled and UDim2.fromOffset(300, 148) or UDim2.fromOffset(340, 186)
-	panel.BackgroundColor3 = Color3.fromRGB(26, 22, 18)
-	panel.BackgroundTransparency = 0.22
-	panel.BorderSizePixel = 0
-	panel.Parent = gui
-	redondear(panel, 8)
+	local estadoActual: any = {
+		lugar = "Arrakeen",
+		faccion = "Atreides",
+		faccionConfirmada = false,
+		esVIP = false,
+		lugaresDescubiertos = { Arrakeen = true },
+		cosmeticosDesbloqueados = { luz_fremen_gratis = true },
+		cosmeticosEquipados = {},
+	}
+
+	-- =========================================================================
+	-- 1) HUD SUPERIOR IZQUIERDO: Zona actual, faccion y objetivo de campana
+	-- =========================================================================
+	local panelEstado = Instance.new("Frame")
+	panelEstado.Name = "PanelEstado"
+	panelEstado.Position = UDim2.fromOffset(14, 14)
+	panelEstado.Size = UDim2.fromOffset(355, 118)
+	panelEstado.BackgroundColor3 = COLOR_FONDO
+	panelEstado.BackgroundTransparency = 0.14
+	panelEstado.Parent = gui
+	redondear(panelEstado, 10)
+	borde(panelEstado, COLOR_ORO, 1.3, 0.4)
+	degradado(panelEstado, Color3.fromRGB(34, 26, 18), Color3.fromRGB(16, 13, 10))
 
 	local tituloLugar = Instance.new("TextLabel")
-	tituloLugar.Name = "LugarActual"
-	tituloLugar.Position = UDim2.fromOffset(12, 8)
-	tituloLugar.Size = UDim2.new(1, -24, 0, 24)
+	tituloLugar.Position = UDim2.fromOffset(14, 10)
+	tituloLugar.Size = UDim2.new(1, -124, 0, 24)
 	tituloLugar.BackgroundTransparency = 1
 	tituloLugar.TextXAlignment = Enum.TextXAlignment.Left
-	tituloLugar.Font = Enum.Font.GothamBold
-	tituloLugar.TextSize = 17
-	tituloLugar.TextColor3 = Color3.fromRGB(238, 206, 152)
-	tituloLugar.Text = "Arrakeen"
-	tituloLugar.Parent = panel
+	tituloLugar.Font = FUENTE_TITULO
+	tituloLugar.TextSize = 14
+	tituloLugar.TextColor3 = COLOR_ORO
+	tituloLugar.Text = "ARRAKEEN"
+	tituloLugar.Parent = panelEstado
+
+	local insigniaFaccion = Instance.new("TextLabel")
+	insigniaFaccion.AnchorPoint = Vector2.new(1, 0)
+	insigniaFaccion.Position = UDim2.new(1, -10, 0, 10)
+	insigniaFaccion.Size = UDim2.fromOffset(102, 22)
+	insigniaFaccion.BackgroundColor3 = Color3.fromRGB(64, 108, 82)
+	insigniaFaccion.Font = FUENTE_CUERPO
+	insigniaFaccion.TextSize = 12
+	insigniaFaccion.TextColor3 = Color3.new(1, 1, 1)
+	insigniaFaccion.Text = "ATREIDES"
+	insigniaFaccion.Parent = panelEstado
+	redondear(insigniaFaccion, 6)
+
+	local lineaSep = Instance.new("Frame")
+	lineaSep.Position = UDim2.fromOffset(14, 38)
+	lineaSep.Size = UDim2.new(1, -28, 0, 1)
+	lineaSep.BackgroundColor3 = COLOR_BORDE
+	lineaSep.BackgroundTransparency = 0.55
+	lineaSep.BorderSizePixel = 0
+	lineaSep.Parent = panelEstado
 
 	local textoMision = Instance.new("TextLabel")
-	textoMision.Name = "MisionActual"
-	textoMision.Position = UDim2.fromOffset(12, 34)
-	textoMision.Size = UDim2.new(1, -24, 0, 62)
+	textoMision.Position = UDim2.fromOffset(14, 44)
+	textoMision.Size = UDim2.new(1, -28, 0, 66)
 	textoMision.BackgroundTransparency = 1
 	textoMision.TextXAlignment = Enum.TextXAlignment.Left
 	textoMision.TextYAlignment = Enum.TextYAlignment.Top
 	textoMision.TextWrapped = true
-	textoMision.Font = Enum.Font.Gotham
-	textoMision.TextSize = 13
-	textoMision.TextColor3 = Color3.fromRGB(236, 230, 218)
-	textoMision.Text = "Cargando campana de Arrakis..."
-	textoMision.Parent = panel
+	textoMision.Font = FUENTE_CUERPO
+	textoMision.TextSize = 14
+	textoMision.TextColor3 = COLOR_TEXTO
+	textoMision.Text = "Elige tu faccion para comenzar en Arrakis."
+	textoMision.Parent = panelEstado
 
-	-- Botones de faccion (Fremen / Atreides / Harkonnen)
-	local filaFacciones = Instance.new("Frame")
-	filaFacciones.Name = "Facciones"
-	filaFacciones.Position = UDim2.fromOffset(12, 102)
-	filaFacciones.Size = UDim2.new(1, -24, 0, 28)
-	filaFacciones.BackgroundTransparency = 1
-	filaFacciones.Parent = panel
+	-- =========================================================================
+	-- 2) BARRA SUPERIOR DERECHA ORDENADA: Mapa | Tienda | Ajustes
+	-- =========================================================================
+	local barraSuperior = Instance.new("Frame")
+	barraSuperior.Name = "BarraSuperior"
+	barraSuperior.AnchorPoint = Vector2.new(1, 0)
+	barraSuperior.Position = UDim2.new(1, -14, 0, 14)
+	barraSuperior.Size = UDim2.fromOffset(336, 40)
+	barraSuperior.BackgroundTransparency = 1
+	barraSuperior.Parent = gui
 
-	local layoutFacciones = Instance.new("UIListLayout")
-	layoutFacciones.FillDirection = Enum.FillDirection.Horizontal
-	layoutFacciones.Padding = UDim.new(0, 6)
-	layoutFacciones.Parent = filaFacciones
+	local layoutBarra = Instance.new("UIListLayout")
+	layoutBarra.FillDirection = Enum.FillDirection.Horizontal
+	layoutBarra.HorizontalAlignment = Enum.HorizontalAlignment.Right
+	layoutBarra.SortOrder = Enum.SortOrder.LayoutOrder
+	layoutBarra.Padding = UDim.new(0, 8)
+	layoutBarra.Parent = barraSuperior
 
-	local elegirFaccionRemote = Remotes:WaitForChild("ElegirFaccion") :: RemoteEvent
-	local guardarPartidaRemote = Remotes:WaitForChild("GuardarPartida") :: RemoteEvent
-	local botonesFaccion: { [string]: TextButton } = {}
+	local btnMapa = crearBoton(barraSuperior, "BtnMapa", "MAPA", UDim2.fromOffset(102, 36), Color3.fromRGB(58, 48, 36), 1)
+	local btnTienda = crearBoton(barraSuperior, "BtnTienda", "TIENDA", UDim2.fromOffset(106, 36), Color3.fromRGB(148, 92, 46), 2)
+	local btnAjustes = crearBoton(barraSuperior, "BtnAjustes", "AJUSTES", UDim2.fromOffset(108, 36), Color3.fromRGB(42, 38, 34), 3)
+	btnMapa.Font = FUENTE_TITULO
+	btnMapa.TextSize = 11
+	btnTienda.Font = FUENTE_TITULO
+	btnTienda.TextSize = 11
+	btnAjustes.Font = FUENTE_TITULO
+	btnAjustes.TextSize = 11
+	borde(btnMapa, COLOR_ORO, 1.2, 0.45)
+	borde(btnTienda, COLOR_ORO, 1.2, 0.3)
+	borde(btnAjustes, COLOR_ORO, 1.2, 0.45)
 
-	for _, faccion in Config.Facciones do
-		local boton = Instance.new("TextButton")
-		boton.Name = "Btn" .. faccion.id
-		boton.Size = UDim2.new(0.32, 0, 1, 0)
-		boton.BackgroundColor3 = Color3.fromRGB(48, 42, 36)
-		boton.TextColor3 = Color3.fromRGB(240, 232, 214)
-		boton.Font = Enum.Font.GothamSemibold
-		boton.TextSize = 12
-		boton.Text = faccion.id
-		boton.Parent = filaFacciones
-		redondear(boton, 6)
-		boton.MouseButton1Click:Connect(function()
-			elegirFaccionRemote:FireServer(faccion.id)
-		end)
-		botonesFaccion[faccion.id] = boton
-	end
-
-	-- Boton de guardado manual (solo escritorio; en VR sigue funcionando con G o autoguardado)
-	if not VRService.VREnabled then
-		local botonGuardar = Instance.new("TextButton")
-		botonGuardar.Name = "GuardarPartida"
-		botonGuardar.Position = UDim2.fromOffset(12, 140)
-		botonGuardar.Size = UDim2.new(1, -24, 0, 32)
-		botonGuardar.BackgroundColor3 = Color3.fromRGB(134, 83, 49)
-		botonGuardar.TextColor3 = Color3.fromRGB(255, 246, 230)
-		botonGuardar.Font = Enum.Font.GothamBold
-		botonGuardar.TextSize = 13
-		botonGuardar.Text = "Guardar progreso (G)"
-		botonGuardar.Parent = panel
-		redondear(botonGuardar, 6)
-		botonGuardar.MouseButton1Click:Connect(function()
-			guardarPartidaRemote:FireServer()
-		end)
-	end
-
-	-- Barra superior central de ritmo/alerta de gusano en arena abierta
+	-- =========================================================================
+	-- 3) BARRA SUPERIOR CENTRAL: Ritmo en arena (Shai-Hulud)
+	-- =========================================================================
 	local barraGusano = Instance.new("Frame")
 	barraGusano.Name = "AlertaGusano"
 	barraGusano.AnchorPoint = Vector2.new(0.5, 0)
 	barraGusano.Position = UDim2.new(0.5, 0, 0, 14)
-	barraGusano.Size = UDim2.fromOffset(260, 34)
-	barraGusano.BackgroundColor3 = Color3.fromRGB(32, 24, 18)
-	barraGusano.BackgroundTransparency = 0.2
+	barraGusano.Size = UDim2.fromOffset(250, 32)
+	barraGusano.BackgroundColor3 = COLOR_FONDO
+	barraGusano.BackgroundTransparency = 0.16
 	barraGusano.Visible = false
 	barraGusano.Parent = gui
 	redondear(barraGusano, 8)
+	borde(barraGusano)
 
 	local rellenoGusano = Instance.new("Frame")
-	rellenoGusano.Name = "Relleno"
 	rellenoGusano.Size = UDim2.fromScale(0, 1)
-	rellenoGusano.BackgroundColor3 = Color3.fromRGB(220, 140, 48)
+	rellenoGusano.BackgroundColor3 = Color3.fromRGB(224, 142, 46)
 	rellenoGusano.BorderSizePixel = 0
 	rellenoGusano.Parent = barraGusano
 	redondear(rellenoGusano, 8)
@@ -142,169 +217,73 @@ function InterfazDune.start(manos: any, alCambiarModoVR: ((boolean) -> ())?)
 	local etiquetaGusano = Instance.new("TextLabel")
 	etiquetaGusano.Size = UDim2.fromScale(1, 1)
 	etiquetaGusano.BackgroundTransparency = 1
-	etiquetaGusano.Font = Enum.Font.GothamBold
-	etiquetaGusano.TextSize = 13
-	etiquetaGusano.TextColor3 = Color3.fromRGB(255, 244, 224)
+	etiquetaGusano.Font = FUENTE_CUERPO
+	etiquetaGusano.TextSize = 14
+	etiquetaGusano.TextColor3 = COLOR_TEXTO
 	etiquetaGusano.Text = "Ritmo en arena: 0%"
 	etiquetaGusano.ZIndex = 2
 	etiquetaGusano.Parent = barraGusano
 
-	-- Cuadro inferior de dialogos NPC y avisos de campana
+	-- =========================================================================
+	-- 4) DIALOGOS, AVISOS Y CONTROLES
+	-- =========================================================================
 	local cajaDialogo = Instance.new("Frame")
 	cajaDialogo.Name = "CajaDialogo"
 	cajaDialogo.AnchorPoint = Vector2.new(0.5, 1)
-	cajaDialogo.Position = UDim2.new(0.5, 0, 1, -24)
-	cajaDialogo.Size = UDim2.fromOffset(520, 112)
-	cajaDialogo.BackgroundColor3 = Color3.fromRGB(22, 18, 15)
-	cajaDialogo.BackgroundTransparency = 0.16
+	cajaDialogo.Position = UDim2.new(0.5, 0, 1, -46)
+	cajaDialogo.Size = UDim2.fromOffset(560, 110)
+	cajaDialogo.BackgroundColor3 = COLOR_FONDO
+	cajaDialogo.BackgroundTransparency = 0.1
 	cajaDialogo.Visible = false
 	cajaDialogo.Parent = gui
-	redondear(cajaDialogo, 10)
+	redondear(cajaDialogo, 12)
+	borde(cajaDialogo, COLOR_ORO, 1.4, 0.35)
 
 	local tituloDialogo = Instance.new("TextLabel")
-	tituloDialogo.Position = UDim2.fromOffset(14, 10)
-	tituloDialogo.Size = UDim2.new(1, -28, 0, 22)
+	tituloDialogo.Position = UDim2.fromOffset(16, 10)
+	tituloDialogo.Size = UDim2.new(1, -32, 0, 22)
 	tituloDialogo.BackgroundTransparency = 1
 	tituloDialogo.TextXAlignment = Enum.TextXAlignment.Left
-	tituloDialogo.Font = Enum.Font.GothamBold
-	tituloDialogo.TextSize = 15
-	tituloDialogo.TextColor3 = Color3.fromRGB(238, 198, 130)
+	tituloDialogo.Font = FUENTE_TITULO
+	tituloDialogo.TextSize = 13
+	tituloDialogo.TextColor3 = COLOR_ORO
 	tituloDialogo.Text = ""
 	tituloDialogo.Parent = cajaDialogo
 
 	local cuerpoDialogo = Instance.new("TextLabel")
-	cuerpoDialogo.Position = UDim2.fromOffset(14, 34)
-	cuerpoDialogo.Size = UDim2.new(1, -28, 1, -44)
+	cuerpoDialogo.Position = UDim2.fromOffset(16, 36)
+	cuerpoDialogo.Size = UDim2.new(1, -32, 1, -44)
 	cuerpoDialogo.BackgroundTransparency = 1
 	cuerpoDialogo.TextXAlignment = Enum.TextXAlignment.Left
 	cuerpoDialogo.TextYAlignment = Enum.TextYAlignment.Top
 	cuerpoDialogo.TextWrapped = true
-	cuerpoDialogo.Font = Enum.Font.Gotham
-	cuerpoDialogo.TextSize = 14
-	cuerpoDialogo.TextColor3 = Color3.fromRGB(242, 236, 226)
+	cuerpoDialogo.Font = FUENTE_CUERPO
+	cuerpoDialogo.TextSize = 15
+	cuerpoDialogo.TextColor3 = COLOR_TEXTO
 	cuerpoDialogo.Text = ""
 	cuerpoDialogo.Parent = cajaDialogo
 
-	-- Boton superior derecho de Ajustes (permite cambiar entre 3a persona y Modo VR)
-	local botonAjustes = Instance.new("TextButton")
-	botonAjustes.Name = "BotonAjustes"
-	botonAjustes.AnchorPoint = Vector2.new(1, 0)
-	botonAjustes.Position = UDim2.new(1, -14, 0, 14)
-	botonAjustes.Size = UDim2.fromOffset(118, 34)
-	botonAjustes.BackgroundColor3 = Color3.fromRGB(34, 28, 22)
-	botonAjustes.BackgroundTransparency = 0.16
-	botonAjustes.TextColor3 = Color3.fromRGB(242, 224, 190)
-	botonAjustes.Font = Enum.Font.GothamBold
-	botonAjustes.TextSize = 14
-	botonAjustes.Text = "Ajustes"
-	botonAjustes.Parent = gui
-	redondear(botonAjustes, 8)
-
-	local panelAjustes = Instance.new("Frame")
-	panelAjustes.Name = "PanelAjustes"
-	panelAjustes.AnchorPoint = Vector2.new(1, 0)
-	panelAjustes.Position = UDim2.new(1, -14, 0, 56)
-	panelAjustes.Size = UDim2.fromOffset(290, 196)
-	panelAjustes.BackgroundColor3 = Color3.fromRGB(24, 20, 16)
-	panelAjustes.BackgroundTransparency = 0.1
-	panelAjustes.Visible = false
-	panelAjustes.Parent = gui
-	redondear(panelAjustes, 10)
-
-	local tituloAjustes = Instance.new("TextLabel")
-	tituloAjustes.Position = UDim2.fromOffset(14, 10)
-	tituloAjustes.Size = UDim2.new(1, -28, 0, 24)
-	tituloAjustes.BackgroundTransparency = 1
-	tituloAjustes.TextXAlignment = Enum.TextXAlignment.Left
-	tituloAjustes.Font = Enum.Font.GothamBold
-	tituloAjustes.TextSize = 16
-	tituloAjustes.TextColor3 = Color3.fromRGB(238, 206, 152)
-	tituloAjustes.Text = "Ajustes de Dune"
-	tituloAjustes.Parent = panelAjustes
-
-	local infoVista = Instance.new("TextLabel")
-	infoVista.Position = UDim2.fromOffset(14, 38)
-	infoVista.Size = UDim2.new(1, -28, 0, 44)
-	infoVista.BackgroundTransparency = 1
-	infoVista.TextXAlignment = Enum.TextXAlignment.Left
-	infoVista.TextYAlignment = Enum.TextYAlignment.Top
-	infoVista.TextWrapped = true
-	infoVista.Font = Enum.Font.Gotham
-	infoVista.TextSize = 12
-	infoVista.TextColor3 = Color3.fromRGB(224, 216, 202)
-	infoVista.Text = "Por defecto se juega en 3a persona (PC). Activa Modo VR para 1a persona y manos robot."
-	infoVista.Parent = panelAjustes
-
-	local modoVRActivo = false
-	local botonModoVR = Instance.new("TextButton")
-	botonModoVR.Name = "AlternarModoVR"
-	botonModoVR.Position = UDim2.fromOffset(14, 88)
-	botonModoVR.Size = UDim2.new(1, -28, 0, 36)
-	botonModoVR.BackgroundColor3 = Color3.fromRGB(68, 98, 78)
-	botonModoVR.TextColor3 = Color3.fromRGB(255, 246, 230)
-	botonModoVR.Font = Enum.Font.GothamBold
-	botonModoVR.TextSize = 13
-	botonModoVR.Text = "Vista: 3a persona (PC)"
-	botonModoVR.Parent = panelAjustes
-	redondear(botonModoVR, 6)
-
-	local botonGuardarAjustes = Instance.new("TextButton")
-	botonGuardarAjustes.Name = "GuardarDesdeAjustes"
-	botonGuardarAjustes.Position = UDim2.fromOffset(14, 134)
-	botonGuardarAjustes.Size = UDim2.new(1, -28, 0, 34)
-	botonGuardarAjustes.BackgroundColor3 = Color3.fromRGB(134, 83, 49)
-	botonGuardarAjustes.TextColor3 = Color3.fromRGB(255, 246, 230)
-	botonGuardarAjustes.Font = Enum.Font.GothamBold
-	botonGuardarAjustes.TextSize = 13
-	botonGuardarAjustes.Text = "Guardar progreso ahora"
-	botonGuardarAjustes.Parent = panelAjustes
-	redondear(botonGuardarAjustes, 6)
-
-	botonAjustes.MouseButton1Click:Connect(function()
-		panelAjustes.Visible = not panelAjustes.Visible
-	end)
-
-	botonModoVR.MouseButton1Click:Connect(function()
-		modoVRActivo = not modoVRActivo
-		if modoVRActivo then
-			botonModoVR.Text = "Vista: Modo VR (1a persona)"
-			botonModoVR.BackgroundColor3 = Color3.fromRGB(162, 108, 52)
-		else
-			botonModoVR.Text = "Vista: 3a persona (PC)"
-			botonModoVR.BackgroundColor3 = Color3.fromRGB(68, 98, 78)
-		end
-		if alCambiarModoVR then
-			alCambiarModoVR(modoVRActivo)
-		end
-	end)
-
-	botonGuardarAjustes.MouseButton1Click:Connect(function()
-		guardarPartidaRemote:FireServer()
-	end)
-
-	-- Ayuda compacta de controles en escritorio
-	if not VRService.VREnabled then
-		local ayuda = Instance.new("TextLabel")
-		ayuda.Name = "AyudaControles"
-		ayuda.AnchorPoint = Vector2.new(0, 1)
-		ayuda.Position = UDim2.new(0, 14, 1, -12)
-		ayuda.Size = UDim2.fromOffset(620, 24)
-		ayuda.BackgroundColor3 = Color3.fromRGB(22, 18, 15)
-		ayuda.BackgroundTransparency = 0.35
-		ayuda.Font = Enum.Font.Gotham
-		ayuda.TextSize = 12
-		ayuda.TextColor3 = Color3.fromRGB(226, 214, 192)
-		ayuda.Text = "  E: Agarrar/Soltar | F: Hablar/Ornitoptero/Martilleador | Shift: Correr | G: Guardar | Ajustes: Modo VR"
-		ayuda.TextXAlignment = Enum.TextXAlignment.Left
-		ayuda.Parent = gui
-		redondear(ayuda, 6)
-	end
+	local ayudaControles = Instance.new("TextLabel")
+	ayudaControles.Name = "AyudaControles"
+	ayudaControles.AnchorPoint = Vector2.new(0, 1)
+	ayudaControles.Position = UDim2.new(0, 14, 1, -10)
+	ayudaControles.Size = UDim2.fromOffset(610, 26)
+	ayudaControles.BackgroundColor3 = COLOR_FONDO
+	ayudaControles.BackgroundTransparency = 0.28
+	ayudaControles.Font = FUENTE_CUERPO
+	ayudaControles.TextSize = 13
+	ayudaControles.TextColor3 = COLOR_SUBTEXTO
+	ayudaControles.TextXAlignment = Enum.TextXAlignment.Left
+	ayudaControles.Text = "   E: Agarrar/Soltar   |   F: Hablar / Ornitoptero / Martilleador   |   Shift: Correr   |   G: Guardar"
+	ayudaControles.Visible = not opciones.esRobloxVR
+	ayudaControles.Parent = gui
+	redondear(ayudaControles, 6)
 
 	local tokenDialogo = 0
 	local function mostrarMensaje(titulo: string, texto: string, segundos: number)
 		tokenDialogo += 1
 		local actual = tokenDialogo
-		tituloDialogo.Text = titulo
+		tituloDialogo.Text = string.upper(titulo)
 		cuerpoDialogo.Text = texto
 		cajaDialogo.Visible = true
 		task.delay(segundos, function()
@@ -314,40 +293,697 @@ function InterfazDune.start(manos: any, alCambiarModoVR: ((boolean) -> ())?)
 		end)
 	end
 
-	local estadoRemote = Remotes:WaitForChild("EstadoCampana") :: RemoteEvent
-	local dialogoRemote = Remotes:WaitForChild("DialogoNPC") :: RemoteEvent
-	local notificacionRemote = Remotes:WaitForChild("NotificacionDune") :: RemoteEvent
-	local alertaGusanoRemote = Remotes:WaitForChild("AlertaGusano") :: RemoteEvent
-	local resultadoGuardadoRemote = Remotes:WaitForChild("ResultadoGuardado") :: RemoteEvent
-	local pedirEstadoRemote = Remotes:WaitForChild("PedirEstado") :: RemoteEvent
+	-- Modales centrados (solo uno abierto a la vez)
+	local modales: { Frame } = {}
+	local function crearModal(nombre: string, titulo: string, ancho: number, alto: number): (Frame, Frame)
+		local modal = Instance.new("Frame")
+		modal.Name = nombre
+		modal.AnchorPoint = Vector2.new(0.5, 0.5)
+		modal.Position = UDim2.fromScale(0.5, 0.52)
+		modal.Size = UDim2.fromOffset(ancho, alto)
+		modal.BackgroundColor3 = COLOR_FONDO
+		modal.BackgroundTransparency = 0.04
+		modal.Visible = false
+		modal.ZIndex = 20
+		modal.Parent = gui
+		redondear(modal, 14)
+		borde(modal, COLOR_ORO, 1.6, 0.25)
+		degradado(modal, Color3.fromRGB(30, 24, 18), Color3.fromRGB(16, 13, 10))
 
+		local cab = Instance.new("TextLabel")
+		cab.Position = UDim2.fromOffset(20, 14)
+		cab.Size = UDim2.new(1, -120, 0, 26)
+		cab.BackgroundTransparency = 1
+		cab.TextXAlignment = Enum.TextXAlignment.Left
+		cab.Font = FUENTE_TITULO
+		cab.TextSize = 15
+		cab.TextColor3 = COLOR_ORO
+		cab.Text = titulo
+		cab.ZIndex = 21
+		cab.Parent = modal
+
+		local btnCerrar = crearBoton(modal, "Cerrar", "X", UDim2.fromOffset(34, 28), Color3.fromRGB(102, 46, 38))
+		btnCerrar.AnchorPoint = Vector2.new(1, 0)
+		btnCerrar.Position = UDim2.new(1, -14, 0, 12)
+		btnCerrar.Font = FUENTE_TITULO
+		btnCerrar.TextSize = 12
+		btnCerrar.ZIndex = 21
+		btnCerrar.MouseButton1Click:Connect(function()
+			modal.Visible = false
+		end)
+
+		local contenido = Instance.new("Frame")
+		contenido.Name = "Contenido"
+		contenido.Position = UDim2.fromOffset(18, 50)
+		contenido.Size = UDim2.new(1, -36, 1, -66)
+		contenido.BackgroundTransparency = 1
+		contenido.ZIndex = 21
+		contenido.Parent = modal
+
+		table.insert(modales, modal)
+		return modal, contenido
+	end
+
+	local function abrirSoloModal(objetivo: Frame)
+		local estabaVisible = objetivo.Visible
+		for _, m in modales do
+			m.Visible = false
+		end
+		objetivo.Visible = not estabaVisible
+	end
+
+	-- =========================================================================
+	-- 5) PANTALLA DE INICIO: SELECCION DE FACCION CON EMBLEMAS 3D EN VIVO
+	-- =========================================================================
+	local overlayInicio = Instance.new("Frame")
+	overlayInicio.Name = "SeleccionFaccionInicio"
+	overlayInicio.Size = UDim2.fromScale(1, 1)
+	overlayInicio.BackgroundColor3 = Color3.fromRGB(10, 8, 6)
+	overlayInicio.BackgroundTransparency = 0.22
+	overlayInicio.ZIndex = 40
+	overlayInicio.Visible = true
+	overlayInicio.Parent = gui
+
+	local cajaInicio = Instance.new("Frame")
+	cajaInicio.AnchorPoint = Vector2.new(0.5, 0.5)
+	cajaInicio.Position = UDim2.fromScale(0.5, 0.5)
+	cajaInicio.Size = UDim2.fromOffset(820, 480)
+	cajaInicio.BackgroundColor3 = COLOR_FONDO
+	cajaInicio.BackgroundTransparency = 0.02
+	cajaInicio.ZIndex = 41
+	cajaInicio.Parent = overlayInicio
+	redondear(cajaInicio, 16)
+	borde(cajaInicio, COLOR_ORO, 2, 0.2)
+	degradado(cajaInicio, Color3.fromRGB(36, 28, 20), Color3.fromRGB(16, 12, 9))
+
+	local tituloInicio = Instance.new("TextLabel")
+	tituloInicio.Position = UDim2.fromOffset(24, 18)
+	tituloInicio.Size = UDim2.new(1, -48, 0, 32)
+	tituloInicio.BackgroundTransparency = 1
+	tituloInicio.Font = FUENTE_TITULO
+	tituloInicio.TextSize = 22
+	tituloInicio.TextColor3 = COLOR_ORO
+	tituloInicio.Text = "D U N E   ·   A R R A K I S"
+	tituloInicio.ZIndex = 42
+	tituloInicio.Parent = cajaInicio
+
+	local subInicio = Instance.new("TextLabel")
+	subInicio.Position = UDim2.fromOffset(24, 54)
+	subInicio.Size = UDim2.new(1, -48, 0, 22)
+	subInicio.BackgroundTransparency = 1
+	subInicio.Font = FUENTE_CUERPO
+	subInicio.TextSize = 15
+	subInicio.TextColor3 = COLOR_SUBTEXTO
+	subInicio.Text = "Elige tu faccion para desplegarte en su asentamiento de Arrakis"
+	subInicio.ZIndex = 42
+	subInicio.Parent = cajaInicio
+
+	local filaTarjetas = Instance.new("Frame")
+	filaTarjetas.Position = UDim2.fromOffset(24, 88)
+	filaTarjetas.Size = UDim2.new(1, -48, 1, -108)
+	filaTarjetas.BackgroundTransparency = 1
+	filaTarjetas.ZIndex = 42
+	filaTarjetas.Parent = cajaInicio
+
+	local layoutTarjetas = Instance.new("UIListLayout")
+	layoutTarjetas.FillDirection = Enum.FillDirection.Horizontal
+	layoutTarjetas.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	layoutTarjetas.SortOrder = Enum.SortOrder.LayoutOrder
+	layoutTarjetas.Padding = UDim.new(0, 14)
+	layoutTarjetas.Parent = filaTarjetas
+
+	for idx, faccion in Config.Facciones do
+		local card = Instance.new("Frame")
+		card.Name = "Card" .. faccion.id
+		card.LayoutOrder = idx
+		card.Size = UDim2.new(0.32, -2, 1, 0)
+		card.BackgroundColor3 = COLOR_TARJETA
+		card.ZIndex = 43
+		card.Parent = filaTarjetas
+		redondear(card, 12)
+		borde(card, faccion.color, 1.8, 0.2)
+
+		-- Emblema 3D en vivo en la parte superior de la tarjeta
+		Vistas3D.crearEmblemaFaccion(card, faccion.id, UDim2.new(1, -20, 0, 118), UDim2.fromOffset(10, 10), 44)
+
+		local nombreF = Instance.new("TextLabel")
+		nombreF.Position = UDim2.fromOffset(12, 136)
+		nombreF.Size = UDim2.new(1, -24, 0, 24)
+		nombreF.BackgroundTransparency = 1
+		nombreF.Font = FUENTE_TITULO
+		nombreF.TextSize = 14
+		nombreF.TextColor3 = COLOR_ORO
+		nombreF.Text = faccion.nombre
+		nombreF.ZIndex = 44
+		nombreF.Parent = card
+
+		local lugarF = Instance.new("TextLabel")
+		lugarF.Position = UDim2.fromOffset(12, 162)
+		lugarF.Size = UDim2.new(1, -24, 0, 24)
+		lugarF.BackgroundTransparency = 1
+		lugarF.Font = FUENTE_CUERPO
+		lugarF.TextSize = 13
+		lugarF.TextColor3 = faccion.colorAcento
+		lugarF.Text = "Asentamiento: " .. faccion.asentamientoNombre
+		lugarF.ZIndex = 44
+		lugarF.Parent = card
+
+		local descF = Instance.new("TextLabel")
+		descF.Position = UDim2.fromOffset(14, 190)
+		descF.Size = UDim2.new(1, -28, 1, -252)
+		descF.BackgroundTransparency = 1
+		descF.TextWrapped = true
+		descF.TextYAlignment = Enum.TextYAlignment.Top
+		descF.Font = FUENTE_CUERPO
+		descF.TextSize = 13
+		descF.TextColor3 = COLOR_TEXTO
+		descF.Text = faccion.descripcion
+		descF.ZIndex = 44
+		descF.Parent = card
+
+		local btnElegir = crearBoton(card, "Elegir" .. faccion.id, "DESPLEGAR EN " .. string.upper(faccion.asentamientoNombre), UDim2.new(1, -24, 0, 40), faccion.color)
+		btnElegir.AnchorPoint = Vector2.new(0.5, 1)
+		btnElegir.Position = UDim2.new(0.5, 0, 1, -14)
+		btnElegir.Font = FUENTE_CUERPO
+		btnElegir.TextSize = 13
+		btnElegir.ZIndex = 44
+		btnElegir.MouseButton1Click:Connect(function()
+			overlayInicio.Visible = false
+			elegirFaccionRemote:FireServer(faccion.id, true)
+		end)
+	end
+
+	-- =========================================================================
+	-- 6) MAPA INTERACTIVO VISUAL DE ARRAKIS (TELETRANSPORTE CON 1 CLIC)
+	-- =========================================================================
+	local modalMapa, contMapa = crearModal("ModalMapa", "M A P A   D E   A R R A K I S", 740, 500)
+
+	local lienzoMapa = Instance.new("Frame")
+	lienzoMapa.Name = "LienzoArrakis"
+	lienzoMapa.Position = UDim2.fromOffset(0, 0)
+	lienzoMapa.Size = UDim2.new(1, 0, 1, -108)
+	lienzoMapa.BackgroundColor3 = Color3.fromRGB(58, 44, 28)
+	lienzoMapa.ClipsDescendants = true
+	lienzoMapa.ZIndex = 22
+	lienzoMapa.Parent = contMapa
+	redondear(lienzoMapa, 12)
+	borde(lienzoMapa, COLOR_ORO, 1.4, 0.35)
+	degradado(lienzoMapa, Color3.fromRGB(82, 62, 38), Color3.fromRGB(46, 34, 22))
+
+	-- Cuadricula tactica sutil y puntos cardinales
+	for i = 1, 3 do
+		local lh = Instance.new("Frame")
+		lh.Position = UDim2.fromScale(0, i * 0.25)
+		lh.Size = UDim2.new(1, 0, 0, 1)
+		lh.BackgroundColor3 = COLOR_ORO
+		lh.BackgroundTransparency = 0.84
+		lh.BorderSizePixel = 0
+		lh.ZIndex = 22
+		lh.Parent = lienzoMapa
+
+		local lv = Instance.new("Frame")
+		lv.Position = UDim2.fromScale(i * 0.25, 0)
+		lv.Size = UDim2.new(0, 1, 1, 0)
+		lv.BackgroundColor3 = COLOR_ORO
+		lv.BackgroundTransparency = 0.84
+		lv.BorderSizePixel = 0
+		lv.ZIndex = 22
+		lv.Parent = lienzoMapa
+	end
+
+	for _, brujula in {
+		{ "N", UDim2.new(0.5, -10, 0, 4) },
+		{ "S", UDim2.new(0.5, -10, 1, -22) },
+		{ "O", UDim2.new(0, 8, 0.5, -10) },
+		{ "E", UDim2.new(1, -24, 0.5, -10) },
+	} do
+		local l = Instance.new("TextLabel")
+		l.Position = brujula[2]
+		l.Size = UDim2.fromOffset(20, 18)
+		l.BackgroundTransparency = 1
+		l.Font = FUENTE_TITULO
+		l.TextSize = 11
+		l.TextColor3 = COLOR_ORO
+		l.TextTransparency = 0.35
+		l.Text = brujula[1]
+		l.ZIndex = 23
+		l.Parent = lienzoMapa
+	end
+
+	-- Panel inferior del mapa: informacion de zona seleccionada y teletransporte directo
+	local panelSelMapa = Instance.new("Frame")
+	panelSelMapa.AnchorPoint = Vector2.new(0, 1)
+	panelSelMapa.Position = UDim2.fromScale(0, 1)
+	panelSelMapa.Size = UDim2.new(1, 0, 0, 98)
+	panelSelMapa.BackgroundColor3 = COLOR_TARJETA
+	panelSelMapa.ZIndex = 22
+	panelSelMapa.Parent = contMapa
+	redondear(panelSelMapa, 10)
+	borde(panelSelMapa)
+
+	local selTituloMapa = Instance.new("TextLabel")
+	selTituloMapa.Position = UDim2.fromOffset(14, 10)
+	selTituloMapa.Size = UDim2.new(1, -210, 0, 22)
+	selTituloMapa.BackgroundTransparency = 1
+	selTituloMapa.TextXAlignment = Enum.TextXAlignment.Left
+	selTituloMapa.Font = FUENTE_TITULO
+	selTituloMapa.TextSize = 13
+	selTituloMapa.TextColor3 = COLOR_ORO
+	selTituloMapa.Text = "ARRAKEEN"
+	selTituloMapa.ZIndex = 23
+	selTituloMapa.Parent = panelSelMapa
+
+	local selDescMapa = Instance.new("TextLabel")
+	selDescMapa.Position = UDim2.fromOffset(14, 34)
+	selDescMapa.Size = UDim2.new(1, -210, 0, 54)
+	selDescMapa.BackgroundTransparency = 1
+	selDescMapa.TextXAlignment = Enum.TextXAlignment.Left
+	selDescMapa.TextYAlignment = Enum.TextYAlignment.Top
+	selDescMapa.TextWrapped = true
+	selDescMapa.Font = FUENTE_CUERPO
+	selDescMapa.TextSize = 13
+	selDescMapa.TextColor3 = COLOR_TEXTO
+	selDescMapa.Text = "Haz clic en cualquier zona del mapa para teletransportarte al instante."
+	selDescMapa.ZIndex = 23
+	selDescMapa.Parent = panelSelMapa
+
+	local zonaSeleccionada = "Arrakeen"
+
+	local btnTeletransporte = crearBoton(panelSelMapa, "BtnViajarMapa", "VIAJAR AHORA", UDim2.fromOffset(176, 38), Color3.fromRGB(148, 92, 46))
+	btnTeletransporte.AnchorPoint = Vector2.new(1, 0)
+	btnTeletransporte.Position = UDim2.new(1, -14, 0, 12)
+	btnTeletransporte.Font = FUENTE_TITULO
+	btnTeletransporte.TextSize = 11
+	btnTeletransporte.ZIndex = 23
+	btnTeletransporte.MouseButton1Click:Connect(function()
+		viajarMapaRemote:FireServer(zonaSeleccionada)
+		modalMapa.Visible = false
+	end)
+
+	local btnMiAsentamiento = crearBoton(panelSelMapa, "BtnMiBase", "Ir a mi faccion", UDim2.fromOffset(176, 32), Color3.fromRGB(64, 104, 80))
+	btnMiAsentamiento.AnchorPoint = Vector2.new(1, 1)
+	btnMiAsentamiento.Position = UDim2.new(1, -14, 1, -10)
+	btnMiAsentamiento.ZIndex = 23
+	btnMiAsentamiento.MouseButton1Click:Connect(function()
+		local f = Config.FaccionPorId[estadoActual.faccion]
+		local destino = f and f.asentamientoInicio or "Arrakeen"
+		viajarMapaRemote:FireServer(destino)
+		modalMapa.Visible = false
+	end)
+
+	local pinesMapa: { [string]: TextButton } = {}
+
+	local function actualizarDetalleMapa(lugarId: string)
+		zonaSeleccionada = lugarId
+		local info = Config.LugaresInfo[lugarId]
+		if not info then
+			return
+		end
+		local etiquetaFaccion = if info.faccion == "Neutral" then "Territorio abierto" else "Zona " .. info.faccion
+		selTituloMapa.Text = string.upper(info.nombre) .. "  ·  " .. string.upper(etiquetaFaccion)
+		selDescMapa.Text = info.descripcion
+		btnTeletransporte.Text = "VIAJAR AHORA"
+	end
+
+	local function reconstruirMapa()
+		for _, p in pinesMapa do
+			p:Destroy()
+		end
+		pinesMapa = {}
+
+		local faccionJugador = estadoActual.faccion or "Atreides"
+		local infoFaccion = Config.FaccionPorId[faccionJugador]
+		btnMiAsentamiento.Text = "Ir a " .. (infoFaccion and infoFaccion.asentamientoNombre or "mi base")
+
+		for _, id in Config.Lugares do
+			local info = Config.LugaresInfo[id]
+			if info then
+				local esActual = estadoActual.lugar == id
+				local esTuFaccion = info.faccion == faccionJugador
+				local colorPin = COLOR_FACCION_MAPA[info.faccion] or COLOR_FACCION_MAPA.Neutral
+
+				local pin = Instance.new("TextButton")
+				pin.Name = "Pin" .. id
+				pin.AnchorPoint = Vector2.new(0.5, 0.5)
+				pin.Position = UDim2.fromScale(info.mapaX or 0.5, info.mapaY or 0.5)
+				pin.Size = UDim2.fromOffset(146, 36)
+				pin.BackgroundColor3 = esActual and Color3.fromRGB(218, 162, 68) or colorPin
+				pin.TextColor3 = esActual and Color3.fromRGB(22, 16, 10) or Color3.fromRGB(255, 248, 236)
+				pin.Font = FUENTE_CUERPO
+				pin.TextSize = 13
+				pin.Text = (esTuFaccion and "* " or "") .. info.nombre
+				pin.ZIndex = 24
+				pin.Parent = lienzoMapa
+				redondear(pin, 9)
+				borde(pin, esActual and Color3.new(1, 1, 1) or COLOR_ORO, esActual and 2.2 or 1.2, 0.15)
+
+				pin.MouseButton1Click:Connect(function()
+					if zonaSeleccionada == id then
+						viajarMapaRemote:FireServer(id)
+						modalMapa.Visible = false
+					else
+						actualizarDetalleMapa(id)
+					end
+				end)
+				pinesMapa[id] = pin
+			end
+		end
+
+		actualizarDetalleMapa(estadoActual.lugar or "Arrakeen")
+	end
+
+	-- =========================================================================
+	-- 7) TIENDA INMERSIVA DE ARRAKIS (SIN TEXTOS DE REGLAS NI AVISOS LARGOS)
+	-- =========================================================================
+	local modalTienda, contTienda = crearModal("ModalTienda", "T I E N D A   D E   A R R A K I S", 700, 490)
+
+	local filaFiltros = Instance.new("Frame")
+	filaFiltros.Position = UDim2.fromOffset(0, 0)
+	filaFiltros.Size = UDim2.new(1, 0, 0, 32)
+	filaFiltros.BackgroundTransparency = 1
+	filaFiltros.ZIndex = 22
+	filaFiltros.Parent = contTienda
+
+	local layoutFiltros = Instance.new("UIListLayout")
+	layoutFiltros.FillDirection = Enum.FillDirection.Horizontal
+	layoutFiltros.SortOrder = Enum.SortOrder.LayoutOrder
+	layoutFiltros.Padding = UDim.new(0, 8)
+	layoutFiltros.Parent = filaFiltros
+
+	local listaTienda = Instance.new("ScrollingFrame")
+	listaTienda.Position = UDim2.fromOffset(0, 42)
+	listaTienda.Size = UDim2.new(1, 0, 1, -42)
+	listaTienda.CanvasSize = UDim2.new(0, 0, 0, 0)
+	listaTienda.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	listaTienda.ScrollBarThickness = 6
+	listaTienda.BackgroundTransparency = 1
+	listaTienda.BorderSizePixel = 0
+	listaTienda.ZIndex = 22
+	listaTienda.Parent = contTienda
+
+	local layoutListaTienda = Instance.new("UIListLayout")
+	layoutListaTienda.SortOrder = Enum.SortOrder.LayoutOrder
+	layoutListaTienda.Padding = UDim.new(0, 10)
+	layoutListaTienda.Parent = listaTienda
+
+	local filtroTienda = "Todos"
+	local botonesFiltro: { [string]: TextButton } = {}
+
+	local function reconstruirTienda()
+		for _, hijo in listaTienda:GetChildren() do
+			if hijo:IsA("Frame") then
+				hijo:Destroy()
+			end
+		end
+
+		for nombreFiltro, boton in botonesFiltro do
+			boton.BackgroundColor3 = if nombreFiltro == filtroTienda
+				then Color3.fromRGB(154, 96, 48)
+				else Color3.fromRGB(44, 38, 32)
+		end
+
+		local orden = 1
+		for _, item in PreciosRobux.Catalogo do
+			if filtroTienda == "Todos" or item.categoria == filtroTienda then
+				local fila = Instance.new("Frame")
+				fila.LayoutOrder = orden
+				orden += 1
+				fila.Size = UDim2.new(1, -12, 0, 84)
+				fila.BackgroundColor3 = COLOR_TARJETA
+				fila.ZIndex = 23
+				fila.Parent = listaTienda
+				redondear(fila, 10)
+				borde(fila, COLOR_BORDE, 1.1, 0.45)
+
+				-- Vista previa 3D real del objeto
+				Vistas3D.crearPreviewObjeto(fila, item.modeloPreview or "pack", item.color, UDim2.fromOffset(66, 66), UDim2.fromOffset(10, 9), 24)
+
+				local nom = Instance.new("TextLabel")
+				nom.Position = UDim2.fromOffset(88, 10)
+				nom.Size = UDim2.new(1, -240, 0, 22)
+				nom.BackgroundTransparency = 1
+				nom.TextXAlignment = Enum.TextXAlignment.Left
+				nom.Font = FUENTE_TITULO
+				nom.TextSize = 13
+				nom.TextColor3 = COLOR_ORO
+				nom.Text = item.nombre
+				nom.ZIndex = 24
+				nom.Parent = fila
+
+				local desc = Instance.new("TextLabel")
+				desc.Position = UDim2.fromOffset(88, 34)
+				desc.Size = UDim2.new(1, -240, 0, 42)
+				desc.BackgroundTransparency = 1
+				desc.TextXAlignment = Enum.TextXAlignment.Left
+				desc.TextYAlignment = Enum.TextYAlignment.Top
+				desc.TextWrapped = true
+				desc.Font = FUENTE_CUERPO
+				desc.TextSize = 13
+				desc.TextColor3 = COLOR_TEXTO
+				desc.Text = item.descripcion
+				desc.ZIndex = 24
+				desc.Parent = fila
+
+				local posee = (item.soloVIP and estadoActual.esVIP)
+					or (estadoActual.cosmeticosDesbloqueados and estadoActual.cosmeticosDesbloqueados[item.id] == true)
+					or (estadoActual.cosmeticosDesbloqueados and estadoActual.cosmeticosDesbloqueados["pack_leyenda_arrakis"] == true and item.categoria == "Robux")
+				local equipado = estadoActual.cosmeticosEquipados and estadoActual.cosmeticosEquipados[item.tipoEfecto] == item.id
+
+				local textoBtn, colorBtn, accion
+				if posee then
+					accion = "equipar"
+					if item.tipoEfecto == "pack" then
+						textoBtn = "EN PROPIEDAD"
+						colorBtn = Color3.fromRGB(64, 96, 74)
+					elseif equipado then
+						textoBtn = "EQUIPADO"
+						colorBtn = Color3.fromRGB(64, 122, 84)
+					else
+						textoBtn = "EQUIPAR"
+						colorBtn = Color3.fromRGB(84, 114, 78)
+					end
+				elseif item.soloVIP then
+					accion = "comprar"
+					textoBtn = "EXCLUSIVO VIP"
+					colorBtn = Color3.fromRGB(98, 76, 42)
+				elseif item.precio == 0 then
+					accion = "comprar"
+					textoBtn = "MISION " .. tostring(item.requisitoMisiones or 1)
+					colorBtn = Color3.fromRGB(64, 58, 50)
+				else
+					accion = "comprar"
+					textoBtn = tostring(item.precio) .. " R$"
+					colorBtn = Color3.fromRGB(162, 98, 46)
+				end
+
+				local btnAccion = crearBoton(fila, "Accion" .. item.id, textoBtn, UDim2.fromOffset(136, 38), colorBtn)
+				btnAccion.AnchorPoint = Vector2.new(1, 0.5)
+				btnAccion.Position = UDim2.new(1, -12, 0.5, 0)
+				btnAccion.Font = FUENTE_TITULO
+				btnAccion.TextSize = 11
+				btnAccion.ZIndex = 24
+				btnAccion.MouseButton1Click:Connect(function()
+					accionTiendaRemote:FireServer({ accion = accion, itemId = item.id })
+				end)
+			end
+		end
+	end
+
+	for idx, f in {
+		{ id = "Todos", label = "Todos" },
+		{ id = "Robux", label = "Robux" },
+		{ id = "Progreso", label = "Progreso" },
+		{ id = "VIP", label = "VIP" },
+	} do
+		local b = crearBoton(filaFiltros, "Filtro" .. f.id, f.label, UDim2.fromOffset(112, 30), Color3.fromRGB(44, 38, 32), idx)
+		b.ZIndex = 23
+		b.MouseButton1Click:Connect(function()
+			filtroTienda = f.id
+			reconstruirTienda()
+		end)
+		botonesFiltro[f.id] = b
+	end
+
+	-- =========================================================================
+	-- 8) AJUSTES BIEN ORDENADOS Y CENTRADOS (VR SOLO EN ROBLOX VR / QUEST)
+	-- =========================================================================
+	local modalAjustes, contAjustes = crearModal("ModalAjustes", "A J U S T E S", 480, 386)
+
+	local layoutAjustes = Instance.new("UIListLayout")
+	layoutAjustes.SortOrder = Enum.SortOrder.LayoutOrder
+	layoutAjustes.Padding = UDim.new(0, 12)
+	layoutAjustes.Parent = contAjustes
+
+	-- 1. Modo VR (bloqueado en PC; solo disponible al entrar en Quest)
+	local bloqueVR = Instance.new("Frame")
+	bloqueVR.LayoutOrder = 1
+	bloqueVR.Size = UDim2.new(1, 0, 0, 96)
+	bloqueVR.BackgroundColor3 = COLOR_TARJETA
+	bloqueVR.ZIndex = 22
+	bloqueVR.Parent = contAjustes
+	redondear(bloqueVR, 10)
+	borde(bloqueVR)
+
+	local lblVR = Instance.new("TextLabel")
+	lblVR.Position = UDim2.fromOffset(14, 10)
+	lblVR.Size = UDim2.new(1, -28, 0, 34)
+	lblVR.BackgroundTransparency = 1
+	lblVR.TextWrapped = true
+	lblVR.TextXAlignment = Enum.TextXAlignment.Left
+	lblVR.Font = FUENTE_CUERPO
+	lblVR.TextSize = 13
+	lblVR.TextColor3 = COLOR_TEXTO
+	lblVR.Text = if opciones.esRobloxVR
+		then "Meta Quest detectadas. Activa Modo VR para 1a persona con manos robot:"
+		else "Modo PC activo (3a persona). El Modo VR solo esta disponible en Roblox VR (Meta Quest)."
+	lblVR.ZIndex = 23
+	lblVR.Parent = bloqueVR
+
+	local modoVRActivo = false
+	local btnModoVR = crearBoton(
+		bloqueVR,
+		"ToggleVR",
+		if opciones.esRobloxVR then "Modo VR (1a persona): Desactivado" else "Modo VR: Solo en Meta Quest",
+		UDim2.new(1, -28, 0, 34),
+		if opciones.esRobloxVR then Color3.fromRGB(64, 108, 82) else Color3.fromRGB(62, 56, 52)
+	)
+	btnModoVR.Position = UDim2.fromOffset(14, 52)
+	btnModoVR.ZIndex = 23
+	btnModoVR.Active = opciones.esRobloxVR
+	btnModoVR.AutoButtonColor = opciones.esRobloxVR
+
+	if opciones.esRobloxVR then
+		btnModoVR.MouseButton1Click:Connect(function()
+			modoVRActivo = not modoVRActivo
+			btnModoVR.Text = modoVRActivo and "Modo VR (1a persona): Activado" or "Modo VR (1a persona): Desactivado"
+			btnModoVR.BackgroundColor3 = modoVRActivo and Color3.fromRGB(162, 108, 52) or Color3.fromRGB(64, 108, 82)
+			opciones.alCambiarModoVR(modoVRActivo)
+		end)
+	end
+
+	-- 2. Volumen de musica (ordenado correctamente Silencio -> Bajo -> Normal -> Alto)
+	local bloqueMusica = Instance.new("Frame")
+	bloqueMusica.LayoutOrder = 2
+	bloqueMusica.Size = UDim2.new(1, 0, 0, 72)
+	bloqueMusica.BackgroundColor3 = COLOR_TARJETA
+	bloqueMusica.ZIndex = 22
+	bloqueMusica.Parent = contAjustes
+	redondear(bloqueMusica, 10)
+	borde(bloqueMusica)
+
+	local lblMusica = Instance.new("TextLabel")
+	lblMusica.Position = UDim2.fromOffset(14, 8)
+	lblMusica.Size = UDim2.new(1, -28, 0, 20)
+	lblMusica.BackgroundTransparency = 1
+	lblMusica.TextXAlignment = Enum.TextXAlignment.Left
+	lblMusica.Font = FUENTE_TITULO
+	lblMusica.TextSize = 11
+	lblMusica.TextColor3 = COLOR_ORO
+	lblMusica.Text = "MUSICA DE ARRAKIS"
+	lblMusica.ZIndex = 23
+	lblMusica.Parent = bloqueMusica
+
+	local filaVol = Instance.new("Frame")
+	filaVol.Position = UDim2.fromOffset(14, 34)
+	filaVol.Size = UDim2.new(1, -28, 0, 28)
+	filaVol.BackgroundTransparency = 1
+	filaVol.ZIndex = 23
+	filaVol.Parent = bloqueMusica
+
+	local layoutVol = Instance.new("UIListLayout")
+	layoutVol.FillDirection = Enum.FillDirection.Horizontal
+	layoutVol.SortOrder = Enum.SortOrder.LayoutOrder
+	layoutVol.Padding = UDim.new(0, 6)
+	layoutVol.Parent = filaVol
+
+	local botonesVol: { TextButton } = {}
+	for idx, nivel in {
+		{ nombre = "Silencio", valor = 0 },
+		{ nombre = "Bajo", valor = 0.2 },
+		{ nombre = "Normal", valor = 0.35 },
+		{ nombre = "Alto", valor = 0.7 },
+	} do
+		local b = crearBoton(filaVol, "Vol" .. nivel.nombre, nivel.nombre, UDim2.new(0.24, 0, 1, 0), nivel.nombre == "Normal" and Color3.fromRGB(154, 96, 48) or Color3.fromRGB(52, 46, 40), idx)
+		b.ZIndex = 24
+		b.MouseButton1Click:Connect(function()
+			for _, otro in botonesVol do
+				otro.BackgroundColor3 = Color3.fromRGB(52, 46, 40)
+			end
+			b.BackgroundColor3 = Color3.fromRGB(154, 96, 48)
+			opciones.alCambiarVolumen(nivel.valor)
+		end)
+		table.insert(botonesVol, b)
+	end
+
+	-- 3. Acciones ordenadas
+	local btnCambiarFaccion = crearBoton(contAjustes, "CambiarFaccion", "Cambiar faccion (elegir asentamiento)", UDim2.new(1, 0, 0, 36), Color3.fromRGB(64, 108, 82), 3)
+	btnCambiarFaccion.ZIndex = 23
+	btnCambiarFaccion.MouseButton1Click:Connect(function()
+		modalAjustes.Visible = false
+		overlayInicio.Visible = true
+	end)
+
+	local btnAyuda = crearBoton(contAjustes, "AlternarAyuda", "Mostrar / ocultar barra de controles", UDim2.new(1, 0, 0, 34), Color3.fromRGB(56, 48, 40), 4)
+	btnAyuda.ZIndex = 23
+	btnAyuda.MouseButton1Click:Connect(function()
+		ayudaControles.Visible = not ayudaControles.Visible
+	end)
+
+	local btnGuardar = crearBoton(contAjustes, "GuardarProgreso", "Guardar progreso ahora (G)", UDim2.new(1, 0, 0, 36), Color3.fromRGB(148, 92, 46), 5)
+	btnGuardar.ZIndex = 23
+	btnGuardar.MouseButton1Click:Connect(function()
+		guardarPartidaRemote:FireServer()
+	end)
+
+	-- Conexiones barra superior derecha
+	btnMapa.MouseButton1Click:Connect(function()
+		reconstruirMapa()
+		abrirSoloModal(modalMapa)
+	end)
+	btnTienda.MouseButton1Click:Connect(function()
+		reconstruirTienda()
+		abrirSoloModal(modalTienda)
+	end)
+	btnAjustes.MouseButton1Click:Connect(function()
+		abrirSoloModal(modalAjustes)
+	end)
+
+	-- =========================================================================
+	-- 9) OYENTES DEL SERVIDOR
+	-- =========================================================================
 	estadoRemote.OnClientEvent:Connect(function(estado)
 		if type(estado) ~= "table" then
 			return
 		end
+		estadoActual = estado
 		local infoLugar = Config.LugaresInfo[estado.lugar]
 		local nombreLugar = infoLugar and infoLugar.nombre or tostring(estado.lugar or "Arrakeen")
 		if estado.esVIP then
 			nombreLugar = "[VIP] " .. nombreLugar
 		end
-		tituloLugar.Text = nombreLugar
+		tituloLugar.Text = string.upper(nombreLugar)
+
+		local infoFaccion = Config.FaccionPorId[estado.faccion]
+		insigniaFaccion.Text = string.upper(estado.faccion or "Atreides")
+		insigniaFaccion.BackgroundColor3 = infoFaccion and infoFaccion.color or Color3.fromRGB(64, 108, 82)
 
 		if estado.mision then
 			textoMision.Text = string.format(
-				"Mision %d/%d: %s\n%s",
+				"Mision %d/%d — %s\n%s",
 				estado.mision.numero,
 				estado.totalMisiones or 10,
 				estado.mision.titulo,
 				estado.mision.descripcion
 			)
 		else
-			textoMision.Text = "Campana completada. Explora libremente Arrakis."
+			textoMision.Text = "Campana completada. Explora libremente todo Arrakis."
 		end
 
-		for id, boton in botonesFaccion do
-			local activa = estado.faccion == id
-			local infoFaccion = Config.FaccionPorId[id]
-			boton.BackgroundColor3 = activa and (infoFaccion and infoFaccion.color or Color3.fromRGB(168, 124, 68)) or Color3.fromRGB(48, 42, 36)
+		if modalTienda.Visible then
+			reconstruirTienda()
+		end
+		if modalMapa.Visible then
+			reconstruirMapa()
 		end
 	end)
 
@@ -355,7 +991,7 @@ function InterfazDune.start(manos: any, alCambiarModoVR: ((boolean) -> ())?)
 		if type(datos) ~= "table" then
 			return
 		end
-		local cabecera = tostring(datos.nombre or "Habitante de Arrakis") .. " (" .. tostring(datos.faccion or "Arrakis") .. ")"
+		local cabecera = tostring(datos.nombre or "Habitante de Arrakis") .. " · " .. tostring(datos.faccion or "Arrakis")
 		mostrarMensaje(cabecera, tostring(datos.texto or ""), 9)
 	end)
 
@@ -363,7 +999,7 @@ function InterfazDune.start(manos: any, alCambiarModoVR: ((boolean) -> ())?)
 		if type(datos) ~= "table" then
 			return
 		end
-		mostrarMensaje(tostring(datos.titulo or "Arrakis"), tostring(datos.texto or ""), 7)
+		mostrarMensaje(tostring(datos.titulo or "Arrakis"), tostring(datos.texto or ""), 6.5)
 	end)
 
 	resultadoGuardadoRemote.OnClientEvent:Connect(function(_, mensaje)
@@ -380,7 +1016,7 @@ function InterfazDune.start(manos: any, alCambiarModoVR: ((boolean) -> ())?)
 		rellenoGusano.Size = UDim2.fromScale(fraccion, 1)
 		rellenoGusano.BackgroundColor3 = if nivel >= 70
 			then Color3.fromRGB(205, 68, 42)
-			else Color3.fromRGB(220, 148, 52)
+			else Color3.fromRGB(224, 148, 52)
 		etiquetaGusano.Text = "Ritmo en arena: " .. tostring(nivel) .. "%"
 		if nivel >= 55 and manos and manos.modoVR and manos.esVR then
 			manos.vibrar("Left", 0.35, 0.08)
@@ -388,7 +1024,6 @@ function InterfazDune.start(manos: any, alCambiarModoVR: ((boolean) -> ())?)
 		end
 	end)
 
-	-- Solicita el estado inicial al servidor una vez conectados los oyentes del cliente.
 	pedirEstadoRemote:FireServer()
 end
 

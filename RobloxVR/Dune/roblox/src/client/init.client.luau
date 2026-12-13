@@ -1,12 +1,14 @@
--- Cliente de Dune: por defecto 100% en 3a persona en PC; modo VR (1a persona + manos robot) activable en Ajustes.
+-- Cliente de Dune: 100% en 3a persona en PC; Modo VR (1a persona + manos robot) SOLO disponible en Roblox VR (Meta Quest).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local SoundService = game:GetService("SoundService")
 local StarterGui = game:GetService("StarterGui")
 local UserInputService = game:GetService("UserInputService")
 local VRService = game:GetService("VRService")
 
 local Shared = ReplicatedStorage:WaitForChild("Dune")
+local Config = require(Shared:WaitForChild("Config"))
 local Remotes = Shared:WaitForChild("Remotes")
 local GuardarPartida = Remotes:WaitForChild("GuardarPartida") :: RemoteEvent
 
@@ -35,14 +37,39 @@ local function aplicarTransparenciaAvatar(valor: number)
 	end
 end
 
+-- Controlador de musica (se activa automaticamente al poner el SoundId en Config.Musica.TemaPrincipalId).
+local musicaAmbiente = Instance.new("Sound")
+musicaAmbiente.Name = "MusicaArrakis"
+musicaAmbiente.Looped = true
+musicaAmbiente.Volume = Config.Musica.VolumenInicial
+musicaAmbiente.Parent = SoundService
+if Config.Musica.TemaPrincipalId ~= "" then
+	musicaAmbiente.SoundId = Config.Musica.TemaPrincipalId
+	musicaAmbiente:Play()
+end
+
+local function cambiarVolumenMusica(volumen: number)
+	musicaAmbiente.Volume = math.clamp(volumen, 0, 1)
+	if musicaAmbiente.SoundId ~= "" then
+		if volumen <= 0 then
+			musicaAmbiente:Pause()
+		elseif not musicaAmbiente.IsPlaying then
+			musicaAmbiente:Play()
+		end
+	end
+end
+
 local ManosRobot = require(script:WaitForChild("ManosRobot"))
 local InterfazDune = require(script:WaitForChild("InterfazDune"))
 
 local manos = ManosRobot.new()
 local modoVR = false
 
--- Cambia entre 3a persona (por defecto en PC) y Modo VR en 1a persona con manos robot.
+-- En PC siempre 3a persona. El Modo VR solo se habilita si el jugador entra desde Roblox VR (Meta Quest).
 local function aplicarModoVista(activarVR: boolean)
+	if activarVR and not VRService.VREnabled then
+		activarVR = false
+	end
 	modoVR = activarVR
 	player:SetAttribute("ModoVR", activarVR)
 	manos:setModoVR(activarVR)
@@ -51,10 +78,8 @@ local function aplicarModoVista(activarVR: boolean)
 		player.CameraMinZoomDistance = 0.5
 		player.CameraMode = Enum.CameraMode.LockFirstPerson
 		aplicarTransparenciaAvatar(1)
-		if VRService.VREnabled then
-			task.spawn(configurarCore, "VREnableControllerModels", false)
-			task.spawn(configurarCore, "VRLaserPointerMode", 0)
-		end
+		task.spawn(configurarCore, "VREnableControllerModels", false)
+		task.spawn(configurarCore, "VRLaserPointerMode", 0)
 	else
 		player.CameraMode = Enum.CameraMode.Classic
 		player.CameraMinZoomDistance = 6
@@ -63,9 +88,13 @@ local function aplicarModoVista(activarVR: boolean)
 	end
 end
 
--- Arranque por defecto en 3a persona (no en VR hasta que se active en Ajustes).
+-- Arranque por defecto en 3a persona (tambien al entrar con visor, hasta que el usuario lo active en Ajustes).
 aplicarModoVista(false)
-InterfazDune.start(manos, aplicarModoVista)
+InterfazDune.start(manos, {
+	esRobloxVR = VRService.VREnabled,
+	alCambiarModoVR = aplicarModoVista,
+	alCambiarVolumen = cambiarVolumenMusica,
+})
 
 local corriendo = false
 
@@ -117,4 +146,4 @@ RunService:BindToRenderStep("DuneManosRobot", Enum.RenderPriority.Camera.Value +
 	manos:update(dt)
 end)
 
-print("[Dune] Cliente listo (3a persona por defecto; Modo VR disponible en Ajustes). Visor detectado:", VRService.VREnabled)
+print("[Dune] Cliente listo (3a persona en PC; Modo VR solo en Roblox VR/Quest). VR detectado:", VRService.VREnabled)

@@ -1,6 +1,5 @@
--- NPC de Dune (8 en total, muy por debajo del limite de 29) con dialogos escritos en espanol.
--- Si hay modelos revisados en ServerStorage/Modelos (con Humanoid), se usan tras eliminar todos sus scripts.
--- Si la carpeta esta vacia, crea figuras robot vestidas de personaje fieles al estilo de Dune.
+-- NPC realistas R15 de Dune (8 en total, < 29) con dialogos escritos en espanol y ProximityPrompt [F] sin bloqueos.
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
@@ -16,9 +15,10 @@ type DefinicionNPC = {
 	lugar: string,
 	desplazamiento: Vector3,
 	mirarHacia: Vector3,
-	colorTraje: Color3,
+	colorPiel: Color3,
+	colorTorso: Color3,
+	colorPiernas: Color3,
 	colorAcento: Color3,
-	colorVisor: Color3,
 	dialogo: string,
 }
 
@@ -28,24 +28,26 @@ local LISTA_NPC: { DefinicionNPC } = {
 		nombre = "Oficial Atreides",
 		faccion = "Atreides",
 		lugar = "Arrakeen",
-		desplazamiento = Vector3.new(4, 0.4, -18),
-		mirarHacia = Vector3.new(0, 0.4, 14),
-		colorTraje = Color3.fromRGB(68, 94, 76),
-		colorAcento = Color3.fromRGB(168, 134, 72),
-		colorVisor = Color3.fromRGB(120, 210, 255),
-		dialogo = "Arrakeen esta en alerta. Revisa la mesa de suministros de la plaza antes de dirigirte al puerto espacial o a la Zona de Aterrizaje.",
+		desplazamiento = Vector3.new(5, 0.95, -18),
+		mirarHacia = Vector3.new(0, 0.95, 14),
+		colorPiel = Color3.fromRGB(216, 174, 142),
+		colorTorso = Color3.fromRGB(54, 82, 64),
+		colorPiernas = Color3.fromRGB(36, 42, 38),
+		colorAcento = Color3.fromRGB(186, 148, 76),
+		dialogo = "Bienvenido a Arrakeen. Revisa la mesa de suministros de la plaza (pulsa E para coger equipo) y explora el Palacio o el Puerto Espacial.",
 	},
 	{
 		id = "IntendenteArrakeen",
 		nombre = "Intendente de Suministros",
 		faccion = "Atreides",
 		lugar = "Arrakeen",
-		desplazamiento = Vector3.new(-11, 0.4, 8),
-		mirarHacia = Vector3.new(-11, 0.4, 4),
-		colorTraje = Color3.fromRGB(98, 86, 68),
-		colorAcento = Color3.fromRGB(134, 83, 49),
-		colorVisor = Color3.fromRGB(90, 185, 255),
-		dialogo = "En esta mesa tienes crys, cantimplora del destiltraje, frasco de especia y martilleador. En PC pulsa E para agarrar y soltar; en Quest usa la empunadura.",
+		desplazamiento = Vector3.new(-13, 0.95, 8.5),
+		mirarHacia = Vector3.new(-13, 0.95, 4),
+		colorPiel = Color3.fromRGB(198, 152, 118),
+		colorTorso = Color3.fromRGB(88, 76, 62),
+		colorPiernas = Color3.fromRGB(52, 46, 40),
+		colorAcento = Color3.fromRGB(142, 92, 52),
+		dialogo = "Acercate a cualquier objeto de la mesa y pulsa E para equiparlo en tu mano: Crysknife, Cantimplora del destiltraje, Frasco de especia o Martilleador.",
 	},
 	{
 		id = "PilotoOrnitoptero",
@@ -53,91 +55,80 @@ local LISTA_NPC: { DefinicionNPC } = {
 		faccion = "Atreides",
 		lugar = "ZonaAterrizaje",
 		desplazamiento = Vector3.new(-8, 1.6, 5),
-		mirarHacia = Vector3.new(-14, 1.6, 12),
-		colorTraje = Color3.fromRGB(84, 88, 82),
-		colorAcento = Color3.fromRGB(148, 102, 56),
-		colorVisor = Color3.fromRGB(255, 198, 110),
-		dialogo = "Usa la consola del ornitoptero para volar entre Arrakeen, la Zona de Aterrizaje, los Campos de Especia y Carthag.",
+		mirarHacia = Vector3.new(-12, 1.6, 14),
+		colorPiel = Color3.fromRGB(210, 166, 134),
+		colorTorso = Color3.fromRGB(76, 82, 76),
+		colorPiernas = Color3.fromRGB(44, 46, 44),
+		colorAcento = Color3.fromRGB(162, 112, 58),
+		dialogo = "Desde el Mapa puedes teletransportarte con un clic a cualquier asentamiento, o usar la consola del ornitoptero con F.",
 	},
 	{
 		id = "VigiliaRefugio",
 		nombre = "Vigia del Refugio",
 		faccion = "Fremen",
 		lugar = "Refugios",
-		desplazamiento = Vector3.new(7, 0.3, 9),
-		mirarHacia = Vector3.new(0, 0.3, 16),
-		colorTraje = Color3.fromRGB(94, 72, 52),
-		colorAcento = Color3.fromRGB(61, 41, 28),
-		colorVisor = Color3.fromRGB(70, 170, 255),
-		dialogo = "Las tiendas protegen del calor seco. Lleva siempre agua del destiltraje antes de cruzar hacia Carthag o el sur.",
+		desplazamiento = Vector3.new(7, 0.6, 10),
+		mirarHacia = Vector3.new(0, 0.6, 17),
+		colorPiel = Color3.fromRGB(178, 132, 98),
+		colorTorso = Color3.fromRGB(98, 76, 54),
+		colorPiernas = Color3.fromRGB(58, 46, 36),
+		colorAcento = Color3.fromRGB(74, 172, 235),
+		dialogo = "Las tiendas destiladoras protegen del calor extremo. Lleva siempre una cantimplora antes de cruzar hacia Carthag o el Mar de Dunas.",
 	},
 	{
 		id = "ExploradorCanones",
 		nombre = "Explorador de la Muralla",
 		faccion = "Fremen",
 		lugar = "Canyones",
-		desplazamiento = Vector3.new(-30, 0.4, -4),
-		mirarHacia = Vector3.new(-10, 0.4, 0),
-		colorTraje = Color3.fromRGB(108, 88, 66),
-		colorAcento = Color3.fromRGB(70, 52, 38),
-		colorVisor = Color3.fromRGB(70, 170, 255),
-		dialogo = "Este paso atraviesa la Muralla Escudo. Al oeste espera Sietch Tabr; al este comienza el Mar de Dunas.",
+		desplazamiento = Vector3.new(-32, 0.5, -3),
+		mirarHacia = Vector3.new(-10, 0.5, 0),
+		colorPiel = Color3.fromRGB(168, 122, 92),
+		colorTorso = Color3.fromRGB(108, 86, 62),
+		colorPiernas = Color3.fromRGB(62, 50, 38),
+		colorAcento = Color3.fromRGB(74, 172, 235),
+		dialogo = "La Muralla Escudo frena a los gusanos de arena. Al oeste espera Sietch Tabr; al este se extiende el Mar de Dunas.",
 	},
 	{
 		id = "GuiaFremen",
 		nombre = "Guia Fremen",
 		faccion = "Fremen",
 		lugar = "SietchTabr",
-		desplazamiento = Vector3.new(5, 0.5, 4),
-		mirarHacia = Vector3.new(0, 0.5, -18),
-		colorTraje = Color3.fromRGB(78, 62, 48),
-		colorAcento = Color3.fromRGB(52, 92, 112),
-		colorVisor = Color3.fromRGB(80, 185, 255),
-		dialogo = "El agua de Sietch Tabr sostiene a toda la tribu. Toma un crys o un martilleador y camina sin ritmo cuando pises arena abierta.",
+		desplazamiento = Vector3.new(5, 0.6, 4),
+		mirarHacia = Vector3.new(0, 0.6, -18),
+		colorPiel = Color3.fromRGB(172, 126, 94),
+		colorTorso = Color3.fromRGB(76, 60, 48),
+		colorPiernas = Color3.fromRGB(46, 38, 32),
+		colorAcento = Color3.fromRGB(78, 182, 245),
+		dialogo = "El agua de Sietch Tabr pertenece a la tribu. Coge un Crysknife o un Martilleador de la mesa y camina sin ritmo en el desierto profundo.",
 	},
 	{
 		id = "OteadorEspecia",
 		nombre = "Oteador de Especia",
 		faccion = "Atreides",
 		lugar = "CamposEspecia",
-		desplazamiento = Vector3.new(-6, 0, 14),
-		mirarHacia = Vector3.new(-16, 0, 22),
-		colorTraje = Color3.fromRGB(116, 98, 72),
-		colorAcento = Color3.fromRGB(220, 151, 53),
-		colorVisor = Color3.fromRGB(255, 190, 90),
-		dialogo = "Las cosechadoras levantan nubes de melange, pero el ruido atrae a Shai-Hulud. No corras sin parar sobre la arena.",
+		desplazamiento = Vector3.new(-6, 0.2, 14),
+		mirarHacia = Vector3.new(-16, 0.2, 22),
+		colorPiel = Color3.fromRGB(204, 158, 122),
+		colorTorso = Color3.fromRGB(116, 96, 70),
+		colorPiernas = Color3.fromRGB(58, 50, 42),
+		colorAcento = Color3.fromRGB(232, 162, 54),
+		dialogo = "Puedes subir por la rampa trasera de la Cosechadora para ver su cabina interior. Vigila tu ritmo sobre la arena abierta.",
 	},
 	{
 		id = "CapatazCarthag",
 		nombre = "Capataz de Carthag",
 		faccion = "Harkonnen",
 		lugar = "InstalacionesHarkonnen",
-		desplazamiento = Vector3.new(-8, 0.5, 18),
-		mirarHacia = Vector3.new(0, 0.5, 26),
-		colorTraje = Color3.fromRGB(44, 42, 42),
-		colorAcento = Color3.fromRGB(120, 68, 42),
-		colorVisor = Color3.fromRGB(255, 130, 70),
-		dialogo = "La maquinaria de Carthag nunca se detiene. Si buscas especia en bruto, vuela desde el muelle hacia los Campos de Especia.",
+		desplazamiento = Vector3.new(-3, 0.8, 16),
+		mirarHacia = Vector3.new(-8, 0.8, 22),
+		colorPiel = Color3.fromRGB(224, 218, 214),
+		colorTorso = Color3.fromRGB(36, 34, 36),
+		colorPiernas = Color3.fromRGB(26, 24, 26),
+		colorAcento = Color3.fromRGB(232, 118, 48),
+		dialogo = "La fundicion de Carthag nunca descansa. Entra por las compuertas principales o inspecciona el Transporte Harkonnen en la plataforma.",
 	},
 }
 
-local function crearParte(nombre: string, tamano: Vector3, cf: CFrame, color: Color3, material: Enum.Material, padre: Instance): Part
-	local parte = Instance.new("Part")
-	parte.Name = nombre
-	parte.Size = tamano
-	parte.CFrame = cf
-	parte.Color = color
-	parte.Material = material
-	parte.Anchored = true
-	parte.CanCollide = false
-	parte.CastShadow = true
-	parte.TopSurface = Enum.SurfaceType.Smooth
-	parte.BottomSurface = Enum.SurfaceType.Smooth
-	parte.Parent = padre
-	return parte
-end
-
--- Limpia cualquier script de un modelo importado de la Tienda de creadores antes de instanciarlo.
 local function buscarModeloRevisado(idNpc: string): Model?
 	local carpeta = ServerStorage:FindFirstChild("Modelos")
 	if not carpeta then
@@ -149,7 +140,7 @@ local function buscarModeloRevisado(idNpc: string): Model?
 	end
 	local clon = plantilla:Clone()
 	for _, desc in clon:GetDescendants() do
-		if desc:IsA("BaseScript") then
+		if desc:IsA("LuaSourceContainer") then
 			desc:Destroy()
 		elseif desc:IsA("BasePart") then
 			desc.Anchored = true
@@ -158,66 +149,108 @@ local function buscarModeloRevisado(idNpc: string): Model?
 	return clon
 end
 
--- Construye una figura robot vestida de personaje (estilo First Hand / Dune) si no hay malla importada.
-local function construirRobotVestido(def: DefinicionNPC, baseCFrame: CFrame): (Model, BasePart)
-	local modelo = Instance.new("Model")
+-- Crea un personaje humanoide R15 proporcionado y vestido segun faccion (nada de cubos tipo Minecraft).
+local function construirHumanoideR15(def: DefinicionNPC, baseCF: CFrame): (Model?, BasePart?)
+	local desc = Instance.new("HumanoidDescription")
+	desc.BodyTypeScale = 0.72
+	desc.ProportionScale = 0.55
+	desc.HeightScale = 1.04
+	desc.WidthScale = 0.96
+	desc.DepthScale = 0.94
+	desc.HeadScale = 0.94
+
+	desc.HeadColor = def.colorPiel
+	desc.TorsoColor = def.colorTorso
+	desc.LeftArmColor = def.colorTorso
+	desc.RightArmColor = def.colorTorso
+	desc.LeftLegColor = def.colorPiernas
+	desc.RightLegColor = def.colorPiernas
+
+	local ok, modelo = pcall(function()
+		return Players:CreateHumanoidModelFromDescription(desc, Enum.HumanoidRigType.R15)
+	end)
+	if not (ok and modelo and modelo:IsA("Model")) then
+		return nil, nil
+	end
+
 	modelo.Name = def.id
+	local hum = modelo:FindFirstChildOfClass("Humanoid")
+	if hum then
+		hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+		hum.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+	end
 
-	local juntaColor = Color3.fromRGB(35, 38, 42)
-	local metalClaro = Color3.fromRGB(145, 143, 132)
+	for _, d in modelo:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Anchored = true
+			d.CanCollide = (d.Name == "HumanoidRootPart")
+			d.Material = if d.Name == "Head" then Enum.Material.SmoothPlastic else Enum.Material.Fabric
+		end
+	end
 
-	-- Piernas roboticas y botas
-	crearParte("PiernaIzq", Vector3.new(0.55, 2.3, 0.55), baseCFrame * CFrame.new(-0.45, 1.15, 0), def.colorTraje, Enum.Material.Fabric, modelo)
-	crearParte("PiernaDer", Vector3.new(0.55, 2.3, 0.55), baseCFrame * CFrame.new(0.45, 1.15, 0), def.colorTraje, Enum.Material.Fabric, modelo)
-	crearParte("RodillaIzq", Vector3.new(0.45, 0.45, 0.45), baseCFrame * CFrame.new(-0.45, 1.2, -0.18), juntaColor, Enum.Material.Metal, modelo).Shape = Enum.PartType.Ball
-	crearParte("RodillaDer", Vector3.new(0.45, 0.45, 0.45), baseCFrame * CFrame.new(0.45, 1.2, -0.18), juntaColor, Enum.Material.Metal, modelo).Shape = Enum.PartType.Ball
+	local raiz = modelo:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local torso = (modelo:FindFirstChild("UpperTorso") or raiz) :: BasePart?
+	if raiz then
+		modelo.PrimaryPart = raiz
+		-- Elevar ligeramente sobre la base para que los pies apoyen en el suelo exacto
+		local _, size = modelo:GetBoundingBox()
+		modelo:PivotTo(baseCF * CFrame.new(0, size.Y / 2, 0))
+	end
 
-	-- Torso vestido con tunica/destiltraje y cinturon
-	local torso = crearParte("Torso", Vector3.new(1.6, 2.1, 0.9), baseCFrame * CFrame.new(0, 3.35, 0), def.colorTraje, Enum.Material.Fabric, modelo)
-	torso.CanCollide = true
-	crearParte("Pechera", Vector3.new(1.3, 1.2, 0.98), baseCFrame * CFrame.new(0, 3.55, 0), def.colorAcento, Enum.Material.Metal, modelo)
-	crearParte("Capa", Vector3.new(1.5, 2.7, 0.16), baseCFrame * CFrame.new(0, 2.9, 0.52), def.colorTraje:Lerp(Color3.new(0, 0, 0), 0.18), Enum.Material.Fabric, modelo)
+	-- Capa ligera de tela acorde a la faccion (detalle realista sin bloques toscos)
+	if torso then
+		local capa = Instance.new("Part")
+		capa.Name = "CapaFaccion"
+		capa.Size = Vector3.new(1.55, 2.75, 0.1)
+		capa.Color = def.colorTorso:Lerp(Color3.new(0, 0, 0), 0.2)
+		capa.Material = Enum.Material.Fabric
+		capa.Anchored = true
+		capa.CanCollide = false
+		capa.CFrame = torso.CFrame * CFrame.new(0, -0.75, 0.58) * CFrame.Angles(math.rad(6), 0, 0)
+		capa.Parent = modelo
 
-	-- Brazos articulados
-	crearParte("BrazoIzq", Vector3.new(0.42, 1.9, 0.42), baseCFrame * CFrame.new(-1.05, 3.25, 0), def.colorTraje, Enum.Material.Fabric, modelo)
-	crearParte("BrazoDer", Vector3.new(0.42, 1.9, 0.42), baseCFrame * CFrame.new(1.05, 3.25, 0), def.colorTraje, Enum.Material.Fabric, modelo)
-	crearParte("ManoIzq", Vector3.new(0.36, 0.36, 0.36), baseCFrame * CFrame.new(-1.05, 2.2, 0), metalClaro, Enum.Material.Metal, modelo).Shape = Enum.PartType.Ball
-	crearParte("ManoDer", Vector3.new(0.36, 0.36, 0.36), baseCFrame * CFrame.new(1.05, 2.2, 0), metalClaro, Enum.Material.Metal, modelo).Shape = Enum.PartType.Ball
+		local insignia = Instance.new("Part")
+		insignia.Name = "InsigniaFaccion"
+		insignia.Size = Vector3.new(0.45, 0.45, 0.08)
+		insignia.Color = def.colorAcento
+		insignia.Material = Enum.Material.Metal
+		insignia.Anchored = true
+		insignia.CanCollide = false
+		insignia.CFrame = torso.CFrame * CFrame.new(0, 0.25, -0.45)
+		insignia.Parent = modelo
+	end
 
-	-- Cabeza robotica con capucha/casco y visor iluminado
-	crearParte("Cuello", Vector3.new(0.4, 0.35, 0.4), baseCFrame * CFrame.new(0, 4.55, 0), juntaColor, Enum.Material.Metal, modelo)
-	local cabeza = crearParte("Cabeza", Vector3.new(1.05, 1.05, 1.05), baseCFrame * CFrame.new(0, 5.15, 0), metalClaro, Enum.Material.Metal, modelo)
-	cabeza.Shape = Enum.PartType.Ball
-	crearParte("Capucha", Vector3.new(1.22, 0.65, 1.2), baseCFrame * CFrame.new(0, 5.45, 0.08), def.colorTraje, Enum.Material.Fabric, modelo)
-	local visor = crearParte("Visor", Vector3.new(0.76, 0.22, 0.18), baseCFrame * CFrame.new(0, 5.15, -0.48), def.colorVisor, Enum.Material.Neon, modelo)
-	visor.CastShadow = false
-
-	modelo.PrimaryPart = torso
-	return modelo, torso
+	return modelo, (torso or raiz)
 end
 
-local function agregarEtiquetaYPrompt(modelo: Model, ancla: BasePart, def: DefinicionNPC, dialogoRemote: RemoteEvent, campana: any)
+local function agregarEtiquetaYPrompt(ancla: BasePart, def: DefinicionNPC, dialogoRemote: RemoteEvent, campana: any)
 	local cartel = Instance.new("BillboardGui")
 	cartel.Name = "NombreNPC"
-	cartel.Size = UDim2.fromOffset(190, 42)
-	cartel.StudsOffset = Vector3.new(0, 3.2, 0)
-	cartel.MaxDistance = 42
+	cartel.Size = UDim2.fromOffset(210, 44)
+	cartel.StudsOffset = Vector3.new(0, 3.4, 0)
+	cartel.MaxDistance = 48
 	cartel.AlwaysOnTop = false
 	cartel.Parent = ancla
 
 	local texto = Instance.new("TextLabel")
 	texto.Size = UDim2.fromScale(1, 1)
-	texto.BackgroundColor3 = Color3.fromRGB(24, 20, 16)
-	texto.BackgroundTransparency = 0.35
-	texto.TextColor3 = Color3.fromRGB(242, 224, 190)
-	texto.Font = Enum.Font.GothamSemibold
-	texto.TextScaled = true
-	texto.Text = def.nombre .. " [" .. def.faccion .. "]"
+	texto.BackgroundColor3 = Color3.fromRGB(20, 16, 12)
+	texto.BackgroundTransparency = 0.25
+	texto.TextColor3 = Color3.fromRGB(242, 212, 152)
+	texto.Font = Enum.Font.Jura
+	texto.TextSize = 15
+	texto.Text = def.nombre .. "  ·  " .. def.faccion
 	texto.Parent = cartel
 
 	local esquinas = Instance.new("UICorner")
-	esquinas.CornerRadius = UDim.new(0, 6)
+	esquinas.CornerRadius = UDim.new(0, 8)
 	esquinas.Parent = texto
+
+	local borde = Instance.new("UIStroke")
+	borde.Color = def.colorAcento
+	borde.Thickness = 1.2
+	borde.Transparency = 0.35
+	borde.Parent = texto
 
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "HablarNPC"
@@ -225,7 +258,8 @@ local function agregarEtiquetaYPrompt(modelo: Model, ancla: BasePart, def: Defin
 	prompt.ObjectText = def.nombre
 	prompt.KeyboardKeyCode = Enum.KeyCode.F
 	prompt.HoldDuration = 0
-	prompt.MaxActivationDistance = 12
+	prompt.MaxActivationDistance = 15
+	prompt.RequiresLineOfSight = false
 	prompt.Parent = ancla
 
 	prompt.Triggered:Connect(function(jugador)
@@ -267,18 +301,18 @@ function NPCServidor.start(remotes: Folder, campana: any)
 				modelo:PivotTo(baseCF)
 				ancla = modelo.PrimaryPart or modelo:FindFirstChildWhichIsA("BasePart")
 			else
-				modelo, ancla = construirRobotVestido(def, baseCF)
+				modelo, ancla = construirHumanoideR15(def, baseCF)
 			end
 
 			if modelo and ancla then
 				modelo.Parent = carpeta
-				agregarEtiquetaYPrompt(modelo, ancla, def, dialogoRemote, campana)
+				agregarEtiquetaYPrompt(ancla, def, dialogoRemote, campana)
 				creados += 1
 			end
 		end
 	end
 
-	print("[Dune] NPC cargados:", creados)
+	print("[Dune] NPC R15 cargados:", creados)
 end
 
 return NPCServidor

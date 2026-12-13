@@ -1,7 +1,132 @@
--- Precios orientativos 10-100 Robux. Rellenar IDs del Creator Dashboard.
-return {
-    CosmeticoMenor = {Precio = 10, ProductId = 0},
-    ObjetoUtil = {Precio = 25, ProductId = 0},
-    ZonaExtra = {Precio = 50, ProductId = 0},
-    PackGrande = {Precio = 100, ProductId = 0},
+-- Catalogo de la Tienda de Dune Experience VR (tramos 10, 25, 50 y 100 Robux + progreso + VIP).
+-- Rellenar ProductId con los Developer Products creados en Roblox Creator Dashboard.
+local PreciosRobux = {
+	CosmeticoMenor = { Precio = 10, ProductId = 0 },
+	ObjetoUtil = { Precio = 25, ProductId = 0 },
+	ZonaExtra = { Precio = 50, ProductId = 0 },
+	PackGrande = { Precio = 100, ProductId = 0 },
 }
+
+PreciosRobux.Catalogo = {
+	{
+		id = "luz_fremen_gratis",
+		nombre = "Farol del Destiltraje",
+		categoria = "Progreso",
+		tipoEfecto = "linterna",
+		modeloPreview = "farol",
+		color = Color3.fromRGB(255, 204, 132),
+		precio = 0,
+		nivelPrecio = nil,
+		requisitoMisiones = 1,
+		descripcion = "Lampara de aceite solar para iluminar cuevas, pasillos de Sietch Tabr y bodegas de naves.",
+	},
+	{
+		id = "capa_explorador_gratis",
+		nombre = "Capa del Erg Profundo",
+		categoria = "Progreso",
+		tipoEfecto = "capa",
+		modeloPreview = "capa",
+		color = Color3.fromRGB(168, 136, 94),
+		precio = 0,
+		nivelPrecio = nil,
+		requisitoMisiones = 4,
+		descripcion = "Tejido ligero de arena usado por los exploradores que cruzan la Muralla Escudo.",
+	},
+	{
+		id = "brillo_azul_ojos",
+		nombre = "Destello de Ibad",
+		categoria = "Robux",
+		tipoEfecto = "aura",
+		modeloPreview = "cristal",
+		color = Color3.fromRGB(70, 175, 255),
+		precio = 10,
+		nivelPrecio = "CosmeticoMenor",
+		descripcion = "Resplandor azul cristalino inspirado en los ojos de quienes respiran la especia.",
+	},
+	{
+		id = "capa_atreides",
+		nombre = "Manto de Casa Atreides",
+		categoria = "Robux",
+		tipoEfecto = "capa",
+		modeloPreview = "capa",
+		color = Color3.fromRGB(64, 96, 74),
+		precio = 10,
+		nivelPrecio = "CosmeticoMenor",
+		descripcion = "Capa verde ceremonial de los guardianes del Palacio de Arrakeen.",
+	},
+	{
+		id = "linterna_sietch",
+		nombre = "Baliza de Caverna Fremen",
+		categoria = "Robux",
+		tipoEfecto = "linterna",
+		modeloPreview = "farol",
+		color = Color3.fromRGB(125, 210, 255),
+		precio = 25,
+		nivelPrecio = "ObjetoUtil",
+		descripcion = "Haz azul frio de gran alcance forjado para los tuneles profundos de Arrakis.",
+	},
+	{
+		id = "capa_harkonnen",
+		nombre = "Manto de Obsidiana",
+		categoria = "Robux",
+		tipoEfecto = "capa",
+		modeloPreview = "capa",
+		color = Color3.fromRGB(38, 34, 38),
+		precio = 25,
+		nivelPrecio = "ObjetoUtil",
+		descripcion = "Manto oscuro de la industria de Carthag con reflejos de forja.",
+	},
+	{
+		id = "aura_especia_dorada",
+		nombre = "Tormenta de Melange",
+		categoria = "Robux",
+		tipoEfecto = "aura",
+		modeloPreview = "cristal",
+		color = Color3.fromRGB(235, 166, 62),
+		precio = 50,
+		nivelPrecio = "ZonaExtra",
+		descripcion = "Particulas doradas de especia flotando alrededor de tu silueta al caminar por el desierto.",
+	},
+	{
+		id = "pack_leyenda_arrakis",
+		nombre = "Coleccion Imperial de Arrakis",
+		categoria = "Robux",
+		tipoEfecto = "pack",
+		modeloPreview = "pack",
+		color = Color3.fromRGB(224, 174, 88),
+		precio = 100,
+		nivelPrecio = "PackGrande",
+		descripcion = "Reune todas las capas, luces de caverna y efectos de especia de la tienda.",
+	},
+	{
+		id = "vip_manto_real",
+		nombre = "Manto Dorado VIP",
+		categoria = "VIP",
+		tipoEfecto = "capa",
+		modeloPreview = "capa",
+		color = Color3.fromRGB(196, 144, 62),
+		precio = 0,
+		nivelPrecio = nil,
+		soloVIP = true,
+		descripcion = "Indumentaria imperial reservada para miembros VIP aprobados.",
+	},
+	{
+		id = "vip_luz_real",
+		nombre = "Faro Solar VIP",
+		categoria = "VIP",
+		tipoEfecto = "linterna",
+		modeloPreview = "farol",
+		color = Color3.fromRGB(255, 226, 164),
+		precio = 0,
+		nivelPrecio = nil,
+		soloVIP = true,
+		descripcion = "Luz dorada amplia reservada para miembros VIP aprobados.",
+	},
+}
+
+PreciosRobux.PorId = {}
+for _, item in PreciosRobux.Catalogo do
+	PreciosRobux.PorId[item.id] = item
+end
+
+return PreciosRobux

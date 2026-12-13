@@ -118,17 +118,53 @@ local function siguientePista(origenId: string): string
 	return "ZonaAterrizaje"
 end
 
+local function activarMartilleadorEn(jugador: Player, posicion: Vector3, campana: any, guardado: any, notificacionRemote: RemoteEvent)
+	local lugarId = detectarLugar(posicion)
+	local info = lugarId and Config.LugaresInfo[lugarId] or nil
+	local enArenaAbierta = (lugarId == nil) or (info ~= nil and info.arenaAbierta)
+	if not enArenaAbierta then
+		notificacionRemote:FireClient(jugador, {
+			tipo = "aviso",
+			titulo = "Martilleador",
+			texto = "El martilleador solo atrae al gusano en arena abierta (Mar de Dunas o Campos de Especia).",
+		})
+		return
+	end
+	campana.registrarMartilleador(jugador, lugarId or "MarDeDunas")
+	local estado = guardado.obtenerEstado(jugador)
+	local esFremen = estado.faccion == "Fremen"
+	invocarGusanoVisual(posicion + Vector3.new(0, 0, -24), esFremen and jugador or nil, notificacionRemote)
+	if not esFremen then
+		notificacionRemote:FireClient(jugador, {
+			tipo = "gusano",
+			titulo = "Senal de gusano",
+			texto = "Shai-Hulud emerge cerca del martilleador. Cambia a la faccion Fremen si quieres montarlo.",
+		})
+	end
+end
+
 function DesiertoServidor.start(remotes: Folder, arrakisWorld: any, campana: any, guardado: any)
 	local alertaGusano = remotes:WaitForChild("AlertaGusano") :: RemoteEvent
 	local notificacionRemote = remotes:WaitForChild("NotificacionDune") :: RemoteEvent
 	local viajarOrnitoptero = remotes:WaitForChild("ViajarOrnitoptero") :: RemoteEvent
+	local viajarMapa = remotes:WaitForChild("ViajarMapa") :: RemoteEvent
 
-	local function transportarA(jugador: Player, destinoId: string)
+	function DesiertoServidor.activarMartilleadorPorJugador(jugador: Player)
+		local personaje = jugador.Character
+		local raiz = personaje and personaje:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if raiz then
+			activarMartilleadorEn(jugador, raiz.Position, campana, guardado, notificacionRemote)
+		end
+	end
+
+	local function transportarA(jugador: Player, destinoId: string, desdeMapa: boolean?)
 		local ahora = os.clock()
-		if (ultimoViaje[jugador] or 0) > ahora - 2 then
+		if (ultimoViaje[jugador] or 0) > ahora - 1.5 then
 			return
 		end
-		local destinoCF = arrakisWorld.DESTINOS_ORNITOPTERO[destinoId]
+		local destinoCF = if desdeMapa
+			then (arrakisWorld.PUNTOS[destinoId] or arrakisWorld.DESTINOS_ORNITOPTERO[destinoId])
+			else (arrakisWorld.DESTINOS_ORNITOPTERO[destinoId] or arrakisWorld.PUNTOS[destinoId])
 		if not destinoCF then
 			return
 		end
@@ -138,12 +174,17 @@ function DesiertoServidor.start(remotes: Folder, arrakisWorld: any, campana: any
 			return
 		end
 		ultimoViaje[jugador] = ahora
+		-- Precarga streaming alrededor del destino para aterrizar siempre sobre suelo firme
+		pcall(function()
+			jugador:RequestStreamAroundAsync(destinoCF.Position, 3)
+		end)
 		personaje:PivotTo(destinoCF)
+		campana.registrarVisita(jugador, destinoId)
 		local info = Config.LugaresInfo[destinoId]
 		notificacionRemote:FireClient(jugador, {
 			tipo = "viaje",
-			titulo = "Ornitoptero",
-			texto = "Has aterrizado en " .. (info and info.nombre or destinoId) .. ".",
+			titulo = desdeMapa and "Viaje por Arrakis" or "Ornitoptero",
+			texto = "Has llegado a " .. (info and info.nombre or destinoId) .. ".",
 		})
 	end
 
@@ -163,11 +204,15 @@ function DesiertoServidor.start(remotes: Folder, arrakisWorld: any, campana: any
 		if type(destinoId) ~= "string" then
 			return
 		end
-		local personaje = jugador.Character
-		if not (personaje and cercaDeConsolaOrnitoptero(personaje)) then
+		transportarA(jugador, destinoId, false)
+	end)
+
+	-- Teletransporte directo con 1 clic desde el mapa interactivo de Arrakis
+	viajarMapa.OnServerEvent:Connect(function(jugador, destinoId)
+		if type(destinoId) ~= "string" or not Config.LugaresInfo[destinoId] then
 			return
 		end
-		transportarA(jugador, destinoId)
+		transportarA(jugador, destinoId, true)
 	end)
 
 	-- Conecta todos los martilleadores fisicos colocados en Arrakis
