@@ -5,8 +5,7 @@
 - 25 Robux: herramienta u objeto util, ropa, accesorio.
 - 50 Robux: zona extra pequena, vehiculo/montura especial, heroe/faccion variante.
 - 100 Robux: pack grande, lugar extra, objeto legendario cosmetico.
-Reglas: nada de pagar para ganar misiones principales; lo de pago es
-cosmetico, comodidad o extra. Precios en Developer Products / Game Passes
+Reglas: nada de pagar para ganar misiones principales; lo de pago es avance de misiones (sin hacer una no haces la otra), ventajas en armas/habilidades o dragones. Precios en Developer Products / Game Passes
 creados en Creator Dashboard, IDs en src/shared/Config.luau de cada juego.
 Nunca vender fuera de Roblox ni prometer Robux gratis.
 
@@ -18,11 +17,7 @@ objetos cosmeticos VIP, sala/comunidad privada, nombre destacado.
 Quitar VIP = quitar el UserId de la lista.
 
 ## Comunidad de los 3 juegos
-Una comunidad/grupo de Roblox para Marvel + Dune + HTTYD:
-mismo grupo, anuncios de novedades, eventos en los 3 juegos,
-sala social comun y normas claras. Enlazar los 3 juegos entre si
-con portales/teletransportes a las otras experiencias.
+Una comunidad/grupo de Roblox para Marvel + Dune + HTTYD: mismo grupo, anuncios de novedades, eventos en los 3 juegos y normas claras. Enlazar los 3 juegos entre si con portales/teletransportes a las otras experiencias.
 
 ## Descripción en Roblox
-Cada juego tiene su propia nota de inspiración y su música en su README:
-`Marvel/README.md`, `Dune/README.md` y `HTTYD/README.md`.
+Cada juego tiene su propia nota de inspiración y su música en su README: `Marvel/README.md`, `Dune/README.md` y `HTTYD/README.md`.
