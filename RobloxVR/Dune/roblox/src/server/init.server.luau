@@ -1,4 +1,4 @@
--- Arranque del servidor de Dune Experience VR: remotos, Arrakis (naves e interiores), agarre, tienda, guardado, NPC, campana y desierto.
+-- Arranque del servidor de Dune Experience VR: mundo abierto 1600x1600, naves pilotables, Shai-Hulud letal/montable, personajes humanos, vestuario y campana.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -21,6 +21,10 @@ for _, nombre in {
 	"ViajarOrnitoptero",
 	"ViajarMapa",
 	"AccionTienda",
+	"ControlNave",
+	"ControlGusano",
+	"CambiarTraje",
+	"EstadoVuelo",
 } do
 	local remoto = Instance.new("RemoteEvent")
 	remoto.Name = nombre
@@ -35,12 +39,19 @@ local CampanaServidor = require(script:WaitForChild("CampanaServidor"))
 local TiendaServidor = require(script:WaitForChild("TiendaServidor"))
 local NPCServidor = require(script:WaitForChild("NPCServidor"))
 local DesiertoServidor = require(script:WaitForChild("DesiertoServidor"))
+local GusanoServidor = require(script:WaitForChild("GusanoServidor"))
+local NavesServidor = require(script:WaitForChild("NavesServidor"))
+local VestuarioServidor = require(script:WaitForChild("VestuarioServidor"))
 
 ArrakisWorld.build()
 GuardadoServidor.start(remotes, ArrakisWorld)
 CampanaServidor.start(remotes, GuardadoServidor)
 TiendaServidor.start(remotes, GuardadoServidor)
-DesiertoServidor.start(remotes, ArrakisWorld, CampanaServidor, GuardadoServidor)
+VestuarioServidor.start(remotes, GuardadoServidor)
+GuardadoServidor.setAlCambiarFaccion(VestuarioServidor.aplicarTraje)
+GusanoServidor.start(remotes, DesiertoServidor.esArenaAbierta)
+NavesServidor.start(remotes)
+DesiertoServidor.start(remotes, ArrakisWorld, CampanaServidor, GuardadoServidor, GusanoServidor)
 AgarreServidor.start(remotes, function(jugador, objeto)
 	CampanaServidor.registrarAgarre(jugador, objeto)
 end, function(jugador)
@@ -49,4 +60,4 @@ end)
 NPCServidor.start(remotes, CampanaServidor)
 
 Players.CharacterAutoLoads = true
-print("[Dune] Arrakis completo (interiores, naves, facciones, tienda, NPC, campana y guardado) listo.")
+print("[Dune] Arrakis mundo abierto (naves pilotables, Shai-Hulud letal/montable, personajes humanos, vestuario y campana) listo.")

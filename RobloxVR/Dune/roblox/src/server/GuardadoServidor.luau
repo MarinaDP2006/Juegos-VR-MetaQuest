@@ -1,4 +1,4 @@
--- Guardado persistente del progreso de Dune en DataStoreService con reintentos, BindToClose, faccion y cosmeticos.
+-- Guardado persistente del progreso de Dune en DataStoreService con reintentos, BindToClose, faccion, traje personalizado y cosmeticos.
 local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -16,6 +16,8 @@ export type EstadoJugador = {
 	lugar: string,
 	faccion: string,
 	faccionConfirmada: boolean,
+	trajeId: string,
+	ojosIbad: boolean,
 	misionActual: number,
 	misionesCompletadas: { [string]: boolean },
 	lugaresDescubiertos: { [string]: boolean },
@@ -30,6 +32,7 @@ local estadoRemote: RemoteEvent? = nil
 local resultadoGuardadoRemote: RemoteEvent? = nil
 local notificacionRemote: RemoteEvent? = nil
 local arrakisWorldRef: any = nil
+local alCambiarFaccionFn: ((Player) -> ())? = nil
 
 do
 	local okStore, resultadoStore = pcall(function()
@@ -58,12 +61,19 @@ local function claveJugador(jugador: Player): string
 	return "u_" .. jugador.UserId
 end
 
+local function trajeInicialDe(faccionId: string): string
+	local lista = Config.TrajesPorFaccion[faccionId]
+	return (lista and lista[1] and lista[1].id) or "atreides_combate"
+end
+
 local function estadoPorDefecto(): EstadoJugador
 	return {
-		version = 2,
+		version = 3,
 		lugar = "Arrakeen",
 		faccion = "Atreides",
 		faccionConfirmada = false,
+		trajeId = "atreides_combate",
+		ojosIbad = false,
 		misionActual = 1,
 		misionesCompletadas = {},
 		lugaresDescubiertos = { Arrakeen = true },
@@ -82,6 +92,19 @@ local function sanitizarEstado(datos: any): EstadoJugador
 	end
 	if type(datos.faccion) == "string" and Config.FaccionPorId[datos.faccion] then
 		base.faccion = datos.faccion
+	end
+	base.trajeId = trajeInicialDe(base.faccion)
+	if type(datos.trajeId) == "string" then
+		local lista = Config.TrajesPorFaccion[base.faccion] or {}
+		for _, t in lista do
+			if t.id == datos.trajeId then
+				base.trajeId = t.id
+				break
+			end
+		end
+	end
+	if type(datos.ojosIbad) == "boolean" then
+		base.ojosIbad = datos.ojosIbad
 	end
 	if type(datos.misionActual) == "number" then
 		base.misionActual = math.clamp(math.floor(datos.misionActual), 1, #Misiones.Lista + 1)
@@ -120,6 +143,7 @@ end
 local function sincronizarAtributos(jugador: Player, estado: EstadoJugador)
 	jugador:SetAttribute("Lugar", estado.lugar)
 	jugador:SetAttribute("Faccion", estado.faccion)
+	jugador:SetAttribute("TrajeId", estado.trajeId)
 	jugador:SetAttribute("MisionActual", estado.misionActual)
 	jugador:SetAttribute("EsVIP", VIP.esVIP(jugador.UserId))
 end
@@ -134,6 +158,10 @@ local function contarCompletadas(estado: EstadoJugador): number
 	return total
 end
 
+function GuardadoServidor.setAlCambiarFaccion(fn: (Player) -> ())
+	alCambiarFaccionFn = fn
+end
+
 function GuardadoServidor.obtenerEstado(jugador: Player): EstadoJugador
 	local estado = estados[jugador]
 	if not estado then
@@ -146,7 +174,6 @@ end
 
 function GuardadoServidor.notificarCliente(jugador: Player)
 	local estado = GuardadoServidor.obtenerEstado(jugador)
-	-- Otorga cosmeticos gratuitos por progreso de campana automaticamente
 	local completadas = contarCompletadas(estado)
 	for _, item in PreciosRobux.Catalogo do
 		if item.precio == 0 and not item.soloVIP and item.requisitoMisiones then
@@ -163,6 +190,8 @@ function GuardadoServidor.notificarCliente(jugador: Player)
 			lugar = estado.lugar,
 			faccion = estado.faccion,
 			faccionConfirmada = estado.faccionConfirmada,
+			trajeId = estado.trajeId,
+			ojosIbad = estado.ojosIbad,
 			misionActual = estado.misionActual,
 			misionesCompletadasCount = completadas,
 			totalMisiones = #Misiones.Lista,
@@ -208,7 +237,6 @@ local function cargarJugador(jugador: Player)
 		end)
 		if ok and type(datos) == "table" then
 			estado = sanitizarEstado(datos)
-			-- Al entrar en una nueva sesion siempre mostramos la pantalla de seleccion de faccion inicial
 			estado.faccionConfirmada = false
 			jugador:SetAttribute("ProgresoCargado", true)
 		else
@@ -235,7 +263,6 @@ local function cargarJugador(jugador: Player)
 		end)
 	end)
 
-	-- Si el personaje ya existia cuando cargo el servidor, colocarlo en Arrakeen de inmediato
 	if jugador.Character and arrakisWorldRef and arrakisWorldRef.PUNTOS.Arrakeen then
 		task.defer(function()
 			pcall(function()
@@ -274,6 +301,8 @@ function GuardadoServidor.start(remotes: Folder, arrakisWorld: any)
 		local estado = GuardadoServidor.obtenerEstado(jugador)
 		estado.faccion = faccionId
 		estado.faccionConfirmada = true
+		estado.trajeId = trajeInicialDe(faccionId)
+		estado.ojosIbad = (faccionId == "Fremen")
 
 		if irAlAsentamiento == true then
 			local lugarInicio = infoFaccion.asentamientoInicio
@@ -284,11 +313,14 @@ function GuardadoServidor.start(remotes: Folder, arrakisWorld: any)
 				notificacionRemote:FireClient(jugador, {
 					tipo = "faccion",
 					titulo = "Faccion elegida: " .. infoFaccion.nombre,
-					texto = "Has llegado a " .. infoFaccion.asentamientoNombre .. ".",
+					texto = "Has llegado a " .. infoFaccion.asentamientoNombre .. ". Puedes personalizar tu traje en el boton TRAJE.",
 				})
 			end
 		end
 
+		if alCambiarFaccionFn then
+			alCambiarFaccionFn(jugador)
+		end
 		GuardadoServidor.notificarCliente(jugador)
 	end)
 

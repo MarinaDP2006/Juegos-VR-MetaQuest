@@ -191,8 +191,8 @@ local function crearEdificioBrutalistaInterior(
 		return nuevaForma(n, tam, cf.Position, col, mat, Enum.PartType.Block, modelo, cf.Rotation)
 	end
 
-	-- Suelo elevado y limpio + techo monumental con cornisa
-	bloque("SueloInterior", Vector3.new(ancho, 0.6, profundo), Vector3.new(0, 0.3, 0), colorSuelo, Enum.Material.Pavement)
+	-- Suelo elevado y limpio + techo monumental con cornisa (cero rejillas)
+	bloque("SueloInterior", Vector3.new(ancho, 0.6, profundo), Vector3.new(0, 0.3, 0), colorSuelo, Enum.Material.Slate)
 	bloque("Techo", Vector3.new(ancho + 2.4, 1.4, profundo + 2.4), Vector3.new(0, alto + 0.7, 0), colorPared:Lerp(PIEDRA_OSCURA, 0.2), materialPared)
 
 	-- Paredes con contrafuertes exteriores inclinados estilo Dune (rompen por completo la forma de caja)
@@ -229,6 +229,9 @@ end
 
 local NOMBRES_OBJETO = {
 	Crysknife = "Crysknife (Cuchillo Fremen)",
+	EspadaAtreides = "Espada Ceremonial Atreides",
+	PistolaMaula = "Pistola Maula",
+	GanchosMontador = "Ganchos de Montador (Shai-Hulud)",
 	CantimploraDestiltraje = "Cantimplora del Destiltraje",
 	FrascoEspecia = "Frasco de Especia Melange",
 	Martilleador = "Martilleador (Llamar al Gusano)",
@@ -253,9 +256,14 @@ local function crearObjetoRecogible(padre: Instance, tipoObjeto: string, posicio
 			clon.Parent = padre
 			partePrincipal = clon
 		else
-			local hoja = nuevaForma(tipoObjeto, Vector3.new(0.12, 0.22, 1.85), posicion, Color3.fromRGB(232, 226, 206), Enum.Material.SmoothPlastic, Enum.PartType.Block, padre, CFrame.Angles(0, math.rad(20), 0), false)
-			partePrincipal = hoja
+			partePrincipal = nuevaForma(tipoObjeto, Vector3.new(0.12, 0.22, 1.85), posicion, Color3.fromRGB(232, 226, 206), Enum.Material.SmoothPlastic, Enum.PartType.Block, padre, CFrame.Angles(0, math.rad(20), 0), false)
 		end
+	elseif tipoObjeto == "EspadaAtreides" then
+		partePrincipal = nuevaForma(tipoObjeto, Vector3.new(0.14, 0.24, 2.8), posicion + Vector3.new(0, 0.08, 0), Color3.fromRGB(196, 198, 204), Enum.Material.Metal, Enum.PartType.Block, padre, CFrame.Angles(0, math.rad(15), 0), false)
+	elseif tipoObjeto == "PistolaMaula" then
+		partePrincipal = nuevaForma(tipoObjeto, Vector3.new(0.28, 0.65, 1.35), posicion + Vector3.new(0, 0.25, 0), Color3.fromRGB(54, 52, 54), Enum.Material.Metal, Enum.PartType.Block, padre, CFrame.Angles(0, math.rad(35), 0), false)
+	elseif tipoObjeto == "GanchosMontador" then
+		partePrincipal = nuevaForma(tipoObjeto, Vector3.new(2.2, 0.22, 0.22), posicion + Vector3.new(0, 0.2, 0), Color3.fromRGB(142, 114, 82), Enum.Material.Metal, Enum.PartType.Cylinder, padre, CFrame.Angles(0, math.rad(20), 0), false)
 	elseif tipoObjeto == "CantimploraDestiltraje" then
 		partePrincipal = nuevaForma(tipoObjeto, Vector3.new(1.15, 0.82, 0.82), posicion + Vector3.new(0, 0.35, 0), Color3.fromRGB(78, 60, 44), Enum.Material.Metal, Enum.PartType.Cylinder, padre, CFrame.Angles(0, 0, math.rad(90)), false)
 	elseif tipoObjeto == "FrascoEspecia" then
@@ -266,7 +274,6 @@ local function crearObjetoRecogible(padre: Instance, tipoObjeto: string, posicio
 		luz.Range = 8
 		luz.Parent = partePrincipal
 	else
-		-- Martilleador cilindrico de metal y madera
 		partePrincipal = nuevaForma(tipoObjeto, Vector3.new(2.05, 0.32, 0.32), posicion + Vector3.new(0, 0.65, 0), Color3.fromRGB(118, 82, 50), Enum.Material.Wood, Enum.PartType.Cylinder, padre, CFrame.Angles(0, 0, math.rad(90)), false)
 		partePrincipal:SetAttribute("EsMartilleador", true)
 	end
@@ -308,7 +315,7 @@ function ArrakisAsentamientos.crearMesaSuministros(padre: Instance, nombre: stri
 	mesa.Parent = padre
 
 	nuevaForma("PedestalBase", Vector3.new(8.6, 0.4, 3.6), base + Vector3.new(0, 0.2, 0), PIEDRA_OSCURA, Enum.Material.Basalt, Enum.PartType.Block, mesa)
-	nuevaForma("SoporteCentral", Vector3.new(6.8, 2.2, 2.0), base + Vector3.new(0, 1.5, 0), PIEDRA_SOMBRA, Enum.Material.Concrete, Enum.PartType.Block, mesa)
+	nuevaForma("SoporteCentral", Vector3.new(6.8, 2.2, 2.0), base + Vector3.new(0, 1.5, 0), PIEDRA_SOMBRA, Enum.Material.Slate, Enum.PartType.Block, mesa)
 	nuevaForma("TableroPiedra", Vector3.new(8.4, 0.42, 3.2), base + Vector3.new(0, 2.8, 0), Color3.fromRGB(92, 80, 66), Enum.Material.Slate, Enum.PartType.Block, mesa)
 	nuevaForma("BordeBronce", Vector3.new(8.5, 0.12, 3.3), base + Vector3.new(0, 3.02, 0), COBRE, Enum.Material.Metal, Enum.PartType.Block, mesa, nil, false)
 
@@ -348,13 +355,13 @@ function ArrakisAsentamientos.construirArrakeen(carpeta: Instance, centro: Vecto
 	grupo.Name = "Arrakeen"
 	grupo.Parent = carpeta
 
-	-- Plaza principal claramente elevada sobre la arena (Y = 0.8) con peldanos perimetrales
-	nuevaForma("BasePlazaArrakeen", Vector3.new(78, 0.5, 76), centro + Vector3.new(0, 0.25, -4), PIEDRA_SOMBRA, Enum.Material.Concrete, Enum.PartType.Block, grupo)
-	nuevaForma("PlazaArrakeen", Vector3.new(72, 0.6, 70), centro + Vector3.new(0, 0.65, -4), CALIZA, Enum.Material.Pavement, Enum.PartType.Block, grupo)
+	-- Plaza principal claramente elevada sobre la arena (Y = 0.8) con piedra caliza organica sin rejilla
+	nuevaForma("BasePlazaArrakeen", Vector3.new(78, 0.5, 76), centro + Vector3.new(0, 0.25, -4), PIEDRA_SOMBRA, Enum.Material.Slate, Enum.PartType.Block, grupo)
+	nuevaForma("PlazaArrakeen", Vector3.new(72, 0.6, 70), centro + Vector3.new(0, 0.65, -4), CALIZA, Enum.Material.Limestone, Enum.PartType.Block, grupo)
 	-- Calzada ceremonial hacia el Palacio
-	nuevaForma("CalzadaPalacio", Vector3.new(16, 0.14, 48), centro + Vector3.new(0, 0.98, -10), HORMIGON_ARENA, Enum.Material.Limestone, Enum.PartType.Block, grupo, nil, false)
+	nuevaForma("CalzadaPalacio", Vector3.new(16, 0.14, 48), centro + Vector3.new(0, 0.98, -10), HORMIGON_ARENA, Enum.Material.Slate, Enum.PartType.Block, grupo, nil, false)
 
-	-- Monolitos brutalistas rodeando Arrakeen (estetica Dune, nada de cilindros con bola)
+	-- Monolitos brutalistas rodeando Arrakeen (piedra caliza organica, cero rejillas)
 	for i, dato in {
 		{ -44, -30, 16, 28, 16, 15 },
 		{ -42, 16, 18, 24, 16, -10 },
@@ -363,7 +370,7 @@ function ArrakisAsentamientos.construirArrakeen(carpeta: Instance, centro: Vecto
 		{ -22, 42, 15, 20, 14, 0 },
 		{ 22, 42, 15, 20, 14, 0 },
 	} do
-		crearMonolitoBrutalista(grupo, "BastionArrakeen" .. i, centro + Vector3.new(dato[1], 0, dato[2]), dato[3], dato[4], dato[5], HORMIGON_ARENA, Enum.Material.Concrete, dato[6])
+		crearMonolitoBrutalista(grupo, "BastionArrakeen" .. i, centro + Vector3.new(dato[1], 0, dato[2]), dato[3], dato[4], dato[5], HORMIGON_ARENA, Enum.Material.Limestone, dato[6])
 	end
 
 	-- Palmeras sagradas PBR flanqueando la calzada ceremonial
@@ -372,12 +379,12 @@ function ArrakisAsentamientos.construirArrakeen(carpeta: Instance, centro: Vecto
 	crearPalmeraArrakeen(grupo, centro + Vector3.new(-17, 0.9, 6), 3)
 	crearPalmeraArrakeen(grupo, centro + Vector3.new(17, 0.9, 6), 4)
 
-	-- PALACIO DE ARRAKEEN (exterior brutalista monumental + Gran Sala interior caminable)
+	-- PALACIO DE ARRAKEEN (exterior brutalista monumental en piedra caliza + Gran Sala interior caminable)
 	local palacioBase = centro + Vector3.new(0, 0.9, -52)
-	local salaPalacio = crearEdificioBrutalistaInterior(grupo, "PalacioArrakeen", CFrame.new(palacioBase), 40, 18, 30, CALIZA, Enum.Material.Concrete, HORMIGON_ARENA, LUZ_CALIDA)
-	crearMonolitoBrutalista(salaPalacio, "CiudadelaPalacio", palacioBase + Vector3.new(0, 18, -5), 24, 24, 18, CALIZA, Enum.Material.Concrete, 0)
-	crearMonolitoBrutalista(salaPalacio, "AlaPalacioIzq", palacioBase + Vector3.new(-28, 0, 2), 14, 24, 16, HORMIGON_ARENA, Enum.Material.Concrete, 0)
-	crearMonolitoBrutalista(salaPalacio, "AlaPalacioDer", palacioBase + Vector3.new(28, 0, 2), 14, 24, 16, HORMIGON_ARENA, Enum.Material.Concrete, 0)
+	local salaPalacio = crearEdificioBrutalistaInterior(grupo, "PalacioArrakeen", CFrame.new(palacioBase), 40, 18, 30, CALIZA, Enum.Material.Limestone, HORMIGON_ARENA, LUZ_CALIDA)
+	crearMonolitoBrutalista(salaPalacio, "CiudadelaPalacio", palacioBase + Vector3.new(0, 18, -5), 24, 24, 18, CALIZA, Enum.Material.Limestone, 0)
+	crearMonolitoBrutalista(salaPalacio, "AlaPalacioIzq", palacioBase + Vector3.new(-28, 0, 2), 14, 24, 16, HORMIGON_ARENA, Enum.Material.Limestone, 0)
+	crearMonolitoBrutalista(salaPalacio, "AlaPalacioDer", palacioBase + Vector3.new(28, 0, 2), 14, 24, 16, HORMIGON_ARENA, Enum.Material.Limestone, 0)
 
 	-- Interior del Palacio: columnas talladas, Mesa Holografica de Arrakis y Estrado del Consejo
 	for _, posCol in { Vector3.new(-12, 0.6, -5), Vector3.new(12, 0.6, -5), Vector3.new(-12, 0.6, 6), Vector3.new(12, 0.6, 6) } do
@@ -393,7 +400,7 @@ function ArrakisAsentamientos.construirArrakeen(carpeta: Instance, centro: Vecto
 	-- BASE ATREIDES (brutalista + interior tactico)
 	local baseAtrPos = centro + Vector3.new(-62, 0.2, 34)
 	local baseAtrCF = CFrame.new(baseAtrPos) * CFrame.Angles(0, math.rad(55), 0)
-	local cuartelAtr = crearEdificioBrutalistaInterior(grupo, "BaseAtreides", baseAtrCF, 24, 11, 20, Color3.fromRGB(112, 118, 110), Enum.Material.Concrete, PIEDRA_OSCURA, LUZ_CALIDA)
+	local cuartelAtr = crearEdificioBrutalistaInterior(grupo, "BaseAtreides", baseAtrCF, 24, 11, 20, Color3.fromRGB(112, 118, 110), Enum.Material.Slate, PIEDRA_OSCURA, LUZ_CALIDA)
 	nuevaForma("EstandarteAtreides", Vector3.new(0.35, 8, 3.0), (baseAtrCF * CFrame.new(-8, 5.2, 10.6)).Position, ATREIDES_VERDE, Enum.Material.Fabric, Enum.PartType.Block, cuartelAtr, baseAtrCF.Rotation)
 	nuevaForma("MapaTacticoAtreides", Vector3.new(6.4, 2.2, 3.4), (baseAtrCF * CFrame.new(0, 1.6, -2.5)).Position, OSCURO, Enum.Material.Metal, Enum.PartType.Block, cuartelAtr, baseAtrCF.Rotation)
 	nuevaForma("PantallaAtreides", Vector3.new(5.4, 0.22, 2.6), (baseAtrCF * CFrame.new(0, 2.8, -2.5)).Position, ATREIDES_VERDE, Enum.Material.Neon, Enum.PartType.Block, cuartelAtr, baseAtrCF.Rotation, false)
@@ -406,17 +413,17 @@ function ArrakisAsentamientos.construirArrakeen(carpeta: Instance, centro: Vecto
 
 	-- PUERTO ESPACIAL con rampa, torre de control interior, Ornitoptero y Fragata Atreides
 	local puerto = centro + Vector3.new(80, 0, -18)
-	nuevaForma("PlataformaPuertoEspacial", Vector3.new(2.4, 88, 88), puerto + Vector3.new(0, 1.2, 0), PIEDRA_OSCURA, Enum.Material.Asphalt, Enum.PartType.Cylinder, grupo, CFrame.Angles(0, 0, math.rad(90)))
-	ArrakisAsentamientos.crearRampa(grupo, "RampaPuertoEspacial", puerto + Vector3.new(-54, 0.6, 0), puerto + Vector3.new(-43, 2.4, 0), 12, HORMIGON_ARENA, Enum.Material.Pavement)
-	crearEdificioBrutalistaInterior(grupo, "TorreControlPuerto", CFrame.new(puerto + Vector3.new(0, 2.4, 35)) * CFrame.Angles(0, math.rad(180), 0), 16, 11, 13, CALIZA, Enum.Material.Concrete, PIEDRA_OSCURA, LUZ_AZUL)
+	nuevaForma("PlataformaPuertoEspacial", Vector3.new(2.4, 88, 88), puerto + Vector3.new(0, 1.2, 0), PIEDRA_OSCURA, Enum.Material.Basalt, Enum.PartType.Cylinder, grupo, CFrame.Angles(0, 0, math.rad(90)))
+	ArrakisAsentamientos.crearRampa(grupo, "RampaPuertoEspacial", puerto + Vector3.new(-54, 0.6, 0), puerto + Vector3.new(-43, 2.4, 0), 12, HORMIGON_ARENA, Enum.Material.Limestone)
+	crearEdificioBrutalistaInterior(grupo, "TorreControlPuerto", CFrame.new(puerto + Vector3.new(0, 2.4, 35)) * CFrame.Angles(0, math.rad(180), 0), 16, 11, 13, CALIZA, Enum.Material.Limestone, PIEDRA_OSCURA, LUZ_AZUL)
 	ArrakisNaves.crearOrnitoptero(grupo, "OrnitopteroArrakeen", puerto + Vector3.new(-16, 2.4, -14), -125, "Arrakeen")
 	ArrakisNaves.crearFragataTransporte(grupo, "FragataAtreides", puerto + Vector3.new(12, 2.4, -4), -25, "Atreides")
 
-	-- Estacion de suministros sobre la plaza elevada (Y = 0.95)
+	-- Estacion de suministros y armeria sobre la plaza elevada (Y = 0.95)
 	ArrakisAsentamientos.crearMesaSuministros(grupo, "MesaSuministrosArrakeen", centro + Vector3.new(-13, 0.95, 4), {
-		"Crysknife",
+		"EspadaAtreides",
 		"CantimploraDestiltraje",
-		"FrascoEspecia",
+		"PistolaMaula",
 		"Martilleador",
 	})
 
@@ -465,9 +472,9 @@ function ArrakisAsentamientos.construirSietch(carpeta: Instance, centro: Vector3
 	nuevaForma("SueloSalaComun", Vector3.new(40, 0.6, 34), centro + Vector3.new(0, 0.3, 6), PIEDRA_OSCURA, Enum.Material.Slate, Enum.PartType.Block, grupo)
 
 	-- Portico brutalista excavado en la roca
-	nuevaCuna("PilonSietchIzq", Vector3.new(4, 14, 6), CFrame.new(centro + Vector3.new(-9, 7, -40)) * CFrame.Angles(0, math.rad(180), 0), HORMIGON_ARENA, Enum.Material.Concrete, grupo)
-	nuevaCuna("PilonSietchDer", Vector3.new(4, 14, 6), CFrame.new(centro + Vector3.new(9, 7, -40)) * CFrame.Angles(0, math.rad(180), 0), HORMIGON_ARENA, Enum.Material.Concrete, grupo)
-	nuevaForma("DintelEntradaSietch", Vector3.new(22, 3.2, 6), centro + Vector3.new(0, 14, -40), PIEDRA_SOMBRA, Enum.Material.Concrete, Enum.PartType.Block, grupo)
+	nuevaCuna("PilonSietchIzq", Vector3.new(4, 14, 6), CFrame.new(centro + Vector3.new(-9, 7, -40)) * CFrame.Angles(0, math.rad(180), 0), HORMIGON_ARENA, Enum.Material.Limestone, grupo)
+	nuevaCuna("PilonSietchDer", Vector3.new(4, 14, 6), CFrame.new(centro + Vector3.new(9, 7, -40)) * CFrame.Angles(0, math.rad(180), 0), HORMIGON_ARENA, Enum.Material.Limestone, grupo)
+	nuevaForma("DintelEntradaSietch", Vector3.new(22, 3.2, 6), centro + Vector3.new(0, 14, -40), PIEDRA_SOMBRA, Enum.Material.Limestone, Enum.PartType.Block, grupo)
 
 	ArrakisAsentamientos.crearLuz(grupo, "FarolSietchIzq", centro + Vector3.new(-6.5, 4.5, -36), LUZ_CALIDA, 1.6, 30)
 	ArrakisAsentamientos.crearLuz(grupo, "FarolSietchDer", centro + Vector3.new(6.5, 4.5, -36), LUZ_CALIDA, 1.6, 30)
@@ -492,6 +499,7 @@ function ArrakisAsentamientos.construirSietch(carpeta: Instance, centro: Vector3
 
 	ArrakisAsentamientos.crearMesaSuministros(grupo, "MesaFremenSietch", centro + Vector3.new(0, 0.6, 15), {
 		"Crysknife",
+		"GanchosMontador",
 		"CantimploraDestiltraje",
 		"Martilleador",
 	})
@@ -518,8 +526,8 @@ function ArrakisAsentamientos.construirCanones(carpeta: Instance, centro: Vector
 		Terrain:FillBall(centro + Vector3.new(x, 7.5, 0), 11.5, Enum.Material.Air)
 	end
 
-	nuevaForma("PasoCanones", Vector3.new(146, 0.5, 15), centro + Vector3.new(0, 0.25, 0), HORMIGON_ARENA, Enum.Material.Pavement, Enum.PartType.Block, grupo)
-	local puesto = crearEdificioBrutalistaInterior(grupo, "PuestoMurallaEscudo", CFrame.new(centro + Vector3.new(-22, 0.5, -10)), 14, 9, 12, HORMIGON_ARENA, Enum.Material.Concrete, PIEDRA_OSCURA, LUZ_CALIDA)
+	nuevaForma("PasoCanones", Vector3.new(146, 0.5, 15), centro + Vector3.new(0, 0.25, 0), HORMIGON_ARENA, Enum.Material.Limestone, Enum.PartType.Block, grupo)
+	local puesto = crearEdificioBrutalistaInterior(grupo, "PuestoMurallaEscudo", CFrame.new(centro + Vector3.new(-22, 0.5, -10)), 14, 9, 12, HORMIGON_ARENA, Enum.Material.Limestone, PIEDRA_OSCURA, LUZ_CALIDA)
 	nuevaForma("ConsolaVigilia", Vector3.new(5, 2.2, 2), centro + Vector3.new(-22, 1.6, -13.5), OSCURO, Enum.Material.Metal, Enum.PartType.Block, puesto)
 
 	ArrakisAsentamientos.crearLuz(grupo, "BalizaCanonOeste", centro + Vector3.new(-64, 4.5, -7), LUZ_CALIDA, 1.4, 28)
@@ -555,8 +563,8 @@ function ArrakisAsentamientos.construirCampoEspecia(carpeta: Instance, centro: V
 	ArrakisNaves.crearCarryall(grupo, "CarryallEspecia", centro + Vector3.new(16, 0, -20), 25)
 
 	local pista = centro + Vector3.new(-40, 0, 20)
-	nuevaForma("PlataformaCampoEspecia", Vector3.new(1.4, 36, 36), pista + Vector3.new(0, 0.7, 0), PIEDRA_OSCURA, Enum.Material.Asphalt, Enum.PartType.Cylinder, grupo, CFrame.Angles(0, 0, math.rad(90)))
-	ArrakisAsentamientos.crearRampa(grupo, "RampaCampoEspecia", pista + Vector3.new(25, 0, 0), pista + Vector3.new(17, 1.4, 0), 9, HORMIGON_ARENA, Enum.Material.Pavement)
+	nuevaForma("PlataformaCampoEspecia", Vector3.new(1.4, 36, 36), pista + Vector3.new(0, 0.7, 0), PIEDRA_OSCURA, Enum.Material.Basalt, Enum.PartType.Cylinder, grupo, CFrame.Angles(0, 0, math.rad(90)))
+	ArrakisAsentamientos.crearRampa(grupo, "RampaCampoEspecia", pista + Vector3.new(25, 0, 0), pista + Vector3.new(17, 1.4, 0), 9, HORMIGON_ARENA, Enum.Material.Limestone)
 	ArrakisNaves.crearOrnitoptero(grupo, "OrnitopteroEspecia", pista + Vector3.new(-3, 1.4, 0), 90, "CamposEspecia")
 
 	ArrakisAsentamientos.crearMesaSuministros(grupo, "MesaCampoEspecia", centro + Vector3.new(-12, 0.1, 10), {
@@ -574,7 +582,7 @@ function ArrakisAsentamientos.construirCarthag(carpeta: Instance, centro: Vector
 	grupo.Name = "InstalacionesHarkonnen"
 	grupo.Parent = carpeta
 
-	nuevaForma("PlataformaIndustrialCarthag", Vector3.new(86, 0.8, 76), centro + Vector3.new(0, 0.4, 0), Color3.fromRGB(46, 44, 44), Enum.Material.Asphalt, Enum.PartType.Block, grupo)
+	nuevaForma("PlataformaIndustrialCarthag", Vector3.new(86, 0.8, 76), centro + Vector3.new(0, 0.4, 0), Color3.fromRGB(46, 44, 44), Enum.Material.Basalt, Enum.PartType.Block, grupo)
 
 	local fundicionPos = centro + Vector3.new(-10, 0.8, -14)
 	local fundicion = crearEdificioBrutalistaInterior(grupo, "FundicionCarthag", CFrame.new(fundicionPos), 30, 13, 24, OSCURO, Enum.Material.Basalt, Color3.fromRGB(34, 32, 32), LUZ_NARANJA)
@@ -588,18 +596,19 @@ function ArrakisAsentamientos.construirCarthag(carpeta: Instance, centro: Vector
 		{ -34, 18, 10, 22, 10 },
 		{ 32, 18, 11, 25, 11 },
 	} do
-		crearMonolitoBrutalista(grupo, "TorreForjaCarthag" .. i, centro + Vector3.new(c[1], 0.8, c[2]), c[3], c[4], c[5], OSCURO, Enum.Material.CorrodedMetal, 0)
+		crearMonolitoBrutalista(grupo, "TorreForjaCarthag" .. i, centro + Vector3.new(c[1], 0.8, c[2]), c[3], c[4], c[5], OSCURO, Enum.Material.Basalt, 0)
 		ArrakisAsentamientos.crearLuz(grupo, "ForjaCarthag" .. i, centro + Vector3.new(c[1], c[4] + 2.5, c[2]), LUZ_NARANJA, 1.6, 34)
 	end
 
 	ArrakisNaves.crearFragataTransporte(grupo, "TransporteHarkonnen", centro + Vector3.new(28, 0.8, 4), -160, "Harkonnen")
 
 	local pista = centro + Vector3.new(-22, 0.8, 46)
-	nuevaForma("PlataformaCarthag", Vector3.new(1.4, 36, 36), pista + Vector3.new(0, 0.7, 0), OSCURO, Enum.Material.Asphalt, Enum.PartType.Cylinder, grupo, CFrame.Angles(0, 0, math.rad(90)))
+	nuevaForma("PlataformaCarthag", Vector3.new(1.4, 36, 36), pista + Vector3.new(0, 0.7, 0), OSCURO, Enum.Material.Basalt, Enum.PartType.Cylinder, grupo, CFrame.Angles(0, 0, math.rad(90)))
 	ArrakisAsentamientos.crearRampa(grupo, "RampaCarthag", pista + Vector3.new(0, 0, -25), pista + Vector3.new(0, 1.4, -17), 9, PIEDRA_OSCURA, Enum.Material.Metal)
-	ArrakisNaves.crearOrnitoptero(grupo, "OrnitopteroCarthag", pista + Vector3.new(0, 1.4, 2), 180, "InstalacionesHarkonnen")
+	ArrakisNaves.crearOrnitoptero(grupo, "OrnitopteroCarthag", pista + Vector3.new(0, 1.4, 2), 180, "InstalacionesHarkonnen", "Harkonnen")
 
 	ArrakisAsentamientos.crearMesaSuministros(grupo, "MesaCarthag", centro + Vector3.new(-20, 0.8, 16), {
+		"PistolaMaula",
 		"FrascoEspecia",
 		"CantimploraDestiltraje",
 		"Martilleador",
@@ -617,7 +626,7 @@ function ArrakisAsentamientos.construirRefugios(carpeta: Instance, centro: Vecto
 	grupo.Name = "Refugios"
 	grupo.Parent = carpeta
 
-	nuevaForma("SueloCampamento", Vector3.new(62, 0.6, 32), centro + Vector3.new(0, 0.3, 0), CALIZA, Enum.Material.Pavement, Enum.PartType.Block, grupo)
+	nuevaForma("SueloCampamento", Vector3.new(62, 0.6, 32), centro + Vector3.new(0, 0.3, 0), CALIZA, Enum.Material.Limestone, Enum.PartType.Block, grupo)
 
 	for i = 1, 4 do
 		local x = (i - 2.5) * 14
@@ -648,12 +657,12 @@ function ArrakisAsentamientos.construirZonaAterrizaje(carpeta: Instance, centro:
 	grupo.Parent = carpeta
 
 	nuevaForma("AnilloAterrizaje", Vector3.new(0.8, 64, 64), centro + Vector3.new(0, 0.4, 0), COBRE, Enum.Material.CorrodedMetal, Enum.PartType.Cylinder, grupo, CFrame.Angles(0, 0, math.rad(90)))
-	nuevaForma("PlataformaAterrizaje", Vector3.new(1.6, 56, 56), centro + Vector3.new(0, 0.8, 0), PIEDRA_OSCURA, Enum.Material.Asphalt, Enum.PartType.Cylinder, grupo, CFrame.Angles(0, 0, math.rad(90)))
+	nuevaForma("PlataformaAterrizaje", Vector3.new(1.6, 56, 56), centro + Vector3.new(0, 0.8, 0), PIEDRA_OSCURA, Enum.Material.Basalt, Enum.PartType.Cylinder, grupo, CFrame.Angles(0, 0, math.rad(90)))
 
-	ArrakisAsentamientos.crearRampa(grupo, "RampaNorte", centro + Vector3.new(0, 0, -37), centro + Vector3.new(0, 1.6, -27), 10, HORMIGON_ARENA, Enum.Material.Pavement)
-	ArrakisAsentamientos.crearRampa(grupo, "RampaSur", centro + Vector3.new(0, 0, 37), centro + Vector3.new(0, 1.6, 27), 10, HORMIGON_ARENA, Enum.Material.Pavement)
-	ArrakisAsentamientos.crearRampa(grupo, "RampaOeste", centro + Vector3.new(-37, 0, 0), centro + Vector3.new(-27, 1.6, 0), 10, HORMIGON_ARENA, Enum.Material.Pavement)
-	ArrakisAsentamientos.crearRampa(grupo, "RampaEste", centro + Vector3.new(37, 0, 0), centro + Vector3.new(27, 1.6, 0), 10, HORMIGON_ARENA, Enum.Material.Pavement)
+	ArrakisAsentamientos.crearRampa(grupo, "RampaNorte", centro + Vector3.new(0, 0, -37), centro + Vector3.new(0, 1.6, -27), 10, HORMIGON_ARENA, Enum.Material.Limestone)
+	ArrakisAsentamientos.crearRampa(grupo, "RampaSur", centro + Vector3.new(0, 0, 37), centro + Vector3.new(0, 1.6, 27), 10, HORMIGON_ARENA, Enum.Material.Limestone)
+	ArrakisAsentamientos.crearRampa(grupo, "RampaOeste", centro + Vector3.new(-37, 0, 0), centro + Vector3.new(-27, 1.6, 0), 10, HORMIGON_ARENA, Enum.Material.Limestone)
+	ArrakisAsentamientos.crearRampa(grupo, "RampaEste", centro + Vector3.new(37, 0, 0), centro + Vector3.new(27, 1.6, 0), 10, HORMIGON_ARENA, Enum.Material.Limestone)
 
 	for i = 1, 8 do
 		local ang = i * math.pi / 4
@@ -661,11 +670,12 @@ function ArrakisAsentamientos.construirZonaAterrizaje(carpeta: Instance, centro:
 	end
 
 	local torrePos = centro + Vector3.new(-16, 1.6, -14)
-	local torre = crearEdificioBrutalistaInterior(grupo, "TorreControlCentral", CFrame.new(torrePos) * CFrame.Angles(0, math.rad(35), 0), 15, 10, 13, CALIZA, Enum.Material.Concrete, PIEDRA_OSCURA, LUZ_AZUL)
+	local torre = crearEdificioBrutalistaInterior(grupo, "TorreControlCentral", CFrame.new(torrePos) * CFrame.Angles(0, math.rad(35), 0), 15, 10, 13, CALIZA, Enum.Material.Limestone, PIEDRA_OSCURA, LUZ_AZUL)
 	nuevaForma("ConsolaRutas", Vector3.new(6, 2.2, 2.2), (CFrame.new(torrePos) * CFrame.Angles(0, math.rad(35), 0) * CFrame.new(0, 1.6, -2.5)).Position, OSCURO, Enum.Material.Metal, Enum.PartType.Block, torre)
 
-	ArrakisNaves.crearOrnitoptero(grupo, "OrnitopteroCentral", centro + Vector3.new(8, 1.6, -2), -45, "ZonaAterrizaje")
-	ArrakisNaves.crearFragataTransporte(grupo, "CargueroEspecia", centro + Vector3.new(46, 0, 26), -135, "Carguero")
+	ArrakisNaves.crearOrnitoptero(grupo, "OrnitopteroCentral", centro + Vector3.new(10, 1.6, -6), -45, "ZonaAterrizaje", "Atreides")
+	ArrakisNaves.crearNaveVtolPBR(grupo, "LanzaderaVTOL", centro + Vector3.new(-14, 1.6, 12), 135, "ZonaAterrizaje")
+	ArrakisNaves.crearFragataTransporte(grupo, "CargueroEspecia", centro + Vector3.new(54, 0, 26), -135, "Carguero")
 
 	local puntoZona = CFrame.lookAt(centro + Vector3.new(-12, 4.5, 14), centro + Vector3.new(8, 4.5, -2))
 	puntos.ZonaAterrizaje = puntoZona

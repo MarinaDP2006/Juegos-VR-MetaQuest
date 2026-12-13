@@ -80,6 +80,8 @@ function InterfazDune.start(manos: any, opciones: { esRobloxVR: boolean, alCambi
 	local guardarPartidaRemote = Remotes:WaitForChild("GuardarPartida") :: RemoteEvent
 	local accionTiendaRemote = Remotes:WaitForChild("AccionTienda") :: RemoteEvent
 	local viajarMapaRemote = Remotes:WaitForChild("ViajarMapa") :: RemoteEvent
+	local cambiarTrajeRemote = Remotes:WaitForChild("CambiarTraje") :: RemoteEvent
+	local estadoVueloRemote = Remotes:WaitForChild("EstadoVuelo") :: RemoteEvent
 	local estadoRemote = Remotes:WaitForChild("EstadoCampana") :: RemoteEvent
 	local dialogoRemote = Remotes:WaitForChild("DialogoNPC") :: RemoteEvent
 	local notificacionRemote = Remotes:WaitForChild("NotificacionDune") :: RemoteEvent
@@ -97,6 +99,8 @@ function InterfazDune.start(manos: any, opciones: { esRobloxVR: boolean, alCambi
 		lugar = "Arrakeen",
 		faccion = "Atreides",
 		faccionConfirmada = false,
+		trajeId = "atreides_combate",
+		ojosIbad = false,
 		esVIP = false,
 		lugaresDescubiertos = { Arrakeen = true },
 		cosmeticosDesbloqueados = { luz_fremen_gratis = true },
@@ -162,13 +166,13 @@ function InterfazDune.start(manos: any, opciones: { esRobloxVR: boolean, alCambi
 	textoMision.Parent = panelEstado
 
 	-- =========================================================================
-	-- 2) BARRA SUPERIOR DERECHA ORDENADA: Mapa | Tienda | Ajustes
+	-- 2) BARRA SUPERIOR DERECHA ORDENADA: Mapa | Traje | Tienda | Ajustes
 	-- =========================================================================
 	local barraSuperior = Instance.new("Frame")
 	barraSuperior.Name = "BarraSuperior"
 	barraSuperior.AnchorPoint = Vector2.new(1, 0)
 	barraSuperior.Position = UDim2.new(1, -14, 0, 14)
-	barraSuperior.Size = UDim2.fromOffset(336, 40)
+	barraSuperior.Size = UDim2.fromOffset(448, 40)
 	barraSuperior.BackgroundTransparency = 1
 	barraSuperior.Parent = gui
 
@@ -179,16 +183,20 @@ function InterfazDune.start(manos: any, opciones: { esRobloxVR: boolean, alCambi
 	layoutBarra.Padding = UDim.new(0, 8)
 	layoutBarra.Parent = barraSuperior
 
-	local btnMapa = crearBoton(barraSuperior, "BtnMapa", "MAPA", UDim2.fromOffset(102, 36), Color3.fromRGB(58, 48, 36), 1)
-	local btnTienda = crearBoton(barraSuperior, "BtnTienda", "TIENDA", UDim2.fromOffset(106, 36), Color3.fromRGB(148, 92, 46), 2)
-	local btnAjustes = crearBoton(barraSuperior, "BtnAjustes", "AJUSTES", UDim2.fromOffset(108, 36), Color3.fromRGB(42, 38, 34), 3)
+	local btnMapa = crearBoton(barraSuperior, "BtnMapa", "MAPA", UDim2.fromOffset(96, 36), Color3.fromRGB(58, 48, 36), 1)
+	local btnTraje = crearBoton(barraSuperior, "BtnTraje", "TRAJE", UDim2.fromOffset(102, 36), Color3.fromRGB(64, 96, 76), 2)
+	local btnTienda = crearBoton(barraSuperior, "BtnTienda", "TIENDA", UDim2.fromOffset(104, 36), Color3.fromRGB(148, 92, 46), 3)
+	local btnAjustes = crearBoton(barraSuperior, "BtnAjustes", "AJUSTES", UDim2.fromOffset(106, 36), Color3.fromRGB(42, 38, 34), 4)
 	btnMapa.Font = FUENTE_TITULO
 	btnMapa.TextSize = 11
+	btnTraje.Font = FUENTE_TITULO
+	btnTraje.TextSize = 11
 	btnTienda.Font = FUENTE_TITULO
 	btnTienda.TextSize = 11
 	btnAjustes.Font = FUENTE_TITULO
 	btnAjustes.TextSize = 11
 	borde(btnMapa, COLOR_ORO, 1.2, 0.45)
+	borde(btnTraje, COLOR_ORO, 1.2, 0.38)
 	borde(btnTienda, COLOR_ORO, 1.2, 0.3)
 	borde(btnAjustes, COLOR_ORO, 1.2, 0.45)
 
@@ -267,17 +275,33 @@ function InterfazDune.start(manos: any, opciones: { esRobloxVR: boolean, alCambi
 	ayudaControles.Name = "AyudaControles"
 	ayudaControles.AnchorPoint = Vector2.new(0, 1)
 	ayudaControles.Position = UDim2.new(0, 14, 1, -10)
-	ayudaControles.Size = UDim2.fromOffset(610, 26)
+	ayudaControles.Size = UDim2.fromOffset(720, 26)
 	ayudaControles.BackgroundColor3 = COLOR_FONDO
 	ayudaControles.BackgroundTransparency = 0.28
 	ayudaControles.Font = FUENTE_CUERPO
 	ayudaControles.TextSize = 13
 	ayudaControles.TextColor3 = COLOR_SUBTEXTO
 	ayudaControles.TextXAlignment = Enum.TextXAlignment.Left
-	ayudaControles.Text = "   E: Agarrar/Soltar   |   F: Hablar / Ornitoptero / Martilleador   |   Shift: Correr   |   G: Guardar"
+	ayudaControles.Text = "   E: Coger armas/equipo   |   F: Hablar / Pilotar naves / Martilleador   |   Shift: Correr (cuidado con el gusano)   |   G: Guardar"
 	ayudaControles.Visible = not opciones.esRobloxVR
 	ayudaControles.Parent = gui
 	redondear(ayudaControles, 6)
+
+	local bannerVuelo = Instance.new("TextLabel")
+	bannerVuelo.Name = "BannerVuelo"
+	bannerVuelo.AnchorPoint = Vector2.new(0.5, 1)
+	bannerVuelo.Position = UDim2.new(0.5, 0, 1, -162)
+	bannerVuelo.Size = UDim2.fromOffset(660, 34)
+	bannerVuelo.BackgroundColor3 = Color3.fromRGB(28, 22, 16)
+	bannerVuelo.BackgroundTransparency = 0.12
+	bannerVuelo.Font = FUENTE_TITULO
+	bannerVuelo.TextSize = 11
+	bannerVuelo.TextColor3 = COLOR_ORO
+	bannerVuelo.Text = ""
+	bannerVuelo.Visible = false
+	bannerVuelo.Parent = gui
+	redondear(bannerVuelo, 8)
+	borde(bannerVuelo, COLOR_ORO, 1.3, 0.28)
 
 	local tokenDialogo = 0
 	local function mostrarMensaje(titulo: string, texto: string, segundos: number)
@@ -935,10 +959,140 @@ function InterfazDune.start(manos: any, opciones: { esRobloxVR: boolean, alCambi
 		guardarPartidaRemote:FireServer()
 	end)
 
+	-- =========================================================================
+	-- 8B) PERSONALIZADOR DE TRAJE SEGUN FACCION (DESTILTRAJE / ARMADURA / OJOS DE IBAD)
+	-- =========================================================================
+	local modalTraje, contTraje = crearModal("ModalTraje", "V E S T U A R I O   D E   F A C C I O N", 520, 410)
+
+	local subTraje = Instance.new("TextLabel")
+	subTraje.Position = UDim2.fromOffset(0, 0)
+	subTraje.Size = UDim2.new(1, 0, 0, 24)
+	subTraje.BackgroundTransparency = 1
+	subTraje.TextXAlignment = Enum.TextXAlignment.Left
+	subTraje.Font = FUENTE_CUERPO
+	subTraje.TextSize = 14
+	subTraje.TextColor3 = COLOR_SUBTEXTO
+	subTraje.Text = "Personaliza tu traje segun tu faccion en Arrakis."
+	subTraje.ZIndex = 22
+	subTraje.Parent = contTraje
+
+	local listaTrajes = Instance.new("Frame")
+	listaTrajes.Position = UDim2.fromOffset(0, 32)
+	listaTrajes.Size = UDim2.new(1, 0, 0, 224)
+	listaTrajes.BackgroundTransparency = 1
+	listaTrajes.ZIndex = 22
+	listaTrajes.Parent = contTraje
+
+	local layoutTrajes = Instance.new("UIListLayout")
+	layoutTrajes.SortOrder = Enum.SortOrder.LayoutOrder
+	layoutTrajes.Padding = UDim.new(0, 10)
+	layoutTrajes.Parent = listaTrajes
+
+	local btnOjosIbad = crearBoton(contTraje, "ToggleOjosIbad", "Ojos de Ibad (Azul Melange): Desactivado", UDim2.new(1, 0, 0, 38), Color3.fromRGB(46, 62, 76))
+	btnOjosIbad.Position = UDim2.fromOffset(0, 268)
+	btnOjosIbad.ZIndex = 23
+	borde(btnOjosIbad, Color3.fromRGB(84, 186, 255), 1.2, 0.35)
+	btnOjosIbad.MouseButton1Click:Connect(function()
+		local nuevo = not (estadoActual.ojosIbad == true)
+		cambiarTrajeRemote:FireServer({ ojosIbad = nuevo })
+	end)
+
+	local btnFaccionDesdeTraje = crearBoton(contTraje, "CambiarFaccionTraje", "Cambiar de faccion para probar otros trajes", UDim2.new(1, 0, 0, 34), Color3.fromRGB(58, 48, 38))
+	btnFaccionDesdeTraje.Position = UDim2.fromOffset(0, 314)
+	btnFaccionDesdeTraje.ZIndex = 23
+	btnFaccionDesdeTraje.MouseButton1Click:Connect(function()
+		modalTraje.Visible = false
+		overlayInicio.Visible = true
+	end)
+
+	local function reconstruirTrajes()
+		for _, h in listaTrajes:GetChildren() do
+			if h:IsA("Frame") then
+				h:Destroy()
+			end
+		end
+		local faccionId = tostring(estadoActual.faccion or "Atreides")
+		local infoFac = Config.FaccionPorId[faccionId]
+		subTraje.Text = "Faccion actual: " .. (infoFac and infoFac.nombre or faccionId) .. " — elige tu atuendo:"
+
+		local activos = estadoActual.ojosIbad == true
+		btnOjosIbad.Text = activos and "Ojos de Ibad (Azul Melange): ACTIVADOS" or "Ojos de Ibad (Azul Melange): Desactivados"
+		btnOjosIbad.BackgroundColor3 = activos and Color3.fromRGB(44, 112, 168) or Color3.fromRGB(46, 52, 60)
+
+		local lista = Config.TrajesPorFaccion[faccionId] or Config.TrajesPorFaccion.Atreides
+		for idx, t in lista do
+			local equipado = estadoActual.trajeId == t.id
+			local fila = Instance.new("Frame")
+			fila.LayoutOrder = idx
+			fila.Size = UDim2.new(1, 0, 0, 66)
+			fila.BackgroundColor3 = COLOR_TARJETA
+			fila.ZIndex = 23
+			fila.Parent = listaTrajes
+			redondear(fila, 10)
+			borde(fila, equipado and COLOR_ORO or t.acento, equipado and 1.8 or 1.1, equipado and 0.15 or 0.45)
+
+			-- Muestras de color reales del traje (torso + capa + acento)
+			for mIdx, col in { t.torso, t.capa, t.acento } do
+				local muestra = Instance.new("Frame")
+				muestra.Position = UDim2.fromOffset(12 + (mIdx - 1) * 18, 17)
+				muestra.Size = UDim2.fromOffset(14, 32)
+				muestra.BackgroundColor3 = col
+				muestra.BorderSizePixel = 0
+				muestra.ZIndex = 24
+				muestra.Parent = fila
+				redondear(muestra, 4)
+			end
+
+			local lblNom = Instance.new("TextLabel")
+			lblNom.Position = UDim2.fromOffset(74, 12)
+			lblNom.Size = UDim2.new(1, -206, 0, 24)
+			lblNom.BackgroundTransparency = 1
+			lblNom.TextXAlignment = Enum.TextXAlignment.Left
+			lblNom.Font = FUENTE_TITULO
+			lblNom.TextSize = 11
+			lblNom.TextColor3 = COLOR_ORO
+			lblNom.Text = string.upper(t.nombre)
+			lblNom.ZIndex = 24
+			lblNom.Parent = fila
+
+			local lblSub = Instance.new("TextLabel")
+			lblSub.Position = UDim2.fromOffset(74, 36)
+			lblSub.Size = UDim2.new(1, -206, 0, 20)
+			lblSub.BackgroundTransparency = 1
+			lblSub.TextXAlignment = Enum.TextXAlignment.Left
+			lblSub.Font = FUENTE_CUERPO
+			lblSub.TextSize = 13
+			lblSub.TextColor3 = COLOR_SUBTEXTO
+			lblSub.Text = "Incluye capa del desierto, mochila y escudo de faccion"
+			lblSub.ZIndex = 24
+			lblSub.Parent = fila
+
+			local btnEq = crearBoton(
+				fila,
+				"Equipar_" .. t.id,
+				equipado and "EQUIPADO" or "EQUIPAR",
+				UDim2.fromOffset(112, 34),
+				equipado and Color3.fromRGB(64, 108, 82) or Color3.fromRGB(148, 92, 46)
+			)
+			btnEq.AnchorPoint = Vector2.new(1, 0.5)
+			btnEq.Position = UDim2.new(1, -12, 0.5, 0)
+			btnEq.Font = FUENTE_TITULO
+			btnEq.TextSize = 11
+			btnEq.ZIndex = 24
+			btnEq.MouseButton1Click:Connect(function()
+				cambiarTrajeRemote:FireServer({ trajeId = t.id })
+			end)
+		end
+	end
+
 	-- Conexiones barra superior derecha
 	btnMapa.MouseButton1Click:Connect(function()
 		reconstruirMapa()
 		abrirSoloModal(modalMapa)
+	end)
+	btnTraje.MouseButton1Click:Connect(function()
+		reconstruirTrajes()
+		abrirSoloModal(modalTraje)
 	end)
 	btnTienda.MouseButton1Click:Connect(function()
 		reconstruirTienda()
@@ -984,6 +1138,21 @@ function InterfazDune.start(manos: any, opciones: { esRobloxVR: boolean, alCambi
 		end
 		if modalMapa.Visible then
 			reconstruirMapa()
+		end
+		if modalTraje.Visible then
+			reconstruirTrajes()
+		end
+	end)
+
+	estadoVueloRemote.OnClientEvent:Connect(function(datos)
+		if type(datos) ~= "table" then
+			return
+		end
+		if datos.activo then
+			bannerVuelo.Text = tostring(datos.texto or "MODO VUELO ACTIVO")
+			bannerVuelo.Visible = true
+		else
+			bannerVuelo.Visible = false
 		end
 	end)
 
