@@ -8,9 +8,9 @@
 5. Workspace: StreamingEnabled activado para Quest.
 
 ## 2. Carpetas (donde va cada cosa)
-- ServerScriptService: src/server (guardado, NPC, misiones)
-- StarterPlayerScripts: src/client (manos VR, agarre, movimiento)
-- ReplicatedStorage: src/shared (Config, datos de misiones)
+- ServerScriptService/HTTYDServer: src/server (Claude)
+- StarterPlayerScripts/HTTYDClient: src/client (Copilot)
+- ReplicatedStorage/HTTYD: src/shared (Config, datos de misiones)
 - Workspace/Lugares: Berk, IslaMelodia, IslaDragones
 - ServerStorage/Modelos: modelos de la tienda de creadores revisados
 - ReplicatedStorage/Mallas: MeshParts con SurfaceAppearance PBR
@@ -18,7 +18,7 @@
 ## 3. Tienda de creadores
 Busca modelos realistas, revisa que no traigan scripts desconocidos,
 quita scripts sospechosos, deja solo mallas/materiales y anota autor en assets/tienda-creadores/CREDITOS.md.
-Estilo buscado: First Hand, robots vikingos, islas Feroe/Irlanda, dragones criatura.
+Estilo buscado: vikingos semi-realistas (personas), islas Feroe/Irlanda, dragones criatura.
 
 ## 4. Probar en Quest 3
 Publica privado, abre Roblox en las Quest 3, entra a tu experiencia.

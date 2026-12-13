@@ -1,0 +1,9 @@
+{
+  "name": "HTTYDCodigo",
+  "tree": {
+    "$className": "Folder",
+    "HTTYD": { "$path": "src/shared" },
+    "HTTYDServer": { "$path": "src/server" },
+    "HTTYDClient": { "$path": "src/client" }
+  }
+}
