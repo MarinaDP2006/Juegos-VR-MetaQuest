@@ -1,0 +1,15 @@
+0000000000000000000000000000000000000000 a4d5cef2a3a050de39ec2b22c38a7cf4bbc6c16b MarinaDP2006 <marinadompas@gmail.com> 1797191099 +0100	clone: from https://github.com/MarinaDP2006/Juegos-VR-MetaQuest.git
+a4d5cef2a3a050de39ec2b22c38a7cf4bbc6c16b 1707f4900c4972f995ab0b5b6fa831e6336ba7a7 MarinaDP2006 <marinadompas@gmail.com> 1797192050 +0100	pull --tags origin main: Fast-forward
+1707f4900c4972f995ab0b5b6fa831e6336ba7a7 605ee1378470188df0347d09cf2bdf0ea0e4b115 MarinaDP2006 <marinadompas@gmail.com> 1797192793 +0100	merge origin/main: Fast-forward
+605ee1378470188df0347d09cf2bdf0ea0e4b115 e525bbaf6bbb0d77d7204fcb3039a76502ea74c9 MarinaDP2006 <marinadompas@gmail.com> 1797192856 +0100	checkout: moving from main to marvel-roblox
+e525bbaf6bbb0d77d7204fcb3039a76502ea74c9 8d885187be7f2ef86cf87c3b8130443f7bcff90e MarinaDP2006 <marinadompas@gmail.com> 1797192901 +0100	commit: Marvel: integra Wakanda, Nuevo Asgard, ambientes y carpeta de musica
+8d885187be7f2ef86cf87c3b8130443f7bcff90e 517a1a291228583727a4e1eb94d707e17eb29eae MarinaDP2006 <marinadompas@gmail.com> 1797192917 +0100	checkout: moving from marvel-roblox to dune/manos-agarre
+517a1a291228583727a4e1eb94d707e17eb29eae 1f6e6707060b141532a54b5272791ae423c42373 MarinaDP2006 <marinadompas@gmail.com> 1797192919 +0100	commit: Dune: habilita carpeta assets/musica y CREDITOS_MUSICA.md
+1f6e6707060b141532a54b5272791ae423c42373 93d26db3e9b78a30df7338c43a472bd9a20de5e8 MarinaDP2006 <marinadompas@gmail.com> 1797192920 +0100	checkout: moving from dune/manos-agarre to como-entrenar-a-tu-dragon-roblox
+93d26db3e9b78a30df7338c43a472bd9a20de5e8 8855f54310462b5a00c001abfbd501c45b2988de MarinaDP2006 <marinadompas@gmail.com> 1797192920 +0100	commit: HTTYD: habilita carpeta assets/musica y CREDITOS_MUSICA.md
+8855f54310462b5a00c001abfbd501c45b2988de 605ee1378470188df0347d09cf2bdf0ea0e4b115 MarinaDP2006 <marinadompas@gmail.com> 1797192920 +0100	checkout: moving from como-entrenar-a-tu-dragon-roblox to main
+605ee1378470188df0347d09cf2bdf0ea0e4b115 759a0838c2085ef1fde62944dacab194c62aab99 MarinaDP2006 <marinadompas@gmail.com> 1797192921 +0100	commit: Habilita carpetas assets/musica para los 3 juegos y limpia Unity de .gitignore
+759a0838c2085ef1fde62944dacab194c62aab99 14b9c509f048f0241cdd1be90bd3aca389cb3afc MarinaDP2006 <marinadompas@gmail.com> 1797193794 +0100	commit: feat: add Dune experience client interface, VR robot hands, and initial setup
+14b9c509f048f0241cdd1be90bd3aca389cb3afc 7d032da404973fb78003a05b201ccc913a5cad3a MarinaDP2006 <marinadompas@gmail.com> 1797195556 +0100	commit: feat: add comprehensive VR UI system for Dune roblox experience
+7d032da404973fb78003a05b201ccc913a5cad3a 87c0c4d28dc78716dfaa0c81dd10f9f77bb61f44 MarinaDP2006 <marinadompas@gmail.com> 1797198065 +0100	commit: feat: add settlements and procedural arrakis world generation with 3d cinematic UI components
+87c0c4d28dc78716dfaa0c81dd10f9f77bb61f44 849b5c1679c66b2614fd6236007d7c7bc566fba9 MarinaDP2006 <marinadompas@gmail.com> 1797201572 +0100	commit: Dune: pule trajes de NPC humanos, horizonte organico de dunas y etiqueta de zona HUD
