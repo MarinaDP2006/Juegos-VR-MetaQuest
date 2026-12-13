@@ -9,6 +9,7 @@ Código Luau del primer lugar jugable de Marvel Experience: la **TVA**, el centr
 - **Taxis conducibles** (`src/client/Driving.luau`): siéntate al volante de los dos taxis junto a la llegada.
 - **NPC** (`src/server/Civilians.luau`): 12 civiles que pasean y 4 analistas en la TVA (límite < 30).
 - **TVA completa** (`src/server/TVARooms.luau`): sala de control con la pantalla de la línea temporal, cafetería, archivos y oficinas, por las puertas laterales.
+- **Guantes por héroe** (`Config.Heroes[].glove`): cada héroe tiene manos con su color, material, muñequera y, si tiene poderes, una línea de energía en los nudillos. Diseños originales.
 - **Sala de la TVA** construida por código (`src/server/TVAWorld.luau`): suelo, paredes, columnas de latón, luces cálidas, relojes, mesas, portal «Acceso al Árbol» y 9 pedestales de héroes. Si el lugar ya tiene una carpeta `TVA` guardada (decorada a mano con modelos de la Tienda de creadores), se respeta y no se reconstruye.
 - **Manos articuladas en primera persona** (`src/client/Hands.luau`), estilo First Hand: gatillo dobla el índice, empuñadura cierra el resto. Avatar de Roblox oculto y mandos/láser por defecto desactivados.
 - **Coger, pasar de mano y lanzar objetos** (taza, expediente, cubo, porra de reinicio). El servidor valida cada agarre y da la propiedad de red al jugador (`src/server/GrabServer.luau`).
@@ -42,7 +43,7 @@ El guardado solo funciona en un lugar publicado con *Enable Studio Access to API
 ## Modelos de la Tienda de creadores
 Los modelos realistas (personas, coches y edificios de Nueva York) se insertaron en Studio y viven **solo en el lugar guardado** (`ServerStorage/ModelosNPC`, `ModelosCoches`, `ModelosEdificios`), no en el repositorio: pesan más de 100 MB y son de sus autores. Se les quitaron todos los scripts. Si una carpeta está vacía, el juego no pone NPC ni usa esos modelos.
 
-**Actualizar el código sin perder los modelos:** `rojo build code.project.json -o MarvelCodigo.rbxmx`, en Studio *Insertar › Importar modelo Roblox* en Workspace, y en la barra de comandos mover `Marvel`, `MarvelServer` y `MarvelClient` a ReplicatedStorage, ServerScriptService y StarterPlayerScripts sustituyendo los antiguos.
+**Actualizar el código sin perder los modelos:** `rojo build code.project.json -o MarvelCodigo.rbxmx` (desde `RobloxVR/Marvel/roblox``, en Studio *Insertar › Importar modelo Roblox* en Workspace, y en la barra de comandos mover `Marvel`, `MarvelServer` y `MarvelClient` a ReplicatedStorage, ServerScriptService y StarterPlayerScripts sustituyendo los antiguos.
 
 ## Reglas
 - Nada de assets con copyright de Marvel (ni imágenes de las películas, ni logos). Los modelos de la Tienda de creadores se usan sin sus scripts.
