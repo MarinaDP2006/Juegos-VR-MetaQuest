@@ -18,7 +18,7 @@
 ## 3. Tienda de creadores
 Busca modelos realistas, revisa que no traigan scripts desconocidos,
 quita scripts sospechosos, deja solo mallas/materiales y anota autor en assets/tienda-creadores/CREDITOS.md.
-Estilo buscado: Arcane / Marvel Rivals, mallas PBR, nada de avatar generico.
+Estilo buscado: semi-realista y fiel al UCM, mallas PBR, nada de bloques ni avatar generico.
 
 ## 4. Probar en Quest 3
 Publica privado, abre Roblox en las Quest 3, entra a tu experiencia.

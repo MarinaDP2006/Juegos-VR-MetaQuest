@@ -17,3 +17,26 @@ Copilot, une las manos VR y el sistema de agarre de Marvel. Debe funcionar en Ro
 - Claude: arquitecto y revisor, con los tres proyectos.
 - Friday: diseño, entorno, coordinación y revisión de modelos del creator store.
 - ChatGPT: ideas y textos, en reserva.
+
+## Le toca a Copilot (revisado por Claude, 13-12-2026)
+Las manos y el agarre ya existen, completos, en `RobloxVR/Marvel/roblox-anterior/`.
+En `roblox/` solo hay esbozos: `ManosVR.client.luau` no mueve las manos sin visor y
+`AgarreVR.client.luau` está vacío. La tarea es pasar lo bueno, no reescribirlo:
+
+1. Rojo: en `roblox/default.project.json`, poner `src/shared` dentro de
+   `ReplicatedStorage/Marvel` (el código anterior busca `ReplicatedStorage.Marvel`).
+2. Pasar a `roblox/src/shared/Config.luau` los bloques `Config.Hand` y `Config.Server`
+   del Config anterior, sin perder los campos nuevos.
+3. Copiar `client/Hands.luau` (manos VR + modo ratón/teclado + agarre) y
+   `server/GrabServer.luau` (el servidor valida cada agarre) a `roblox/src`.
+4. Un solo LocalScript `Marvel.client.luau` que cree las manos y llame a
+   `hands:update(dt)` en `BindToRenderStep`. Borrar `ManosVR.client.luau` y
+   `AgarreVR.client.luau`.
+5. En `init.server.luau`, crear la carpeta `Remotes` con `RequestGrab` y `Release`
+   antes de arrancar `GrabServer.start(remotes)`.
+6. Probar en Studio sin visor: clic izquierdo cierra el índice, `E` coge/suelta un
+   objeto con etiqueta `Grabbable` que no esté anclado. Luego en Quest 3: empuñadura
+   coge, al soltar se lanza. Decir en el PR qué se ha probado.
+
+Pendiente después (no el lunes): cambiar las manos de bloques por mallas de la
+Tienda de creadores (Friday) y pasar el resto del código anterior módulo a módulo.
