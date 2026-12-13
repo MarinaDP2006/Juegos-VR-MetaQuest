@@ -38,5 +38,13 @@ En `roblox/` solo hay esbozos: `ManosVR.client.luau` no mueve las manos sin viso
    objeto con etiqueta `Grabbable` que no esté anclado. Luego en Quest 3: empuñadura
    coge, al soltar se lanza. Decir en el PR qué se ha probado.
 
-Pendiente después (no el lunes): cambiar las manos de bloques por mallas de la
-Tienda de creadores (Friday) y pasar el resto del código anterior módulo a módulo.
+## Dónde está cada cosa
+- Código: `RobloxVR/Marvel/roblox` (Rojo + Luau), rama `marvel-roblox`.
+- Lugar con modelos: `Documents\Juegos-VR-MetaQuest\MarvelRoblox\MarvelTVA.rbxlx` en el PC de Nina (no va a GitHub).
+
+## Pendiente
+- Probar guantes (manos con mallas de la Tienda en lugar de bloques).
+- Muebles realistas de la TVA, revisados con Friday.
+- Anotar autor y enlace de cada modelo en `RobloxVR/Marvel/roblox/assets/tienda-creadores/CREDITOS.md`.
+- Nada de cobrar Robux.
+- Después: pasar el resto del código anterior módulo a módulo.

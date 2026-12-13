@@ -1,5 +1,7 @@
 # Monetizacion, VIP y comunidad
 
+> **Ahora (decisión de Nina, 13-12-2026): nada de cobrar Robux.** Lo de abajo queda como idea para más adelante; no se crea ningún Developer Product ni Game Pass.
+
 ## Robux (10 a 100 segun desbloqueo)
 - 10 Robux: objeto cosmetico menor, color/montura basica, gesto.
 - 25 Robux: herramienta u objeto util, ropa, accesorio.

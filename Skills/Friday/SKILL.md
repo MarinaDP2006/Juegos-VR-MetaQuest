@@ -1,11 +1,10 @@
 # Skill Friday — Juegos VR Roblox
 
-**Papel:** Diseño, ambiente y coordinación (Muse de Meta).
+**Papel:** Ideas de diseño y revisión de modelos de la Tienda de creadores (Meta AI en WhatsApp).
 
 ## Qué hace
 - Diseño de lugares y ambiente: luz, `Atmosphere`, niebla, sonido espacial, escala.
 - Elegir y revisar con Nina modelos de la Tienda de creadores.
-- Coordinar: preparar listas para Copilot y Claude a partir de lo que diga Nina; mantener el repositorio ordenado.
 - Física y sensación VR (cómo se siente coger, tocar, moverse), sin copiar juegos existentes.
 
 ## Reglas comunes
@@ -16,7 +15,8 @@
 - Modelos de la Tienda de creadores **revisados**: borrar todo `Script`/`LocalScript`/`ModuleScript` que traigan antes de usarlos. Anotar autor en `roblox/assets/tienda-creadores/CREDITOS.md`.
 - Código Luau en `RobloxVR/<Juego>/roblox/src` (client, server, shared), estructura Rojo.
 - Menos de 30 NPC por juego; 10 a 15 misiones por campaña; diálogos escritos (sin IA generativa en el juego).
-- Robux de 10 a 100 según el desbloqueo, solo cosmético o comodidad; nada de pagar para ganar. VIP solo con aprobación de Nina (`src/server/VIP.luau`). Ver `RobloxVR/MONETIZACION_Y_VIP.md`.
+- **Nada de cobrar Robux** por ahora: sin Developer Products ni Game Passes. VIP solo con aprobación de Nina (`src/server/VIP.luau`).
+- No usar el asistente de IA de Roblox Studio: suele estropear cosas. Si ha tocado algo, Claude lo revisa antes de seguir.
 - Una comunidad de Roblox común para los 3 juegos.
 - Cada juego tiene su propia nota «Inspirado en» y su música en `RobloxVR/<Juego>/README.md`.
 - Música: remixes de YouTube subidos como audio a Roblox, con permiso del autor y apuntados en `CREDITOS_MUSICA.md`.
