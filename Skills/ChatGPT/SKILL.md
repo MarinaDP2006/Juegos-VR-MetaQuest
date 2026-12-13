@@ -16,7 +16,7 @@
 - Modelos de la Tienda de creadores **revisados**: borrar todo `Script`/`LocalScript`/`ModuleScript` que traigan antes de usarlos. Anotar autor en `roblox/assets/tienda-creadores/CREDITOS.md`.
 - Código Luau en `RobloxVR/<Juego>/roblox/src` (client, server, shared), estructura Rojo.
 - Menos de 30 NPC por juego; 10 a 15 misiones por campaña; diálogos escritos (sin IA generativa en el juego).
-- **Nada de cobrar Robux** por ahora: sin Developer Products ni Game Passes. VIP solo con aprobación de Nina (`src/server/VIP.luau`).
+- **Robux sí**: de 10 a 100 según el desbloqueo; con ellos se desbloquean mejoras y avances. VIP solo con aprobación de Nina (`src/server/VIP.luau`). Ver `RobloxVR/MONETIZACION_Y_VIP.md`.
 - No usar el asistente de IA de Roblox Studio: suele estropear cosas. Si ha tocado algo, Claude lo revisa antes de seguir.
 - Una comunidad de Roblox común para los 3 juegos.
 - Cada juego tiene su propia nota «Inspirado en» y su música en `RobloxVR/<Juego>/README.md`.

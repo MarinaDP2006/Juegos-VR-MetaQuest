@@ -1,4 +1,4 @@
--- Precios orientativos para MAS ADELANTE. Ahora no se cobra Robux (decision de Nina): no rellenar IDs.
+-- Precios 10-100 Robux: desbloquean mejoras y avances. Rellenar IDs del Creator Dashboard.
 return {
     CosmeticoMenor = {Precio = 10, ProductId = 0},
     ObjetoUtil = {Precio = 25, ProductId = 0},

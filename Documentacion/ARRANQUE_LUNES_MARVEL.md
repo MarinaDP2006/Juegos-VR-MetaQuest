@@ -39,4 +39,4 @@ modelos. Usar `rojo serve` + plugin, o un nombre distinto (`MarvelTVA-codigo.rbx
 - Probar guantes (manos con mallas de la Tienda en lugar de bloques).
 - Muebles realistas de la TVA, revisados con Friday.
 - Anotar autor y enlace de cada modelo en `RobloxVR/Marvel/roblox/assets/tienda-creadores/CREDITOS.md`.
-- Nada de cobrar Robux.
+- Robux: crear en Creator Dashboard los productos de 10 a 100 y poner sus IDs en `PreciosRobux.luau`.
