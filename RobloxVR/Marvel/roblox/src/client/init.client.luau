@@ -44,7 +44,7 @@ local tempad = TemPad.new(hands.folder)
 local function refreshHero()
 	local hero = Config.HeroById[player:GetAttribute("Hero") or ""]
 	tempad:setHero(hero)
-	hands:setAccent(hero and hero.color or Color3.fromRGB(200, 150, 60))
+	hands:setHero(hero)
 end
 player:GetAttributeChangedSignal("Hero"):Connect(refreshHero)
 refreshHero()

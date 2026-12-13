@@ -7,7 +7,7 @@ Proyectos en Claude: Dune, Marvel y HTTYD. Los tres para Roblox normal y para VR
 2. Abrir el proyecto Marvel.
 3. Comprobar manos VR y agarre en Quest 3.
 4. Probar también en modo normal (sin VR): movimiento, cámara y agarre con ratón/teclado.
-5. Guardar y subir cambios a GitHub.
+5. Guardar y subir cambios a la rama `marvel-roblox` (a `main` solo cuando Marvel esté completo).
 
 ## Texto para pegar a Copilot
 Copilot, une las manos VR y el sistema de agarre de Marvel. Debe funcionar en Roblox normal y en VR Meta Quest 3. Lugares fieles al UCM, aspecto semi-realista, nada de bloques. Tarea pequeña, probada en Studio y en Quest antes de seguir. Orden de juegos: Marvel, Dune, HTTYD.
@@ -19,24 +19,17 @@ Copilot, une las manos VR y el sistema de agarre de Marvel. Debe funcionar en Ro
 - ChatGPT: ideas y textos, en reserva.
 
 ## Le toca a Copilot (revisado por Claude, 13-12-2026)
-Las manos y el agarre ya existen, completos, en `RobloxVR/Marvel/roblox-anterior/`.
-En `roblox/` solo hay esbozos: `ManosVR.client.luau` no mueve las manos sin visor y
-`AgarreVR.client.luau` está vacío. La tarea es pasar lo bueno, no reescribirlo:
+Las manos y el agarre ya están unidos en `RobloxVR/Marvel/roblox` (`Hands.luau`,
+`GrabServer.luau`, `init.client.luau`). La tarea del lunes es probar y corregir, no reescribir:
 
-1. Rojo: en `roblox/default.project.json`, poner `src/shared` dentro de
-   `ReplicatedStorage/Marvel` (el código anterior busca `ReplicatedStorage.Marvel`).
-2. Pasar a `roblox/src/shared/Config.luau` los bloques `Config.Hand` y `Config.Server`
-   del Config anterior, sin perder los campos nuevos.
-3. Copiar `client/Hands.luau` (manos VR + modo ratón/teclado + agarre) y
-   `server/GrabServer.luau` (el servidor valida cada agarre) a `roblox/src`.
-4. Un solo LocalScript `Marvel.client.luau` que cree las manos y llame a
-   `hands:update(dt)` en `BindToRenderStep`. Borrar `ManosVR.client.luau` y
-   `AgarreVR.client.luau`.
-5. En `init.server.luau`, crear la carpeta `Remotes` con `RequestGrab` y `Release`
-   antes de arrancar `GrabServer.start(remotes)`.
-6. Probar en Studio sin visor: clic izquierdo cierra el índice, `E` coge/suelta un
-   objeto con etiqueta `Grabbable` que no esté anclado. Luego en Quest 3: empuñadura
-   coge, al soltar se lanza. Decir en el PR qué se ha probado.
+1. Studio sin visor: WASD andar, `E` coge/suelta (lanza), clic izquierdo dobla el índice,
+   `Tab` TemPad, `G` guardar. Coger la taza, el expediente, el cubo y la porra de reinicio.
+2. Quest 3: empuñadura coge, al soltar lanza, gatillo dobla el índice, pasar un objeto de una mano a otra.
+3. Si las palmas salen giradas en el visor, ajustar solo `Config.Hand.RollRight/RollLeft/Pitch`.
+4. Arreglar solo lo que falle, en un PR pequeño a la rama `marvel-roblox`, diciendo qué se ha probado.
+
+**Ojo:** no hacer `rojo build -o MarvelTVA.rbxlx` sobre el lugar de Nina, que machacaría los
+modelos. Usar `rojo serve` + plugin, o un nombre distinto (`MarvelTVA-codigo.rbxlx`).
 
 ## Dónde está cada cosa
 - Código: `RobloxVR/Marvel/roblox` (Rojo + Luau), rama `marvel-roblox`.
@@ -47,4 +40,3 @@ En `roblox/` solo hay esbozos: `ManosVR.client.luau` no mueve las manos sin viso
 - Muebles realistas de la TVA, revisados con Friday.
 - Anotar autor y enlace de cada modelo en `RobloxVR/Marvel/roblox/assets/tienda-creadores/CREDITOS.md`.
 - Nada de cobrar Robux.
-- Después: pasar el resto del código anterior módulo a módulo.

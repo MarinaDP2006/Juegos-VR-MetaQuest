@@ -8,11 +8,12 @@
 5. Workspace: StreamingEnabled activado para Quest.
 
 ## 2. Carpetas (donde va cada cosa)
-- ServerScriptService: src/server (guardado, NPC, misiones)
-- StarterPlayerScripts: src/client (manos VR, agarre, movimiento)
-- ReplicatedStorage: src/shared (Config, datos de misiones)
+- ServerScriptService/MarvelServer: src/server (mundo, guardado, NPC, tráfico, viajes)
+- StarterPlayerScripts/MarvelClient: src/client (manos VR, agarre, TemPad, conducción)
+- ReplicatedStorage/Marvel: src/shared (Config, héroes, guantes)
+- Qué hace cada módulo: docs/CODIGO.md
 - Workspace/Lugares: TVA, NuevaYork, Wakanda, Asgard
-- ServerStorage/Modelos: modelos de la tienda de creadores revisados
+- ServerStorage/ModelosNPC, ModelosCoches, ModelosEdificios: modelos de la tienda de creadores revisados (sin scripts)
 - ReplicatedStorage/Mallas: MeshParts con SurfaceAppearance PBR
 
 ## 3. Tienda de creadores

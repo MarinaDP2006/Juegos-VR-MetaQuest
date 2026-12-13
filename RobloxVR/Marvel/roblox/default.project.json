@@ -2,16 +2,42 @@
   "name": "Marvel Experience VR",
   "tree": {
     "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Marvel": {
+        "$path": "src/shared"
+      }
+    },
     "ServerScriptService": {
-      "$path": "src/server"
+      "MarvelServer": {
+        "$path": "src/server"
+      }
     },
     "StarterPlayer": {
       "StarterPlayerScripts": {
-        "$path": "src/client"
+        "MarvelClient": {
+          "$path": "src/client"
+        }
       }
     },
-    "ReplicatedStorage": {
-      "$path": "src/shared"
+    "Lighting": {
+      "$properties": {
+        "Technology": {
+          "Enum": 3
+        }
+      }
+    },
+    "ServerStorage": {
+      "ModelosNPC": {
+        "$className": "Folder"
+      },
+      "ModelosCoches": {
+        "$className": "Folder"
+      }
+    },
+    "Workspace": {
+      "$properties": {
+        "StreamingEnabled": true
+      }
     }
   }
 }

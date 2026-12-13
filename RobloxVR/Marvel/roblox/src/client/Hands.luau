@@ -98,6 +98,10 @@ local function buildHand(side: string, folder: Instance): Hand
 	-- Detalle: banda de color en la muñeca (se tiñe con el color del héroe)
 	local band = newPart("Muneca", Vector3.new(PALM.X - 0.02, PALM.Y + 0.01, 0.05), Color3.fromRGB(200, 150, 60), model)
 	band.Material = Enum.Material.Metal
+	-- Línea de energía en los nudillos (solo héroes con poderes)
+	local knuckles = newPart("Nudillos", Vector3.new(PALM.X - 0.04, 0.02, 0.03), Color3.new(1, 1, 1), model)
+	knuckles.Material = Enum.Material.Neon
+	knuckles.Transparency = 1
 	return {
 		side = side,
 		sign = sign,
@@ -131,11 +135,24 @@ function Hands.new()
 	return self
 end
 
-function Hands:setAccent(color: Color3)
+-- Aplica el estilo de guante del héroe: color y material del guante, muñequera
+-- de acento y, si tiene poderes, una línea brillante en los nudillos.
+function Hands:setHero(hero: any?)
+	local glove = hero and hero.glove
 	for _, hand in { self.right, self.left } do
-		local band = hand.model:FindFirstChild("Muneca") :: Part?
-		if band then
-			band.Color = color
+		for _, p in hand.model:GetChildren() do
+			if p:IsA("BasePart") then
+				if p.Name == "Muneca" then
+					p.Color = glove and glove.accent or Color3.fromRGB(200, 150, 60)
+					p.Material = glove and glove.accentMaterial or Enum.Material.Metal
+				elseif p.Name == "Nudillos" then
+					p.Transparency = (glove and glove.glow) and 0 or 1
+					p.Color = glove and glove.glow or Color3.new(1, 1, 1)
+				else
+					p.Color = glove and glove.color or Config.Hand.GloveColor
+					p.Material = glove and glove.material or Enum.Material.SmoothPlastic
+				end
+			end
 		end
 	end
 end
@@ -178,6 +195,7 @@ local function pose(hand: Hand, base: CFrame)
 	end
 	put(hand.palm, base)
 	put(hand.model:FindFirstChild("Muneca") :: BasePart, base * CFrame.new(0, 0, PALM.Z / 2 + 0.05))
+	put(hand.model:FindFirstChild("Nudillos") :: BasePart, base * CFrame.new(0, PALM.Y / 2 + 0.005, -PALM.Z / 2 + 0.03))
 	-- Dedos: cadena de 3 falanges; el ángulo de cada una depende del curl
 	local joints = {}
 	for fi, f in FINGERS do
