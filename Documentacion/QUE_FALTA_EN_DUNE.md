@@ -88,3 +88,40 @@ En Dune, dime exactamente dónde pegar el AssetId de la música subida a Creator
 ## Hasta el jueves a las 12
 
 Sin Claude: Antigravity para código Luau con los prompts de arriba, Copilot para completar líneas en VS Code, y Friday para diseño, revisión de modelos y coordinación. El jueves, con Claude de vuelta, revisión de arquitectura de lo que Antigravity haya cambiado.
+
+
+## Objetivo visual (referencia The Dune Universe, Roblox)
+Mundo cinematográfico, no fotorrealista ni blocky: luz cálida polvorienta, tormentas de arena, dunas/rocas con textura PBR, Future lighting, Atmosphere, sol bajo, asentamientos fieles a Villeneuve (Arrakeen, Sietch Tabr, Carthag, campos de especia), destiltraje oscuro con capa, soldados por facción en filas/patrulla, gusanos gigantes, ornitópteros. Personajes Roblox semi-realistas. Nada de losa plana vacía.
+
+## Funcionamiento completo de Dune (lo que debe ser)
+Campaña 10 misiones Arrakeen→destiltraje→ornitóptero→Kynes→Muralla Escudo→Sietch Tabr→crysknife→especia→Carthag→martilleador/gusano. NPC se mueven y trabajan por facción: Fremen patrulla/cosecha/vigía, Atreides guardia/oficial/mecánico, Harkonnen patrulla/obrero. Mundo poblado cerca del spawn, mínimo 3-4 NPC por asentamiento principal, hasta MaxNPC 29. Traje por facción visible, capa/mochila sin solapar, ojos Ibad. Manos/agarre normal (E) y VR, HUD cinematográfico, tienda Robux 10-100 solo cosmético/comodidad, VIP solo quien contacte con Nina y ella apruebe, guardado DataStore, música subida a Creator Hub con AssetId en Config. Modo normal primero; Quest NO se prueba por ahora o nunca, no bloquear por Quest. Sin Claude hasta jueves 12:00: solo Antigravity/Gemini + Copilot, una tarea por prompt.
+
+## Reglas para Antigravity (pegar al inicio de cada sesión)
+```
+Trabajas solo en RobloxVR/Dune. Una sola tarea por prompt. No toques Marvel ni HTTYD. No borres archivos. No cambies nombres de remotes, misiones ni diálogos salvo que el prompt lo diga. Antes de editar dime archivo y líneas; al terminar dime qué cambiaste, cómo probarlo en Studio modo normal y qué debe verse si está bien. Si quieres tocar más de 2 archivos, para y pregunta.
+```
+
+## Qué falta, en orden de prioridad (detalle)
+1. NPC estatuas anclados, sin MoveTo/rutinas, solo 8: ver NPC_Y_MUNDO_NO_FUNCIONAN.md. Sin esto no hay juego vivo.
+2. Mundo losa vacía: asentamientos planos, decenas de bloques, lugares a 300-800 studs, colocarRelievePBR vacía.
+3. Traje: SoldadoRthro/MujerR15 no se tiñen, jugador tapado por Shirt/Pants, capa/mochila solapadas, insignia/ojos flotantes, piezas tocables VR, PointLight por jugador.
+4. Música sin sonar: AssetId vacío.
+5. Campaña sin jugar entera sin trucos en normal.
+6. Rendimiento/Quest: no probar ahora; solo no añadir luces por jugador ni colisiones inútiles.
+
+## Prompts mascaítos extra (uno a uno, probar en normal entre cada uno)
+Cada prompt: pegar, esperar, Play en Studio normal, mirar consola, comprobar "debe verse", apuntar error exacto si falla, no seguir al siguiente si falla.
+
+### Prompt A — Tormenta y luz cinematográfica
+Archivo: ArrakisWorld/DesiertoServidor. No tocar NPC/misiones.
+```
+En Dune, añade solo ambiente: Atmosphere cálida, niebla de polvo suave, sol bajo y tormenta de arena periódica que reduzca visibilidad 30s sin matar al jugador. No toques NPC, traje ni misiones. Prueba normal: al dar Play en Arrakeen se ve luz cálida y polvo; a los minutos entra tormenta y se ve peor. Error a apuntar: pantalla blanca/negra o FPS caído.
+```
+### Prompt B — Combate y especia (referencia, sin copiar)
+```
+En Dune, revisa solo que crysknife/espada y cosecha de especia funcionen en normal con tecla E, con pausa y efecto visual simple. No añadas sistemas nuevos ni toques campaña. Prueba: equipar, golpear objetivo, cosechar especia y ver contador. Error: no equipa, no cuenta, consola roja.
+```
+### Prompt C — Cierre de sesión
+```
+Sin modificar código: resume archivos tocados hoy, pruebas hechas en normal, qué se vio bien, errores pendientes con archivo/línea y siguiente tarea única. No generes nada más.
+```
