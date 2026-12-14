@@ -174,6 +174,20 @@ local LISTA_NPC: { DefinicionNPC } = {
 	},
 }
 
+-- Suelda una pieza decorativa (arma, capa, insignia, ojos) a una parte del NPC: asi se mueve con el aunque camine o se recoloque.
+local function soldarANPC(pieza: BasePart, padre: BasePart, modelo: Model)
+	pieza.Anchored = false
+	pieza.CanCollide = false
+	pieza.CanQuery = false
+	pieza.CanTouch = false
+	pieza.Massless = true
+	pieza.Parent = modelo
+	local w = Instance.new("WeldConstraint")
+	w.Part0 = padre
+	w.Part1 = pieza
+	w.Parent = pieza
+end
+
 -- Coloca un arma personal visible en la mano derecha del personaje (Espada PBR, Crysknife PBR, Pistola Maula o Ganchos).
 local function equiparArmaVisual(modelo: Model, tipoArma: string)
 	local mano = (modelo:FindFirstChild("RightHand") or modelo:FindFirstChild("Right Arm") or modelo:FindFirstChild("UpperTorso")) :: BasePart?
@@ -189,10 +203,8 @@ local function equiparArmaVisual(modelo: Model, tipoArma: string)
 			local clon = mesh:Clone()
 			clon.Name = "ArmaPersonal"
 			clon.Size = Vector3.new(0.22, 3.2, 0.42)
-			clon.Anchored = true
-			clon.CanCollide = false
 			clon.CFrame = mano.CFrame * CFrame.new(0, -0.35, -1.2) * CFrame.Angles(math.rad(-82), 0, 0)
-			clon.Parent = modelo
+			soldarANPC(clon, mano, modelo)
 			return
 		end
 	elseif tipoArma == "Crysknife" then
@@ -203,10 +215,8 @@ local function equiparArmaVisual(modelo: Model, tipoArma: string)
 			clon.Name = "ArmaPersonal"
 			clon.Size = Vector3.new(0.18, 1.85, 0.36)
 			clon.Color = Color3.fromRGB(236, 228, 208)
-			clon.Anchored = true
-			clon.CanCollide = false
 			clon.CFrame = mano.CFrame * CFrame.new(0, -0.25, -0.85) * CFrame.Angles(math.rad(-85), 0, 0)
-			clon.Parent = modelo
+			soldarANPC(clon, mano, modelo)
 			return
 		end
 	end
@@ -214,8 +224,6 @@ local function equiparArmaVisual(modelo: Model, tipoArma: string)
 	-- Fallback limpio para Pistola Maula / Ganchos / arma si no existe MeshPart
 	local p = Instance.new("Part")
 	p.Name = "ArmaPersonal"
-	p.Anchored = true
-	p.CanCollide = false
 	if tipoArma == "PistolaMaula" then
 		p.Size = Vector3.new(0.22, 0.52, 1.15)
 		p.Color = Color3.fromRGB(44, 42, 46)
@@ -227,52 +235,74 @@ local function equiparArmaVisual(modelo: Model, tipoArma: string)
 		p.Material = Enum.Material.Metal
 		p.CFrame = mano.CFrame * CFrame.new(0, -0.25, -1.1)
 	end
-	p.Parent = modelo
+	soldarANPC(p, mano, modelo)
 end
 
 -- Agrega detalles de Dune al avatar humano (capa de faccion, insignia y Ojos de Ibad si es Fremen).
+-- Medidas segun el tamano real del torso y la cabeza, igual que en VestuarioServidor, para que nada flote ni se hunda.
 local function vestirDetallesDune(modelo: Model, def: DefinicionNPC)
 	local torso = (modelo:FindFirstChild("UpperTorso") or modelo:FindFirstChild("Torso")) :: BasePart?
 	if torso then
+		local escala = torso.Size.X / 2
+		local zEspalda = torso.Size.Z / 2
+
 		local capa = Instance.new("Part")
 		capa.Name = "CapaDune"
-		capa.Size = Vector3.new(1.62, 2.8, 0.08)
+		capa.Size = Vector3.new(1.55 * escala, 2.2 * escala, 0.06)
 		capa.Color = def.colorCapa
 		capa.Material = Enum.Material.Fabric
-		capa.Anchored = true
-		capa.CanCollide = false
 		capa.CastShadow = true
-		capa.CFrame = torso.CFrame * CFrame.new(0, -0.85, 0.62) * CFrame.Angles(math.rad(6), 0, 0)
-		capa.Parent = modelo
+		capa.CFrame = torso.CFrame * CFrame.new(0, -0.55 * escala, zEspalda + 0.08) * CFrame.Angles(math.rad(5), 0, 0)
+		soldarANPC(capa, torso, modelo)
 
 		local insignia = Instance.new("Part")
 		insignia.Name = "InsigniaFaccion"
-		insignia.Size = Vector3.new(0.36, 0.36, 0.08)
+		insignia.Size = Vector3.new(0.36, 0.36, 0.08) * escala
 		insignia.Color = def.colorAcento
 		insignia.Material = Enum.Material.Metal
-		insignia.Anchored = true
-		insignia.CanCollide = false
-		insignia.CFrame = torso.CFrame * CFrame.new(0.28, 0.25, -0.56)
-		insignia.Parent = modelo
+		insignia.CFrame = torso.CFrame * CFrame.new(0.28 * escala, 0.25 * escala, -(zEspalda + 0.05))
+		soldarANPC(insignia, torso, modelo)
 	end
 
 	local cabeza = modelo:FindFirstChild("Head") :: BasePart?
 	if cabeza and def.ojosIbad then
 		local azul = Color3.fromRGB(64, 184, 255)
-		for _, ladoX in { -0.21, 0.21 } do
+		local escalaCara = cabeza.Size.X / 1.2
+		local zCara = -(cabeza.Size.Z / 2 + 0.03)
+		for _, lado in { { nombre = "OjoIbadIzq", x = -0.21 }, { nombre = "OjoIbadDer", x = 0.21 } } do
 			local ojo = Instance.new("Part")
-			ojo.Name = "OjoIbad"
-			ojo.Size = Vector3.new(0.13, 0.09, 0.06)
+			ojo.Name = lado.nombre
+			ojo.Size = Vector3.new(0.13 * escalaCara, 0.09 * escalaCara, 0.06)
 			ojo.Color = azul
 			ojo.Material = Enum.Material.Neon
-			ojo.Anchored = true
-			ojo.CanCollide = false
-			ojo.CFrame = cabeza.CFrame * CFrame.new(ladoX, 0.1, -0.58)
-			ojo.Parent = modelo
+			ojo.Transparency = 0.25
+			ojo.CastShadow = false
+			ojo.CFrame = cabeza.CFrame * CFrame.new(lado.x * escalaCara, 0.1 * escalaCara, zCara)
+			soldarANPC(ojo, cabeza, modelo)
 		end
 	end
 
 	equiparArmaVisual(modelo, def.arma)
+end
+
+-- Las tres plantillas (hombre Rthro, soldado Rthro y mujer R15) se visten con los colores de su faccion.
+local PLANTILLAS_TENIBLES = {
+	PersonajeHombreRthro = true,
+	SoldadoRthro = true,
+	PersonajeMujerR15 = true,
+}
+-- Solo a los hombres Rthro se les oscurece el pelo (Paul, Stilgar...); Chani y Kynes conservan el suyo.
+local PLANTILLAS_PELO_OSCURO = {
+	PersonajeHombreRthro = true,
+	SoldadoRthro = true,
+}
+
+local function esPelo(acc: Accessory): boolean
+	if acc.AccessoryType == Enum.AccessoryType.Hair then
+		return true
+	end
+	local n = string.lower(acc.Name)
+	return n:find("hair") ~= nil or n:find("pelo") ~= nil
 end
 
 -- Clona un avatar humano real revisado de ServerStorage/Modelos (con ropa, pelo y rostro) y lo apoya exactamente sobre la plaza.
@@ -289,17 +319,21 @@ local function clonarAvatarHumanoReal(def: DefinicionNPC, baseCF: CFrame): (Mode
 	local clon = plantilla:Clone()
 	clon.Name = def.id
 
+	local tenible = PLANTILLAS_TENIBLES[def.plantilla] == true
 	for _, desc in clon:GetDescendants() do
+		local enAccesorio = desc:FindFirstAncestorWhichIsA("Accessory") ~= nil
 		if desc:IsA("LuaSourceContainer") then
 			desc:Destroy()
-		elseif desc:IsA("SurfaceAppearance") and def.plantilla == "PersonajeHombreRthro" then
+		elseif desc:IsA("SurfaceAppearance") and tenible and not enAccesorio and not (desc.Parent and desc.Parent.Name == "Head") then
+			-- Fuera la textura de ropa del cuerpo; se conservan las del pelo y la cara
 			desc:Destroy()
-		elseif (desc:IsA("Shirt") or desc:IsA("Pants") or desc:IsA("ShirtGraphic")) and def.plantilla == "PersonajeHombreRthro" then
+		elseif (desc:IsA("Shirt") or desc:IsA("Pants") or desc:IsA("ShirtGraphic")) and tenible then
 			desc:Destroy()
 		elseif desc:IsA("BasePart") then
 			desc.Anchored = true
-			desc.CanCollide = (desc.Name == "HumanoidRootPart")
-			if def.plantilla == "PersonajeHombreRthro" then
+			-- Sin colision: nada de bloque invisible que empuje al jugador (el ProximityPrompt no la necesita)
+			desc.CanCollide = false
+			if tenible and not enAccesorio then
 				local n = desc.Name
 				if n:find("Torso") or n:find("Arm") or n:find("Hand") then
 					desc.Color = def.colorTorso
@@ -322,10 +356,10 @@ local function clonarAvatarHumanoReal(def: DefinicionNPC, baseCF: CFrame): (Mode
 			desc.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
 		end
 	end
-	if def.plantilla == "PersonajeHombreRthro" then
-		-- Tine el pelo del avatar a tono oscuro fiel a Paul Atreides y Stilgar
+	if PLANTILLAS_PELO_OSCURO[def.plantilla] then
+		-- Tine solo el pelo (no sombreros ni gafas) a tono oscuro fiel a Paul Atreides y Stilgar
 		for _, acc in clon:GetChildren() do
-			if acc:IsA("Accessory") then
+			if acc:IsA("Accessory") and esPelo(acc) then
 				local h = acc:FindFirstChild("Handle")
 				if h and h:IsA("BasePart") then
 					h.Color = Color3.fromRGB(36, 28, 24)
@@ -382,7 +416,7 @@ local function construirHumanoideFallback(def: DefinicionNPC, baseCF: CFrame): (
 	for _, d in modelo:GetDescendants() do
 		if d:IsA("BasePart") then
 			d.Anchored = true
-			d.CanCollide = (d.Name == "HumanoidRootPart")
+			d.CanCollide = false
 			d.Material = if d.Name == "Head" then Enum.Material.SmoothPlastic else Enum.Material.Fabric
 		end
 	end
