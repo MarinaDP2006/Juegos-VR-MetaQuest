@@ -24,7 +24,9 @@ type PoseCombate = {
 }
 
 local poseActual: PoseCombate = { tipo = "ninguno", inicio = 0, duracion = 0 }
-local basesMotor: { [Motor6D]: CFrame } = {}
+type ArticulacionAnimable = Motor6D | AnimationConstraint
+
+local pesoPose = 0
 local manteniendoAtaque = false
 local inicioPulsacionAtaque = 0
 local lentoDisparadoEnPulsacion = false
@@ -295,33 +297,45 @@ local function offsetsPose(tipo: string, alpha: number): (CFrame, CFrame, CFrame
 	return CFrame.new(), CFrame.new(), CFrame.new(), CFrame.new()
 end
 
+local function obtenerArticulacion(personaje: Model, nombre: string): ArticulacionAnimable?
+	local articulacion = personaje:FindFirstChild(nombre, true)
+	if articulacion and (articulacion:IsA("AnimationConstraint") or articulacion:IsA("Motor6D")) then
+		return articulacion
+	end
+	return nil
+end
+
+local function aplicarTransformacion(articulacion: ArticulacionAnimable?, offset: CFrame, peso: number)
+	if articulacion then
+		articulacion.Transform = CFrame.new():Lerp(offset, peso) * articulacion.Transform
+	end
+end
+
 local function actualizarAnimacionRig(dt: number)
 	local personaje = jugador.Character
 	if not personaje then
 		return
 	end
-	local rShoulder = personaje:FindFirstChild("RightShoulder", true) :: Motor6D?
-	local rElbow = personaje:FindFirstChild("RightElbow", true) :: Motor6D?
-	local lShoulder = personaje:FindFirstChild("LeftShoulder", true) :: Motor6D?
-	local lElbow = personaje:FindFirstChild("LeftElbow", true) :: Motor6D?
-	local waist = personaje:FindFirstChild("Waist", true) :: Motor6D?
-	local lHip = personaje:FindFirstChild("LeftHip", true) :: Motor6D?
-	local rHip = personaje:FindFirstChild("RightHip", true) :: Motor6D?
-	local lKnee = personaje:FindFirstChild("LeftKnee", true) :: Motor6D?
-	local rKnee = personaje:FindFirstChild("RightKnee", true) :: Motor6D?
-
-	local motores = { rShoulder, rElbow, lShoulder, lElbow, waist, lHip, rHip, lKnee, rKnee }
-	for _, m in motores do
-		if m and not basesMotor[m] then
-			basesMotor[m] = m.C0
-		end
+	local animator = personaje:FindFirstChildWhichIsA("Animator", true)
+	if not animator or animator.EvaluationThrottled then
+		return
 	end
+
+	local rShoulder = obtenerArticulacion(personaje, "RightShoulder")
+	local rElbow = obtenerArticulacion(personaje, "RightElbow")
+	local lShoulder = obtenerArticulacion(personaje, "LeftShoulder")
+	local lElbow = obtenerArticulacion(personaje, "LeftElbow")
+	local waist = obtenerArticulacion(personaje, "Waist")
+	local lHip = obtenerArticulacion(personaje, "LeftHip")
+	local rHip = obtenerArticulacion(personaje, "RightHip")
+	local lKnee = obtenerArticulacion(personaje, "LeftKnee")
+	local rKnee = obtenerArticulacion(personaje, "RightKnee")
 
 	local montandoGusano = personaje:GetAttribute("MontandoGusano") == true
 	if montandoGusano then
 		local giro = tonumber(personaje:GetAttribute("GiroGusano")) or 0
 		local incl = math.rad(-giro * 18)
-		local suavMonta = math.clamp(dt * 12, 0, 1)
+		pesoPose += (1 - pesoPose) * math.clamp(dt * 12, 0, 1)
 		local posesMonta = {
 			{ m = waist, off = CFrame.Angles(math.rad(-26), math.rad(14), incl) },
 			{ m = rShoulder, off = CFrame.Angles(math.rad(66), math.rad(-10), math.rad(-14)) },
@@ -334,10 +348,7 @@ local function actualizarAnimacionRig(dt: number)
 			{ m = rKnee, off = CFrame.Angles(math.rad(-26), 0, 0) },
 		}
 		for _, par in posesMonta do
-			local m = par.m
-			if m and basesMotor[m] then
-				m.C0 = m.C0:Lerp(basesMotor[m] * par.off, suavMonta)
-			end
+			aplicarTransformacion(par.m, par.off, pesoPose)
 		end
 		return
 	end
@@ -352,7 +363,8 @@ local function actualizarAnimacionRig(dt: number)
 	local tipo = poseActual.tipo
 	local alpha = if poseActual.duracion > 0 then math.clamp((ahora - poseActual.inicio) / poseActual.duracion, 0, 1) else 1
 	local offRS, offRE, offLS, offW = offsetsPose(tipo, alpha)
-	local suavizado = math.clamp(dt * (if tipo == "ninguno" then 14 else 22), 0, 1)
+	local pesoObjetivo = if tipo == "ninguno" then 0 else 1
+	pesoPose += (pesoObjetivo - pesoPose) * math.clamp(dt * (if pesoObjetivo == 0 then 14 else 22), 0, 1)
 
 	local pares = {
 		{ m = rShoulder, off = offRS },
@@ -366,10 +378,7 @@ local function actualizarAnimacionRig(dt: number)
 		{ m = rKnee, off = CFrame.new() },
 	}
 	for _, par in pares do
-		local m = par.m
-		if m and basesMotor[m] then
-			m.C0 = m.C0:Lerp(basesMotor[m] * par.off, suavizado)
-		end
+		aplicarTransformacion(par.m, par.off, pesoPose)
 	end
 end
 
@@ -549,14 +558,17 @@ function CombateCliente.start()
 	end)
 
 	jugador.CharacterAdded:Connect(function()
-		table.clear(basesMotor)
+		pesoPose = 0
 		bloqueandoLocal = false
 		manteniendoAtaque = false
 		poseActual.tipo = "ninguno"
 	end)
 
-	RunService.RenderStepped:Connect(function(dt)
+	RunService.PreSimulation:Connect(function(dt)
 		actualizarAnimacionRig(dt)
+	end)
+
+	RunService.RenderStepped:Connect(function(dt)
 		actualizarHUD()
 
 		-- Micro-sacudida cinematografica solo en PC (nunca en Quest VR para evitar mareo)

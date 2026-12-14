@@ -3,7 +3,7 @@
 local VIP = {}
 
 VIP.Lista = {
-	-- [123456789] = true, -- UserId de ejemplo aprobado por Nina
+	[3271383097] = true,
 }
 
 function VIP.esVIP(userId: number): boolean

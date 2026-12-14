@@ -1268,7 +1268,11 @@ local function clonarAvatarHumanoReal(def: DefinicionNPC, baseCF: CFrame): (Mode
 			desc:Destroy()
 		elseif desc:IsA("WrapLayer") and not enAccesorio then
 			desc:Destroy()
-		elseif desc:IsA("SurfaceAppearance") and tenible and not enAccesorio and not (desc.Parent and desc.Parent.Name == "Head") then
+		elseif desc:IsA("SurfaceAppearance") and tenible and not enAccesorio then
+			local padre = desc.Parent
+			if padre and padre:IsA("BasePart") and padre.Name == "Head" then
+				padre.Color = def.colorPiel
+			end
 			desc:Destroy()
 		elseif desc:IsA("BasePart") then
 			desc.Anchored = true

@@ -152,7 +152,7 @@ function AgarreServidor.construirGeometriaArma3D(tipoObjeto: string, padreContai
 			soldarPiezaArma(anclaGrip, parteVisual("HojaCrysknife", Vector3.new(0.08, 0.24, 1.35), hueso, Enum.Material.SmoothPlastic), CFrame.new(0, 0.02, -0.92))
 			soldarPiezaArma(anclaGrip, cunaVisual("PuntaCrysknife", Vector3.new(0.08, 0.24, 0.65), hueso, Enum.Material.SmoothPlastic), CFrame.new(0, 0.02, -1.92) * CFrame.Angles(0, math.rad(180), math.rad(180)))
 		end
-		soldarPiezaArma(anclaGrip, parteVisual("GuardaCrysknife", Vector3.new(0.44, 0.14, 0.16), Color3.fromRGB(168, 146, 114), Enum.Material.Bone), CFrame.new(0, 0, -0.24))
+		soldarPiezaArma(anclaGrip, parteVisual("GuardaCrysknife", Vector3.new(0.44, 0.14, 0.16), Color3.fromRGB(168, 146, 114), Enum.Material.Marble), CFrame.new(0, 0, -0.24))
 		soldarPiezaArma(anclaGrip, parteVisual("EmpunaduraCrysknife", Vector3.new(0.54, 0.16, 0.16), Color3.fromRGB(68, 50, 36), Enum.Material.Leather, Enum.PartType.Cylinder), CFrame.new(0, 0, 0.08) * CFrame.Angles(0, math.rad(90), 0))
 		soldarPiezaArma(anclaGrip, parteVisual("PomoCrysknife", Vector3.new(0.18, 0.18, 0.18), oro, Enum.Material.Metal, Enum.PartType.Ball), CFrame.new(0, 0, 0.38))
 		return -0.35, -2.25, Color3.fromRGB(112, 206, 255)
