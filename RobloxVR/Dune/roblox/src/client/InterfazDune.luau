@@ -10,60 +10,129 @@ local Vistas3D = require(script.Parent:WaitForChild("Vistas3D"))
 
 local InterfazDune = {}
 
--- Tipografias cinematograficas (estilo Dune)
+-- Estetica Dune (Villeneuve): negro calido, arena, ocre y bronce; letras finas
+-- en mayusculas, marcos de 1 px con esquinas en escuadra y transparencias suaves.
 local FUENTE_TITULO = Enum.Font.Michroma
-local FUENTE_CUERPO = Enum.Font.Jura
+local FUENTE_CUERPO = Enum.Font.Gotham
 
-local COLOR_FONDO = Color3.fromRGB(20, 16, 12)
-local COLOR_TARJETA = Color3.fromRGB(32, 26, 20)
-local COLOR_BORDE = Color3.fromRGB(168, 126, 72)
-local COLOR_ORO = Color3.fromRGB(242, 208, 146)
-local COLOR_TEXTO = Color3.fromRGB(244, 236, 222)
-local COLOR_SUBTEXTO = Color3.fromRGB(198, 184, 160)
+local COLOR_FONDO = Color3.fromRGB(13, 11, 9)
+local COLOR_TARJETA = Color3.fromRGB(24, 20, 16)
+local COLOR_BORDE = Color3.fromRGB(138, 104, 66) -- bronce
+local COLOR_ORO = Color3.fromRGB(212, 184, 140) -- arena clara
+local COLOR_OCRE = Color3.fromRGB(168, 108, 52)
+local COLOR_TEXTO = Color3.fromRGB(230, 220, 202)
+local COLOR_SUBTEXTO = Color3.fromRGB(160, 146, 124)
+local TRANSP_PANEL = 0.2
 
 local COLOR_FACCION_MAPA = {
-	Atreides = Color3.fromRGB(72, 132, 94),
-	Fremen = Color3.fromRGB(214, 158, 76),
-	Harkonnen = Color3.fromRGB(178, 74, 58),
-	Neutral = Color3.fromRGB(146, 122, 88),
+	Atreides = Color3.fromRGB(70, 98, 80),
+	Fremen = Color3.fromRGB(150, 110, 62),
+	Harkonnen = Color3.fromRGB(112, 54, 44),
+	Neutral = Color3.fromRGB(96, 84, 66),
 }
 
-local function redondear(inst: Instance, radio: number)
+-- Apaga los colores vivos hacia la paleta del desierto.
+local function apagar(c: Color3, cuanto: number?): Color3
+	return c:Lerp(COLOR_FONDO, cuanto or 0.55)
+end
+
+-- Esquinas casi rectas: el estilo Dune evita el redondeo de Roblox por defecto.
+local function redondear(inst: Instance, _radio: number)
 	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, radio)
+	c.CornerRadius = UDim.new(0, 2)
 	c.Parent = inst
 end
 
 local function borde(inst: Instance, color: Color3?, grosor: number?, transp: number?)
 	local s = Instance.new("UIStroke")
 	s.Color = color or COLOR_BORDE
-	s.Thickness = grosor or 1.2
-	s.Transparency = transp or 0.38
+	s.Thickness = math.min(grosor or 1, 1.4)
+	s.Transparency = math.max(transp or 0.5, 0.3)
+	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	s.Parent = inst
+	return s
 end
 
 local function degradado(inst: Instance, arriba: Color3, abajo: Color3)
 	local g = Instance.new("UIGradient")
 	g.Rotation = 90
-	g.Color = ColorSequence.new(arriba, abajo)
+	g.Color = ColorSequence.new(apagar(arriba, 0.4), apagar(abajo, 0.4))
+	g.Transparency = NumberSequence.new(0, 0.12)
 	g.Parent = inst
+end
+
+-- Escuadras finas en las cuatro esquinas (marco tipo HUD de la pelicula).
+local function esquinas(inst: GuiObject, largo: number?, color: Color3?)
+	local l = largo or 12
+	local col = color or COLOR_ORO
+	local z = inst.ZIndex + 2
+	for _, e in {
+		{ Vector2.new(0, 0), UDim2.fromScale(0, 0) },
+		{ Vector2.new(1, 0), UDim2.fromScale(1, 0) },
+		{ Vector2.new(0, 1), UDim2.fromScale(0, 1) },
+		{ Vector2.new(1, 1), UDim2.fromScale(1, 1) },
+	} do
+		for _, horizontal in { true, false } do
+			local f = Instance.new("Frame")
+			f.Name = "Escuadra"
+			f.AnchorPoint = e[1]
+			f.Position = e[2]
+			f.Size = if horizontal then UDim2.fromOffset(l, 2) else UDim2.fromOffset(2, l)
+			f.BackgroundColor3 = col
+			f.BackgroundTransparency = 0.15
+			f.BorderSizePixel = 0
+			f.ZIndex = z
+			f.Parent = inst
+		end
+	end
 end
 
 local function crearBoton(padre: Instance, nombre: string, texto: string, tamano: UDim2, colorFondo: Color3, orden: number?): TextButton
 	local b = Instance.new("TextButton")
 	b.Name = nombre
 	b.Size = tamano
-	b.BackgroundColor3 = colorFondo
-	b.TextColor3 = Color3.fromRGB(255, 246, 230)
+	b.BackgroundColor3 = apagar(colorFondo)
+	b.BackgroundTransparency = 0.12
+	b.TextColor3 = COLOR_TEXTO
 	b.Font = FUENTE_CUERPO
 	b.TextSize = 14
-	b.Text = texto
-	b.AutoButtonColor = true
+	b.Text = string.upper(texto)
+	b.AutoButtonColor = false
 	if orden then
 		b.LayoutOrder = orden
 	end
 	b.Parent = padre
-	redondear(b, 8)
+	redondear(b, 2)
+	local trazo = borde(b, COLOR_BORDE, 1, 0.5)
+
+	-- Todo en mayusculas, aunque la logica cambie el texto despues.
+	b:GetPropertyChangedSignal("Text"):Connect(function()
+		local mayus = string.upper(b.Text)
+		if b.Text ~= mayus then
+			b.Text = mayus
+		end
+	end)
+	-- La logica de menus pinta estados con colores vivos: se apagan al momento.
+	local pintando = false
+	b:GetPropertyChangedSignal("BackgroundColor3"):Connect(function()
+		if pintando then
+			return
+		end
+		pintando = true
+		b.BackgroundColor3 = apagar(b.BackgroundColor3, 0.35)
+		pintando = false
+	end)
+	-- Respuesta al pasar el raton o el puntero VR: el marco se enciende en arena.
+	b.MouseEnter:Connect(function()
+		trazo.Color = COLOR_ORO
+		trazo.Transparency = 0.05
+		b.BackgroundTransparency = 0.02
+	end)
+	b.MouseLeave:Connect(function()
+		trazo.Color = COLOR_BORDE
+		trazo.Transparency = 0.5
+		b.BackgroundTransparency = 0.12
+	end)
 	return b
 end
 
@@ -115,7 +184,7 @@ function InterfazDune.start(manos: any, opciones: { esRobloxVR: boolean, alCambi
 	panelEstado.Position = UDim2.fromOffset(14, 14)
 	panelEstado.Size = UDim2.fromOffset(355, 118)
 	panelEstado.BackgroundColor3 = COLOR_FONDO
-	panelEstado.BackgroundTransparency = 0.14
+	panelEstado.BackgroundTransparency = TRANSP_PANEL
 	panelEstado.Parent = gui
 	redondear(panelEstado, 10)
 	borde(panelEstado, COLOR_ORO, 1.3, 0.4)
@@ -137,8 +206,8 @@ function InterfazDune.start(manos: any, opciones: { esRobloxVR: boolean, alCambi
 	insigniaFaccion.AnchorPoint = Vector2.new(1, 0)
 	insigniaFaccion.Position = UDim2.new(1, -10, 0, 10)
 	insigniaFaccion.Size = UDim2.fromOffset(102, 22)
-	insigniaFaccion.BackgroundColor3 = Color3.fromRGB(64, 108, 82)
-	insigniaFaccion.Font = FUENTE_CUERPO
+	insigniaFaccion.BackgroundColor3 = apagar(Color3.fromRGB(64, 108, 82), 0.5)
+	insigniaFaccion.Font = FUENTE_TITULO
 	insigniaFaccion.TextSize = 12
 	insigniaFaccion.TextColor3 = Color3.new(1, 1, 1)
 	insigniaFaccion.Text = "ATREIDES"
@@ -210,7 +279,7 @@ function InterfazDune.start(manos: any, opciones: { esRobloxVR: boolean, alCambi
 	barraGusano.Position = UDim2.new(0.5, 0, 0, 14)
 	barraGusano.Size = UDim2.fromOffset(250, 32)
 	barraGusano.BackgroundColor3 = COLOR_FONDO
-	barraGusano.BackgroundTransparency = 0.16
+	barraGusano.BackgroundTransparency = TRANSP_PANEL
 	barraGusano.Visible = false
 	barraGusano.Parent = gui
 	redondear(barraGusano, 8)
@@ -218,7 +287,7 @@ function InterfazDune.start(manos: any, opciones: { esRobloxVR: boolean, alCambi
 
 	local rellenoGusano = Instance.new("Frame")
 	rellenoGusano.Size = UDim2.fromScale(0, 1)
-	rellenoGusano.BackgroundColor3 = Color3.fromRGB(224, 142, 46)
+	rellenoGusano.BackgroundColor3 = COLOR_OCRE
 	rellenoGusano.BorderSizePixel = 0
 	rellenoGusano.Parent = barraGusano
 	redondear(rellenoGusano, 8)
@@ -229,7 +298,7 @@ function InterfazDune.start(manos: any, opciones: { esRobloxVR: boolean, alCambi
 	etiquetaGusano.Font = FUENTE_CUERPO
 	etiquetaGusano.TextSize = 14
 	etiquetaGusano.TextColor3 = COLOR_TEXTO
-	etiquetaGusano.Text = "Ritmo en arena: 0%"
+	etiquetaGusano.Text = "RITMO EN LA ARENA  ·  0%"
 	etiquetaGusano.ZIndex = 2
 	etiquetaGusano.Parent = barraGusano
 
@@ -242,7 +311,7 @@ function InterfazDune.start(manos: any, opciones: { esRobloxVR: boolean, alCambi
 	cajaDialogo.Position = UDim2.new(0.5, 0, 1, -46)
 	cajaDialogo.Size = UDim2.fromOffset(560, 110)
 	cajaDialogo.BackgroundColor3 = COLOR_FONDO
-	cajaDialogo.BackgroundTransparency = 0.1
+	cajaDialogo.BackgroundTransparency = TRANSP_PANEL
 	cajaDialogo.Visible = false
 	cajaDialogo.Parent = gui
 	redondear(cajaDialogo, 12)
@@ -283,7 +352,7 @@ function InterfazDune.start(manos: any, opciones: { esRobloxVR: boolean, alCambi
 	ayudaControles.TextSize = 13
 	ayudaControles.TextColor3 = COLOR_SUBTEXTO
 	ayudaControles.TextXAlignment = Enum.TextXAlignment.Left
-	ayudaControles.Text = "   E: Coger armas/equipo   |   F: Hablar / Pilotar naves / Martilleador   |   Shift: Correr (cuidado con el gusano)   |   G: Guardar"
+	ayudaControles.Text = "   E  COGER   ·   F  HABLAR · PILOTAR · MARTILLEADOR   ·   SHIFT  CORRER (CUIDADO CON EL GUSANO)   ·   G  GUARDAR"
 	ayudaControles.Visible = not opciones.esRobloxVR
 	ayudaControles.Parent = gui
 	redondear(ayudaControles, 6)
@@ -327,7 +396,7 @@ function InterfazDune.start(manos: any, opciones: { esRobloxVR: boolean, alCambi
 		modal.Position = UDim2.fromScale(0.5, 0.52)
 		modal.Size = UDim2.fromOffset(ancho, alto)
 		modal.BackgroundColor3 = COLOR_FONDO
-		modal.BackgroundTransparency = 0.04
+		modal.BackgroundTransparency = 0.08
 		modal.Visible = false
 		modal.ZIndex = 20
 		modal.Parent = gui
@@ -384,7 +453,7 @@ function InterfazDune.start(manos: any, opciones: { esRobloxVR: boolean, alCambi
 	overlayInicio.Name = "SeleccionFaccionInicio"
 	overlayInicio.Size = UDim2.fromScale(1, 1)
 	overlayInicio.BackgroundColor3 = Color3.fromRGB(10, 8, 6)
-	overlayInicio.BackgroundTransparency = 0.22
+	overlayInicio.BackgroundTransparency = 0.12
 	overlayInicio.ZIndex = 40
 	overlayInicio.Visible = true
 	overlayInicio.Parent = gui
@@ -490,7 +559,7 @@ function InterfazDune.start(manos: any, opciones: { esRobloxVR: boolean, alCambi
 		btnElegir.AnchorPoint = Vector2.new(0.5, 1)
 		btnElegir.Position = UDim2.new(0.5, 0, 1, -14)
 		btnElegir.Font = FUENTE_CUERPO
-		btnElegir.TextSize = 13
+		btnElegir.TextSize = 11
 		btnElegir.ZIndex = 44
 		btnElegir.MouseButton1Click:Connect(function()
 			overlayInicio.Visible = false
@@ -652,7 +721,7 @@ function InterfazDune.start(manos: any, opciones: { esRobloxVR: boolean, alCambi
 				pin.AnchorPoint = Vector2.new(0.5, 0.5)
 				pin.Position = UDim2.fromScale(info.mapaX or 0.5, info.mapaY or 0.5)
 				pin.Size = UDim2.fromOffset(146, 36)
-				pin.BackgroundColor3 = esActual and Color3.fromRGB(218, 162, 68) or colorPin
+				pin.BackgroundColor3 = esActual and COLOR_ORO or colorPin
 				pin.TextColor3 = esActual and Color3.fromRGB(22, 16, 10) or Color3.fromRGB(255, 248, 236)
 				pin.Font = FUENTE_CUERPO
 				pin.TextSize = 13
@@ -1018,7 +1087,7 @@ function InterfazDune.start(manos: any, opciones: { esRobloxVR: boolean, alCambi
 
 		local activos = estadoActual.ojosIbad == true
 		btnOjosIbad.Text = activos and "Ojos de Ibad (Azul Melange): ACTIVADOS" or "Ojos de Ibad (Azul Melange): Desactivados"
-		btnOjosIbad.BackgroundColor3 = activos and Color3.fromRGB(44, 112, 168) or Color3.fromRGB(46, 52, 60)
+		btnOjosIbad.BackgroundColor3 = activos and Color3.fromRGB(52, 98, 140) or Color3.fromRGB(46, 52, 60)
 
 		local lista = Config.TrajesPorFaccion[faccionId] or Config.TrajesPorFaccion.Atreides
 		for idx, t in lista do
@@ -1120,7 +1189,7 @@ function InterfazDune.start(manos: any, opciones: { esRobloxVR: boolean, alCambi
 
 		local infoFaccion = Config.FaccionPorId[estado.faccion]
 		insigniaFaccion.Text = string.upper(estado.faccion or "Atreides")
-		insigniaFaccion.BackgroundColor3 = infoFaccion and infoFaccion.color or Color3.fromRGB(64, 108, 82)
+		insigniaFaccion.BackgroundColor3 = apagar(infoFaccion and infoFaccion.color or Color3.fromRGB(64, 108, 82), 0.5)
 
 		if estado.mision then
 			textoMision.Text = string.format(
@@ -1185,14 +1254,79 @@ function InterfazDune.start(manos: any, opciones: { esRobloxVR: boolean, alCambi
 		local fraccion = math.clamp(nivel / 100, 0, 1)
 		rellenoGusano.Size = UDim2.fromScale(fraccion, 1)
 		rellenoGusano.BackgroundColor3 = if nivel >= 70
-			then Color3.fromRGB(205, 68, 42)
-			else Color3.fromRGB(224, 148, 52)
-		etiquetaGusano.Text = "Ritmo en arena: " .. tostring(nivel) .. "%"
+			then Color3.fromRGB(150, 56, 38)
+			else COLOR_OCRE
+		etiquetaGusano.Text = "RITMO EN LA ARENA  ·  " .. tostring(nivel) .. "%"
 		if nivel >= 55 and manos and manos.modoVR and manos.esVR then
 			manos.vibrar("Left", 0.35, 0.08)
 			manos.vibrar("Right", 0.35, 0.08)
 		end
 	end)
+
+	-- =========================================================================
+	-- 10) ACABADO DUNE: escuadras en los paneles y escala segun pantalla / VR
+	-- =========================================================================
+	insigniaFaccion.TextSize = 10
+	insigniaFaccion.BackgroundTransparency = 0.25
+	borde(insigniaFaccion, COLOR_ORO, 1, 0.55)
+
+	for _, panel in { panelEstado, cajaDialogo, bannerVuelo, cajaInicio } do
+		esquinas(panel, 14)
+	end
+	for _, m in modales do
+		esquinas(m, 16)
+	end
+	for _, card in filaTarjetas:GetChildren() do
+		if card:IsA("Frame") then
+			esquinas(card, 10, COLOR_BORDE)
+		end
+	end
+	ayudaControles.BackgroundTransparency = 0.45
+	ayudaControles.TextSize = 12
+	ayudaControles.Size = UDim2.fromOffset(760, 26)
+
+	-- Cada bloque escala desde su propia esquina de anclaje: en pantallas pequenas
+	-- no se sale, y en Quest (panel VR de Roblox, a distancia fija de los ojos)
+	-- se agranda para que los botones sean faciles de apuntar con el mando.
+	local escalables: { GuiObject } = { panelEstado, barraSuperior, barraGusano, cajaDialogo, ayudaControles, bannerVuelo, cajaInicio }
+	for _, m in modales do
+		table.insert(escalables, m)
+	end
+	local escalas: { UIScale } = {}
+	for _, obj in escalables do
+		local s = Instance.new("UIScale")
+		s.Parent = obj
+		table.insert(escalas, s)
+	end
+	local function ajustarEscala()
+		local cam = workspace.CurrentCamera
+		if not cam then
+			return
+		end
+		local vp = cam.ViewportSize
+		local valor = math.min(vp.X / 1366, vp.Y / 768)
+		if opciones.esRobloxVR then
+			valor = math.max(valor, 1.15)
+		end
+		valor = math.clamp(valor, 0.62, 1.3)
+		for _, s in escalas do
+			s.Scale = valor
+		end
+	end
+	ajustarEscala()
+	local conexionCamara: RBXScriptConnection? = nil
+	local function vigilarCamara()
+		if conexionCamara then
+			conexionCamara:Disconnect()
+		end
+		local cam = workspace.CurrentCamera
+		if cam then
+			conexionCamara = cam:GetPropertyChangedSignal("ViewportSize"):Connect(ajustarEscala)
+		end
+		ajustarEscala()
+	end
+	vigilarCamara()
+	workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(vigilarCamara)
 
 	pedirEstadoRemote:FireServer()
 end
