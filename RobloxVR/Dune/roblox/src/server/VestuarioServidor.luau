@@ -40,6 +40,9 @@ local function soldarPieza(personaje: Model, padrePart: BasePart, nombre: string
 	p.Transparency = transparencia or 0
 	p.Anchored = false
 	p.CanCollide = false
+	-- Que las manos VR, el agarre y los raycasts no detecten capa, mochila, insignia ni ojos
+	p.CanQuery = false
+	p.CanTouch = false
 	p.Massless = true
 	p.CastShadow = false
 	p.CFrame = padrePart.CFrame * offsetCF
@@ -52,12 +55,59 @@ local function soldarPieza(personaje: Model, padrePart: BasePart, nombre: string
 	return p
 end
 
+-- Accesorios que se conservan (pelo, sombrero y cara). El resto (ropa en capas, espalda, cintura, hombros...) choca con capa y mochila.
+local TIPOS_ACCESORIO_CONSERVAR = {
+	[Enum.AccessoryType.Hair] = true,
+	[Enum.AccessoryType.Hat] = true,
+	[Enum.AccessoryType.Face] = true,
+	[Enum.AccessoryType.Eyebrow] = true,
+	[Enum.AccessoryType.Eyelash] = true,
+}
+
+local function esAccesorioDeCabeza(acc: Accessory): boolean
+	if TIPOS_ACCESORIO_CONSERVAR[acc.AccessoryType] then
+		return true
+	end
+	if acc.AccessoryType ~= Enum.AccessoryType.Unknown then
+		return false
+	end
+	-- Accesorios antiguos sin tipo: se decide por el punto donde se enganchan
+	local handle = acc:FindFirstChild("Handle")
+	local enganche = handle and handle:FindFirstChildWhichIsA("Attachment")
+	if not enganche then
+		return true
+	end
+	local n = enganche.Name
+	return n:find("Hair") ~= nil or n:find("Hat") ~= nil or n:find("Face") ~= nil
+end
+
+-- Quita la ropa 2D y los accesorios de cuerpo del avatar para que se vea el traje de faccion (pelo y cara se quedan).
+local function quitarRopaAvatar(personaje: Model)
+	for _, hijo in personaje:GetChildren() do
+		if hijo:IsA("Shirt") or hijo:IsA("Pants") or hijo:IsA("ShirtGraphic") then
+			hijo:Destroy()
+		elseif hijo:IsA("Accessory") and not esAccesorioDeCabeza(hijo) then
+			hijo:Destroy()
+		end
+	end
+end
+
+local avisados: { [Player]: boolean } = {}
+
 function VestuarioServidor.aplicarTraje(jugador: Player)
 	if not guardadoRef then
 		return
 	end
 	local personaje = jugador.Character
 	if not personaje then
+		return
+	end
+	local humanoid = personaje:FindFirstChildOfClass("Humanoid")
+	if not humanoid then
+		if not avisados[jugador] then
+			avisados[jugador] = true
+			warn("[Dune] Vestuario: el personaje de " .. jugador.Name .. " aun no tiene Humanoid; se reintenta al cargar la apariencia.")
+		end
 		return
 	end
 
@@ -69,6 +119,7 @@ function VestuarioServidor.aplicarTraje(jugador: Player)
 	estado.trajeId = traje.id
 
 	limpiarAccesoriosTraje(personaje)
+	quitarRopaAvatar(personaje)
 
 	-- Aplicar paleta de colores del traje a torso, brazos y piernas (respetando cabeza y pelo del avatar)
 	local bodyColors = personaje:FindFirstChildOfClass("BodyColors")
@@ -80,51 +131,54 @@ function VestuarioServidor.aplicarTraje(jugador: Player)
 		bodyColors.RightLegColor3 = traje.piernas
 	end
 
-	local upperTorso = (personaje:FindFirstChild("UpperTorso") or personaje:FindFirstChild("Torso")) :: BasePart?
+	-- R15 usa UpperTorso; R6 solo tiene Torso. Las medidas salen del tamano real de la pieza, asi vale para cualquier escala.
+	local esR6 = humanoid.RigType == Enum.HumanoidRigType.R6
+	local upperTorso = (if esR6 then personaje:FindFirstChild("Torso") else personaje:FindFirstChild("UpperTorso")) :: BasePart?
 	if upperTorso then
-		-- Capa del desierto acorde al traje de faccion
-		soldarPieza(
-			personaje,
-			upperTorso,
-			"CapaDuneJugador",
-			Vector3.new(1.65, 2.85, 0.08),
-			CFrame.new(0, -0.85, 0.62) * CFrame.Angles(math.rad(7), 0, 0),
-			traje.capa,
-			Enum.Material.Fabric
-		)
-		-- Mochila recicladora del destiltraje / unidad tactica en la espalda
+		local escala = upperTorso.Size.X / 2
+		local zEspalda = upperTorso.Size.Z / 2
+		local grosorMochila = 0.34 * escala
+		-- Mochila recicladora del destiltraje pegada a la espalda
 		soldarPieza(
 			personaje,
 			upperTorso,
 			"MochilaDestiltraje",
-			Vector3.new(0.95, 1.25, 0.34),
-			CFrame.new(0, 0.05, 0.68),
+			Vector3.new(0.95, 1.25, 0.34) * escala,
+			CFrame.new(0, 0.05 * escala, zEspalda + grosorMochila / 2),
 			traje.piernas,
 			Enum.Material.Metal
 		)
-		-- Insignia metalica de faccion en el pecho
+		-- Capa por detras de la mochila, mas corta para no atravesar piernas ni el asiento del ornitoptero
+		soldarPieza(
+			personaje,
+			upperTorso,
+			"CapaDuneJugador",
+			Vector3.new(1.55 * escala, 2.2 * escala, 0.06),
+			CFrame.new(0, -0.55 * escala, zEspalda + grosorMochila + 0.05) * CFrame.Angles(math.rad(5), 0, 0),
+			traje.capa,
+			Enum.Material.Fabric
+		)
+		-- Insignia metalica de faccion apoyada en el pecho
 		soldarPieza(
 			personaje,
 			upperTorso,
 			"InsigniaPechoDune",
-			Vector3.new(0.38, 0.38, 0.08),
-			CFrame.new(0.28, 0.28, -0.56),
+			Vector3.new(0.38, 0.38, 0.08) * escala,
+			CFrame.new(0.28 * escala, 0.28 * escala, -(zEspalda + 0.05)),
 			traje.acento,
 			Enum.Material.Metal
 		)
 	end
 
-	-- Ojos de Ibad (azul melange sutil en la mirada, fiel a los Fremen y a Paul Muad'Dib)
+	-- Ojos de Ibad (azul melange sutil en la mirada, fiel a los Fremen y a Paul Muad'Dib). Solo Neon, sin luz: en Quest 3 cada luz cuesta.
 	local head = personaje:FindFirstChild("Head") :: BasePart?
 	if head and estado.ojosIbad == true then
 		local azulIbad = Color3.fromRGB(64, 178, 255)
-		local izq = soldarPieza(personaje, head, "OjoIbadIzq", Vector3.new(0.14, 0.1, 0.06), CFrame.new(-0.22, 0.12, -0.58), azulIbad, Enum.Material.Neon, 0.12)
-		soldarPieza(personaje, head, "OjoIbadDer", Vector3.new(0.14, 0.1, 0.06), CFrame.new(0.22, 0.12, -0.58), azulIbad, Enum.Material.Neon, 0.12)
-		local luz = Instance.new("PointLight")
-		luz.Color = azulIbad
-		luz.Brightness = 0.55
-		luz.Range = 5
-		luz.Parent = izq
+		local escalaCara = head.Size.X / 1.2
+		local zCara = -(head.Size.Z / 2 + 0.03)
+		local tamOjo = Vector3.new(0.14 * escalaCara, 0.1 * escalaCara, 0.06)
+		soldarPieza(personaje, head, "OjoIbadIzq", tamOjo, CFrame.new(-0.22 * escalaCara, 0.12 * escalaCara, zCara), azulIbad, Enum.Material.Neon, 0.25)
+		soldarPieza(personaje, head, "OjoIbadDer", tamOjo, CFrame.new(0.22 * escalaCara, 0.12 * escalaCara, zCara), azulIbad, Enum.Material.Neon, 0.25)
 	end
 end
 
@@ -159,18 +213,29 @@ function VestuarioServidor.start(remotes: Folder, guardado: any)
 		end
 	end)
 
-	local function conectarJugador(jugador: Player)
-		jugador.CharacterAdded:Connect(function()
-			task.delay(0.4, function()
-				VestuarioServidor.aplicarTraje(jugador)
-			end)
-		end)
-		if jugador.Character then
-			task.delay(0.4, function()
-				VestuarioServidor.aplicarTraje(jugador)
-			end)
+	-- Aplica el traje solo si el personaje sigue siendo el mismo (evita vestir un personaje ya destruido)
+	local function aplicarSiSigue(jugador: Player, personaje: Model)
+		if jugador.Character == personaje and personaje.Parent then
+			VestuarioServidor.aplicarTraje(jugador)
 		end
 	end
+
+	local function conectarJugador(jugador: Player)
+		jugador.CharacterAdded:Connect(function(personaje)
+			task.delay(0.4, aplicarSiSigue, jugador, personaje)
+		end)
+		-- La descripcion del avatar puede llegar despues y sobrescribir el traje: se vuelve a aplicar al terminar de cargar
+		jugador.CharacterAppearanceLoaded:Connect(function(personaje)
+			aplicarSiSigue(jugador, personaje)
+		end)
+		if jugador.Character then
+			task.delay(0.4, aplicarSiSigue, jugador, jugador.Character)
+		end
+	end
+
+	Players.PlayerRemoving:Connect(function(jugador)
+		avisados[jugador] = nil
+	end)
 
 	Players.PlayerAdded:Connect(conectarJugador)
 	for _, j in Players:GetPlayers() do
