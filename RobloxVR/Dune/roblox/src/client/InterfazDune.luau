@@ -8,6 +8,7 @@ local PreciosRobux = require(Shared:WaitForChild("PreciosRobux"))
 local Remotes = Shared:WaitForChild("Remotes")
 local Vistas3D = require(script.Parent:WaitForChild("Vistas3D"))
 local TemblorGusano = require(script.Parent:WaitForChild("TemblorGusano"))
+local TormentaCliente = require(script.Parent:WaitForChild("TormentaCliente"))
 
 local InterfazDune = {}
 
@@ -1331,6 +1332,8 @@ function InterfazDune.start(manos: any, opciones: { esRobloxVR: boolean, alCambi
 
 	-- Temblor del suelo al acercarse el gusano (camara en PC, solo mandos en VR)
 	TemblorGusano.start(manos)
+	-- Tormenta de Coriolis (la decide el servidor; aqui solo se pinta)
+	TormentaCliente.start()
 
 	pedirEstadoRemote:FireServer()
 end
