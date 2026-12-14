@@ -6,6 +6,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Shared = ReplicatedStorage:WaitForChild("Dune")
 local Config = require(Shared:WaitForChild("Config"))
 local ArrakisNaves = require(script.Parent:WaitForChild("ArrakisNaves"))
+local TerrenoRocas = require(script.Parent:WaitForChild("TerrenoRocas"))
 
 local ArrakisAsentamientos = {}
 
@@ -450,26 +451,26 @@ function ArrakisAsentamientos.construirSietch(carpeta: Instance, centro: Vector3
 	grupo.Name = "SietchTabr"
 	grupo.Parent = carpeta
 
-	-- Macizo de ARENISCA (nunca Rock, para evitar musgo verde!)
-	Terrain:FillBall(centro + Vector3.new(0, 16, 0), 44, Enum.Material.Sandstone)
-	Terrain:FillBall(centro + Vector3.new(-18, 12, 14), 28, Enum.Material.Sandstone)
-	Terrain:FillBall(centro + Vector3.new(18, 12, 12), 28, Enum.Material.Sandstone)
+	-- Macizo de roca con estratos y acantilados (terreno de verdad, con ruido; nada de bolas lisas)
+	TerrenoRocas.macizo(centro + Vector3.new(0, -2, 0), 46, 42, 42, "meseta", 21)
+	TerrenoRocas.macizo(centro + Vector3.new(-26, -2, 18), 30, 24, 30, "domo", 22, 25)
+	TerrenoRocas.macizo(centro + Vector3.new(26, -2, 16), 28, 24, 28, "domo", 23, -20)
 
-	for z = -50, -12, 6 do
-		Terrain:FillBall(centro + Vector3.new(0, 8, z), 9.8, Enum.Material.Air)
-	end
-	for _, c in {
+	-- Cueva tallada en la roca: pasillo de entrada irregular y salas
+	TerrenoRocas.tallarTunel(centro + Vector3.new(0, 8, -54), centro + Vector3.new(0, 8, -12), 9.8, 24)
+	for i, c in {
 		{ 0, 10, -2, 16 },
 		{ -11, 9, 4, 15 },
 		{ 11, 9, 4, 15 },
 		{ 0, 10, 13, 16 },
 		{ 12, 8, -2, 11 },
 	} do
-		Terrain:FillBall(centro + Vector3.new(c[1], c[2], c[3]), c[4], Enum.Material.Air)
+		TerrenoRocas.tallarSala(centro + Vector3.new(c[1], c[2], c[3]), c[4], 30 + i)
 	end
 
-	nuevaForma("SueloPasilloSietch", Vector3.new(16, 0.6, 38), centro + Vector3.new(0, 0.3, -27), PIEDRA_OSCURA, Enum.Material.Slate, Enum.PartType.Block, grupo)
-	nuevaForma("SueloSalaComun", Vector3.new(40, 0.6, 34), centro + Vector3.new(0, 0.3, 6), PIEDRA_OSCURA, Enum.Material.Slate, Enum.PartType.Block, grupo)
+	-- Suelo de la cueva de terreno (losas de piedra), plano para andar comodo en VR
+	TerrenoRocas.suelo(centro + Vector3.new(0, 0, -29), 16, 44, centro.Y + 0.6, Enum.Material.Slate)
+	TerrenoRocas.suelo(centro + Vector3.new(0, 0, 6), 40, 34, centro.Y + 0.6, Enum.Material.Slate)
 
 	-- Portico brutalista excavado en la roca
 	nuevaCuna("PilonSietchIzq", Vector3.new(4, 14, 6), CFrame.new(centro + Vector3.new(-9, 7, -40)) * CFrame.Angles(0, math.rad(180), 0), HORMIGON_ARENA, Enum.Material.Limestone, grupo)
@@ -516,17 +517,20 @@ function ArrakisAsentamientos.construirCanones(carpeta: Instance, centro: Vector
 	grupo.Name = "Canyones"
 	grupo.Parent = carpeta
 
-	for i = -3, 3 do
-		local radioNorte = 22 + (math.abs(i) % 3) * 2
-		local radioSur = 21 + ((math.abs(i) + 1) % 3) * 2
-		Terrain:FillBall(centro + Vector3.new(i * 20, radioNorte * 0.55, -28), radioNorte, Enum.Material.Sandstone)
-		Terrain:FillBall(centro + Vector3.new(i * 20 + 6, radioSur * 0.52, 28), radioSur, Enum.Material.Sandstone)
-	end
-	for x = -74, 74, 8 do
-		Terrain:FillBall(centro + Vector3.new(x, 7.5, 0), 11.5, Enum.Material.Air)
-	end
+	-- Paredes de la Muralla Escudo: dos mesetas alargadas con acantilados y estratos (terreno de verdad)
+	TerrenoRocas.macizo(centro + Vector3.new(0, -2, -36), 84, 22, 38, "meseta", 41, 4)
+	TerrenoRocas.macizo(centro + Vector3.new(6, -2, 36), 84, 21, 36, "meseta", 42, -3)
+	-- Agujas sueltas a la entrada de la garganta
+	TerrenoRocas.macizo(centro + Vector3.new(-86, -2, -16), 8, 7, 28, "aguja", 43)
+	TerrenoRocas.macizo(centro + Vector3.new(90, -2, 18), 7, 8, 24, "aguja", 44)
 
-	nuevaForma("PasoCanones", Vector3.new(146, 0.5, 15), centro + Vector3.new(0, 0.25, 0), HORMIGON_ARENA, Enum.Material.Limestone, Enum.PartType.Block, grupo)
+	-- Garganta tallada con ruido entre las dos paredes
+	TerrenoRocas.tallarTunel(centro + Vector3.new(-80, 7.5, 0), centro + Vector3.new(80, 7.5, 0), 11.5, 45)
+	-- Suelo de arena compacta del paso, plano para andar
+	-- Hueco limpio en la pared norte para el puesto de vigilancia (que la roca no lo atraviese)
+	Terrain:FillBlock(CFrame.new(centro + Vector3.new(-22, 9, -10)), Vector3.new(22, 18, 20), Enum.Material.Air)
+	TerrenoRocas.suelo(centro, 160, 15, centro.Y + 0.5, Enum.Material.Sand)
+	TerrenoRocas.suelo(centro + Vector3.new(-22, 0, -10), 22, 20, centro.Y + 0.5, Enum.Material.Sand)
 	local puesto = crearEdificioBrutalistaInterior(grupo, "PuestoMurallaEscudo", CFrame.new(centro + Vector3.new(-22, 0.5, -10)), 14, 9, 12, HORMIGON_ARENA, Enum.Material.Limestone, PIEDRA_OSCURA, LUZ_CALIDA)
 	nuevaForma("ConsolaVigilia", Vector3.new(5, 2.2, 2), centro + Vector3.new(-22, 1.6, -13.5), OSCURO, Enum.Material.Metal, Enum.PartType.Block, puesto)
 

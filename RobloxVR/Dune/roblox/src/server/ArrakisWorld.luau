@@ -7,6 +7,7 @@ local Terrain = workspace.Terrain
 local Shared = ReplicatedStorage:WaitForChild("Dune")
 local Config = require(Shared:WaitForChild("Config"))
 local ArrakisAsentamientos = require(script.Parent:WaitForChild("ArrakisAsentamientos"))
+local TerrenoRocas = require(script.Parent:WaitForChild("TerrenoRocas"))
 
 local ArrakisWorld = {}
 
@@ -98,10 +99,10 @@ local function esculpirTerrenoDesierto()
 						local wy = MIN_Y + (iy - 0.5) * PASO
 						local diff = h - wy
 						if diff >= PASO * 0.5 then
-							colM[iy][iz] = if esRoca and wy > 22 then Enum.Material.Sandstone else Enum.Material.Sand
+							colM[iy][iz] = if esRoca and wy > 22 then TerrenoRocas.materialEstrato(wx, wy, wz) else Enum.Material.Sand
 							colO[iy][iz] = 1
 						elseif diff > -PASO * 0.5 then
-							colM[iy][iz] = if esRoca and wy > 22 then Enum.Material.Sandstone else Enum.Material.Sand
+							colM[iy][iz] = if esRoca and wy > 22 then TerrenoRocas.materialEstrato(wx, wy, wz) else Enum.Material.Sand
 							colO[iy][iz] = math.clamp((diff + PASO * 0.5) / PASO, 0.05, 1)
 						end
 					end
@@ -156,7 +157,8 @@ local function construirMarDeDunas(carpeta: Instance, centro: Vector3)
 
 	-- Afloramiento rocoso seguro en el borde del erg con martilleadores y ganchos de montador
 	local roca = centro + Vector3.new(-95, 0, -85)
-	Terrain:FillBall(roca + Vector3.new(0, -6, 0), 18, Enum.Material.Sandstone)
+	TerrenoRocas.macizo(roca + Vector3.new(0, -2, 0), 20, 15, 13, "domo", 51, 30)
+	TerrenoRocas.macizo(roca + Vector3.new(14, -2, -10), 6, 5, 18, "aguja", 52)
 	local yRoca = alturaTerrenoEn(roca.X, roca.Z)
 	ArrakisAsentamientos.crearMesaSuministros(grupo, "PuestoMartilleadorDunas", Vector3.new(roca.X, yRoca, roca.Z), {
 		"Martilleador",
@@ -184,15 +186,9 @@ local function construirBalizasRuta(carpeta: Instance)
 	}
 	for idx, pos in rutas do
 		local y = alturaTerrenoEn(pos.X, pos.Z)
-		local monolito = Instance.new("WedgePart")
-		monolito.Name = "HitoMonolito" .. idx
-		monolito.Size = Vector3.new(2.8, 11, 3.8)
-		monolito.CFrame = CFrame.new(pos.X, y + 5.2, pos.Z) * CFrame.Angles(0, math.rad(idx * 37), 0)
-		monolito.Color = Color3.fromRGB(142, 118, 88)
-		monolito.Material = Enum.Material.Limestone
-		monolito.Anchored = true
-		monolito.Parent = grupo
-		ArrakisAsentamientos.crearLuz(grupo, "LuzHito" .. idx, Vector3.new(pos.X, y + 11.2, pos.Z), LUZ_CALIDA, 1.3, 34)
+		-- Hito de roca natural (aguja de terreno con estratos), visible de lejos para orientarse
+		TerrenoRocas.macizo(Vector3.new(pos.X, y - 2, pos.Z), 5.5, 4.5, 17, "aguja", 60 + idx, idx * 37)
+		ArrakisAsentamientos.crearLuz(grupo, "LuzHito" .. idx, Vector3.new(pos.X + 7, y + 2, pos.Z), LUZ_CALIDA, 1.3, 34)
 	end
 end
 
@@ -302,6 +298,7 @@ function ArrakisWorld.build()
 		Terrain.Decoration = false
 		Terrain:SetMaterialColor(Enum.Material.Sand, Color3.fromRGB(204, 158, 98))
 		Terrain:SetMaterialColor(Enum.Material.Sandstone, Color3.fromRGB(148, 108, 70))
+		Terrain:SetMaterialColor(Enum.Material.Slate, Color3.fromRGB(128, 96, 66)) -- estratos de roca calidos
 		Terrain:SetMaterialColor(Enum.Material.Basalt, Color3.fromRGB(48, 44, 42))
 		Terrain.WaterColor = Color3.fromRGB(42, 132, 156)
 		Terrain.WaterTransparency = 0.22
