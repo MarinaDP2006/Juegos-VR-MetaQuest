@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Dune")
 local Config = require(Shared:WaitForChild("Config"))
+local TrajeDune = require(script.Parent:WaitForChild("TrajeDune"))
 
 local VestuarioServidor = {}
 
@@ -23,6 +24,7 @@ local function buscarTraje(faccionId: string, trajeId: string?): any
 end
 
 local function limpiarAccesoriosTraje(personaje: Model)
+	TrajeDune.quitar(personaje)
 	for _, nombre in { "CapaDuneJugador", "MochilaDestiltraje", "InsigniaPechoDune", "OjoIbadIzq", "OjoIbadDer" } do
 		local viejo = personaje:FindFirstChild(nombre)
 		if viejo then
@@ -135,39 +137,14 @@ function VestuarioServidor.aplicarTraje(jugador: Player)
 	local esR6 = humanoid.RigType == Enum.HumanoidRigType.R6
 	local upperTorso = (if esR6 then personaje:FindFirstChild("Torso") else personaje:FindFirstChild("UpperTorso")) :: BasePart?
 	if upperTorso then
-		local escala = upperTorso.Size.X / 2
-		local zEspalda = upperTorso.Size.Z / 2
-		local grosorMochila = 0.34 * escala
-		-- Mochila recicladora del destiltraje pegada a la espalda
-		soldarPieza(
-			personaje,
-			upperTorso,
-			"MochilaDestiltraje",
-			Vector3.new(0.95, 1.25, 0.34) * escala,
-			CFrame.new(0, 0.05 * escala, zEspalda + grosorMochila / 2),
-			traje.piernas,
-			Enum.Material.Metal
-		)
-		-- Capa por detras de la mochila, mas corta para no atravesar piernas ni el asiento del ornitoptero
-		soldarPieza(
-			personaje,
-			upperTorso,
-			"CapaDuneJugador",
-			Vector3.new(1.55 * escala, 2.2 * escala, 0.06),
-			CFrame.new(0, -0.55 * escala, zEspalda + grosorMochila + 0.05) * CFrame.Angles(math.rad(5), 0, 0),
-			traje.capa,
-			Enum.Material.Fabric
-		)
-		-- Insignia metalica de faccion apoyada en el pecho
-		soldarPieza(
-			personaje,
-			upperTorso,
-			"InsigniaPechoDune",
-			Vector3.new(0.38, 0.38, 0.08) * escala,
-			CFrame.new(0.28 * escala, 0.28 * escala, -(zEspalda + 0.05)),
-			traje.acento,
-			Enum.Material.Metal
-		)
+		-- Traje redondeado hecho con codigo (destiltraje, armaduras), igual para jugador y NPC
+		local cabezaTraje = personaje:FindFirstChild("Head") :: BasePart?
+		TrajeDune.vestir(personaje, upperTorso, cabezaTraje, estado.faccion, {
+			torso = traje.torso,
+			piernas = traje.piernas,
+			capa = traje.capa,
+			acento = traje.acento,
+		}, estado.faccion == "Fremen")
 	end
 
 	-- Ojos de Ibad (azul melange sutil en la mirada, fiel a los Fremen y a Paul Muad'Dib). Solo Neon, sin luz: en Quest 3 cada luz cuesta.

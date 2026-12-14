@@ -5,6 +5,7 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Dune")
 local Config = require(Shared:WaitForChild("Config"))
+local TrajeDune = require(script.Parent:WaitForChild("TrajeDune"))
 
 local NPCServidor = {}
 
@@ -243,25 +244,13 @@ end
 local function vestirDetallesDune(modelo: Model, def: DefinicionNPC)
 	local torso = (modelo:FindFirstChild("UpperTorso") or modelo:FindFirstChild("Torso")) :: BasePart?
 	if torso then
-		local escala = torso.Size.X / 2
-		local zEspalda = torso.Size.Z / 2
-
-		local capa = Instance.new("Part")
-		capa.Name = "CapaDune"
-		capa.Size = Vector3.new(1.55 * escala, 2.2 * escala, 0.06)
-		capa.Color = def.colorCapa
-		capa.Material = Enum.Material.Fabric
-		capa.CastShadow = true
-		capa.CFrame = torso.CFrame * CFrame.new(0, -0.55 * escala, zEspalda + 0.08) * CFrame.Angles(math.rad(5), 0, 0)
-		soldarANPC(capa, torso, modelo)
-
-		local insignia = Instance.new("Part")
-		insignia.Name = "InsigniaFaccion"
-		insignia.Size = Vector3.new(0.36, 0.36, 0.08) * escala
-		insignia.Color = def.colorAcento
-		insignia.Material = Enum.Material.Metal
-		insignia.CFrame = torso.CFrame * CFrame.new(0.28 * escala, 0.25 * escala, -(zEspalda + 0.05))
-		soldarANPC(insignia, torso, modelo)
+		-- Mismo traje redondeado que el jugador (destiltraje o armadura). Sin capucha para que se reconozca su cara y pelo.
+		TrajeDune.vestir(modelo, torso, modelo:FindFirstChild("Head") :: BasePart?, def.faccion, {
+			torso = def.colorTorso,
+			piernas = def.colorPiernas,
+			capa = def.colorCapa,
+			acento = def.colorAcento,
+		}, false)
 	end
 
 	local cabeza = modelo:FindFirstChild("Head") :: BasePart?
