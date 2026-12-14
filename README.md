@@ -1,4 +1,4 @@
-# 🎮 Juegos VR — Meta Quest 3
+# 🎮 Juegos Vr-Normal Experience
 
 > Tres mundos, una comunidad. **Marvel · Dune · Cómo entrenar a tu dragón**
 > Juego de historia para **1 jugador**, +16, en Roblox normal y VR con Meta Quest 3.
