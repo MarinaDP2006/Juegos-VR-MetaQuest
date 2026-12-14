@@ -635,14 +635,18 @@ function ArrakisAsentamientos.construirRefugios(carpeta: Instance, centro: Vecto
 	for i = 1, 4 do
 		local x = (i - 2.5) * 14
 		local base = centro + Vector3.new(x, 0.6, -2)
-		nuevaForma("RefugioParedIzq" .. i, Vector3.new(0.45, 5.2, 8.6), base + Vector3.new(-4.3, 2.6, 0), TELA_REFUGIO, Enum.Material.Fabric, Enum.PartType.Block, grupo)
-		nuevaForma("RefugioParedDer" .. i, Vector3.new(0.45, 5.2, 8.6), base + Vector3.new(4.3, 2.6, 0), TELA_REFUGIO, Enum.Material.Fabric, Enum.PartType.Block, grupo)
-		nuevaForma("RefugioFondo" .. i, Vector3.new(9.1, 5.2, 0.45), base + Vector3.new(0, 2.6, -4.2), TELA_REFUGIO, Enum.Material.Fabric, Enum.PartType.Block, grupo)
-		-- Techo a dos aguas con cunas para silueta realista de tienda de desierto
-		nuevaCuna("TechoIzq" .. i, Vector3.new(9.6, 2.2, 5.0), CFrame.new(base + Vector3.new(-2.4, 6.2, 0)) * CFrame.Angles(0, math.rad(-90), 0), Color3.fromRGB(98, 72, 48), Enum.Material.Fabric, grupo)
-		nuevaCuna("TechoDer" .. i, Vector3.new(9.6, 2.2, 5.0), CFrame.new(base + Vector3.new(2.4, 6.2, 0)) * CFrame.Angles(0, math.rad(90), 0), Color3.fromRGB(98, 72, 48), Enum.Material.Fabric, grupo)
+		-- Tienda de arco de lona (forma redonda de tunel, entrada abierta), hecha con tiras curvadas
+		local radioTienda = 4.6
+		local cuerda = 2 * radioTienda * math.sin(math.rad(15)) + 0.25
+		for k = 0, 6 do
+			local ang = math.rad(k * 30)
+			local pos = base + Vector3.new(math.cos(ang) * radioTienda, math.sin(ang) * radioTienda, 0)
+			nuevaForma("RefugioLona" .. i .. "_" .. k, Vector3.new(0.3, cuerda, 8.6), pos, if k % 2 == 0 then TELA_REFUGIO else Color3.fromRGB(98, 72, 48), Enum.Material.Fabric, Enum.PartType.Block, grupo, CFrame.Angles(0, 0, ang))
+		end
+		-- Fondo en semicirculo (disco medio enterrado)
+		nuevaForma("RefugioFondo" .. i, Vector3.new(0.3, radioTienda * 2.1, radioTienda * 2.1), base + Vector3.new(0, 0, -4.3), TELA_REFUGIO, Enum.Material.Fabric, Enum.PartType.Cylinder, grupo, CFrame.Angles(0, math.rad(90), 0))
 		nuevaForma("Colchoneta" .. i, Vector3.new(2.8, 0.25, 5.6), base + Vector3.new(-1.8, 0.15, -0.5), Color3.fromRGB(132, 98, 66), Enum.Material.Fabric, Enum.PartType.Block, grupo)
-		ArrakisAsentamientos.crearLuz(grupo, "LuzRefugio" .. i, base + Vector3.new(0, 4.6, -2), LUZ_CALIDA, 1.3, 22)
+		ArrakisAsentamientos.crearLuz(grupo, "LuzRefugio" .. i, base + Vector3.new(0, 3.4, -2), LUZ_CALIDA, 1.3, 22)
 	end
 
 	ArrakisAsentamientos.crearMesaSuministros(grupo, "MesaRefugios", centro + Vector3.new(0, 0.6, 10), {
