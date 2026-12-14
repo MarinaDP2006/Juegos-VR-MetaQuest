@@ -885,6 +885,7 @@ end
 
 local ManosRobot = require(script:WaitForChild("ManosRobot"))
 local InterfazDune = require(script:WaitForChild("InterfazDune"))
+local AmbienteCliente = require(script:WaitForChild("AmbienteCliente"))
 
 local manos = ManosRobot.new()
 local modoVR = false
@@ -898,6 +899,7 @@ local function aplicarModoVista(activarVR: boolean)
 	modoVR = activarVR
 	player:SetAttribute("ModoVR", activarVR)
 	manos:setModoVR(activarVR)
+	AmbienteCliente.setModoVR(activarVR)
 
 	if activarVR then
 		player.CameraMinZoomDistance = 0.5
@@ -913,6 +915,7 @@ local function aplicarModoVista(activarVR: boolean)
 	end
 end
 
+AmbienteCliente.start(false)
 aplicarModoVista(false)
 InterfazDune.start(manos, {
 	esRobloxVR = VRService.VREnabled,
@@ -1043,60 +1046,129 @@ local Vistas3D = require(script.Parent:WaitForChild("Vistas3D"))
 
 local InterfazDune = {}
 
--- Tipografias cinematograficas (estilo Dune)
+-- Estetica Dune (Villeneuve): negro calido, arena, ocre y bronce; letras finas
+-- en mayusculas, marcos de 1 px con esquinas en escuadra y transparencias suaves.
 local FUENTE_TITULO = Enum.Font.Michroma
-local FUENTE_CUERPO = Enum.Font.Jura
+local FUENTE_CUERPO = Enum.Font.Gotham
 
-local COLOR_FONDO = Color3.fromRGB(20, 16, 12)
-local COLOR_TARJETA = Color3.fromRGB(32, 26, 20)
-local COLOR_BORDE = Color3.fromRGB(168, 126, 72)
-local COLOR_ORO = Color3.fromRGB(242, 208, 146)
-local COLOR_TEXTO = Color3.fromRGB(244, 236, 222)
-local COLOR_SUBTEXTO = Color3.fromRGB(198, 184, 160)
+local COLOR_FONDO = Color3.fromRGB(13, 11, 9)
+local COLOR_TARJETA = Color3.fromRGB(24, 20, 16)
+local COLOR_BORDE = Color3.fromRGB(138, 104, 66) -- bronce
+local COLOR_ORO = Color3.fromRGB(212, 184, 140) -- arena clara
+local COLOR_OCRE = Color3.fromRGB(168, 108, 52)
+local COLOR_TEXTO = Color3.fromRGB(230, 220, 202)
+local COLOR_SUBTEXTO = Color3.fromRGB(160, 146, 124)
+local TRANSP_PANEL = 0.2
 
 local COLOR_FACCION_MAPA = {
-	Atreides = Color3.fromRGB(72, 132, 94),
-	Fremen = Color3.fromRGB(214, 158, 76),
-	Harkonnen = Color3.fromRGB(178, 74, 58),
-	Neutral = Color3.fromRGB(146, 122, 88),
+	Atreides = Color3.fromRGB(70, 98, 80),
+	Fremen = Color3.fromRGB(150, 110, 62),
+	Harkonnen = Color3.fromRGB(112, 54, 44),
+	Neutral = Color3.fromRGB(96, 84, 66),
 }
 
-local function redondear(inst: Instance, radio: number)
+-- Apaga los colores vivos hacia la paleta del desierto.
+local function apagar(c: Color3, cuanto: number?): Color3
+	return c:Lerp(COLOR_FONDO, cuanto or 0.55)
+end
+
+-- Esquinas casi rectas: el estilo Dune evita el redondeo de Roblox por defecto.
+local function redondear(inst: Instance, _radio: number)
 	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, radio)
+	c.CornerRadius = UDim.new(0, 2)
 	c.Parent = inst
 end
 
 local function borde(inst: Instance, color: Color3?, grosor: number?, transp: number?)
 	local s = Instance.new("UIStroke")
 	s.Color = color or COLOR_BORDE
-	s.Thickness = grosor or 1.2
-	s.Transparency = transp or 0.38
+	s.Thickness = math.min(grosor or 1, 1.4)
+	s.Transparency = math.max(transp or 0.5, 0.3)
+	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	s.Parent = inst
+	return s
 end
 
 local function degradado(inst: Instance, arriba: Color3, abajo: Color3)
 	local g = Instance.new("UIGradient")
 	g.Rotation = 90
-	g.Color = ColorSequence.new(arriba, abajo)
+	g.Color = ColorSequence.new(apagar(arriba, 0.4), apagar(abajo, 0.4))
+	g.Transparency = NumberSequence.new(0, 0.12)
 	g.Parent = inst
+end
+
+-- Escuadras finas en las cuatro esquinas (marco tipo HUD de la pelicula).
+local function esquinas(inst: GuiObject, largo: number?, color: Color3?)
+	local l = largo or 12
+	local col = color or COLOR_ORO
+	local z = inst.ZIndex + 2
+	for _, e in {
+		{ Vector2.new(0, 0), UDim2.fromScale(0, 0) },
+		{ Vector2.new(1, 0), UDim2.fromScale(1, 0) },
+		{ Vector2.new(0, 1), UDim2.fromScale(0, 1) },
+		{ Vector2.new(1, 1), UDim2.fromScale(1, 1) },
+	} do
+		for _, horizontal in { true, false } do
+			local f = Instance.new("Frame")
+			f.Name = "Escuadra"
+			f.AnchorPoint = e[1]
+			f.Position = e[2]
+			f.Size = if horizontal then UDim2.fromOffset(l, 2) else UDim2.fromOffset(2, l)
+			f.BackgroundColor3 = col
+			f.BackgroundTransparency = 0.15
+			f.BorderSizePixel = 0
+			f.ZIndex = z
+			f.Parent = inst
+		end
+	end
 end
 
 local function crearBoton(padre: Instance, nombre: string, texto: string, tamano: UDim2, colorFondo: Color3, orden: number?): TextButton
 	local b = Instance.new("TextButton")
 	b.Name = nombre
 	b.Size = tamano
-	b.BackgroundColor3 = colorFondo
-	b.TextColor3 = Color3.fromRGB(255, 246, 230)
+	b.BackgroundColor3 = apagar(colorFondo)
+	b.BackgroundTransparency = 0.12
+	b.TextColor3 = COLOR_TEXTO
 	b.Font = FUENTE_CUERPO
 	b.TextSize = 14
-	b.Text = texto
-	b.AutoButtonColor = true
+	b.Text = string.upper(texto)
+	b.AutoButtonColor = false
 	if orden then
 		b.LayoutOrder = orden
 	end
 	b.Parent = padre
-	redondear(b, 8)
+	redondear(b, 2)
+	local trazo = borde(b, COLOR_BORDE, 1, 0.5)
+
+	-- Todo en mayusculas, aunque la logica cambie el texto despues.
+	b:GetPropertyChangedSignal("Text"):Connect(function()
+		local mayus = string.upper(b.Text)
+		if b.Text ~= mayus then
+			b.Text = mayus
+		end
+	end)
+	-- La logica de menus pinta estados con colores vivos: se apagan al momento.
+	local pintando = false
+	b:GetPropertyChangedSignal("BackgroundColor3"):Connect(function()
+		if pintando then
+			return
+		end
+		pintando = true
+		b.BackgroundColor3 = apagar(b.BackgroundColor3, 0.35)
+		pintando = false
+	end)
+	-- Respuesta al pasar el raton o el puntero VR: el marco se enciende en arena.
+	b.MouseEnter:Connect(function()
+		trazo.Color = COLOR_ORO
+		trazo.Transparency = 0.05
+		b.BackgroundTransparency = 0.02
+	end)
+	b.MouseLeave:Connect(function()
+		trazo.Color = COLOR_BORDE
+		trazo.Transparency = 0.5
+		b.BackgroundTransparency = 0.12
+	end)
 	return b
 end
 
@@ -2551,12 +2623,13 @@ local function colocar(mano: Mano, cf: CFrame)
 	workspace:BulkMoveTo(partes, posiciones, Enum.BulkMoveMode.FireCFrameChanged)
 end
 
-local function objetoMasCercano(posicion: Vector3, alcance: number): BasePart?
+local function objetoMasCercano(posicion: Vector3, alcance: number, esVRReal: boolean): BasePart?
 	local mejor: BasePart? = nil
 	local mejorDistancia = alcance
 	local jugador = Players.LocalPlayer
 	for _, objeto in CollectionService:GetTagged(Config.Servidor.EtiquetaAgarrable) do
-		if objeto:IsA("BasePart") and not objeto.Anchored and objeto:IsDescendantOf(workspace) then
+		local tienePrompt = objeto:FindFirstChild("CogerObjeto") ~= nil
+		if objeto:IsA("BasePart") and not objeto.Anchored and objeto:IsDescendantOf(workspace) and (esVRReal or not tienePrompt) then
 			local posicionLocal = objeto.CFrame:PointToObjectSpace(posicion)
 			local mitad = objeto.Size / 2
 			local dentro = Vector3.new(
@@ -2576,8 +2649,9 @@ local function objetoMasCercano(posicion: Vector3, alcance: number): BasePart?
 end
 
 function ManosRobot:_agarrar(mano: Mano): boolean
-	local alcance = (self.modoVR and self.esVR) and Config.Mano.Alcance or Config.Mano.AlcanceEscritorio
-	local objetivo = objetoMasCercano(mano.cframe.Position, alcance)
+	local esVRReal = self.modoVR and self.esVR
+	local alcance = esVRReal and Config.Mano.Alcance or Config.Mano.AlcanceEscritorio
+	local objetivo = objetoMasCercano(mano.cframe.Position, alcance, esVRReal)
 	if not objetivo then
 		return false
 	end
@@ -2874,6 +2948,149 @@ return Vistas3D
 						<int64 name="SourceAssetId">-1</int64>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 						<UniqueId name="UniqueId">4fb4fbb9521ee5360b309d28000009ee</UniqueId>
+					</Properties>
+				</Item>
+				<Item class="ModuleScript" referent="RBXD1644FCD7E634F93BBBC89F232D1FA41">
+					<Properties>
+						<Content name="LinkedSource"><null></null></Content>
+						<ProtectedString name="Source"><![CDATA[-- Ambiente local de Arrakis: polvo en el aire alrededor de la camara y ajustes de luz para VR.
+-- Todo es local (solo lo ve este jugador) y ligero para Meta Quest 3.
+local Lighting = game:GetService("Lighting")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local VRService = game:GetService("VRService")
+
+local Shared = ReplicatedStorage:WaitForChild("Dune")
+local Config = require(Shared:WaitForChild("Config"))
+
+local AmbienteCliente = {}
+
+local CADA_CUANTO_MOVER = 0.25 -- segundos entre cada recolocacion de la caja de polvo
+
+local cajaPolvo: Part? = nil
+local emisor: ParticleEmitter? = nil
+local modoVR = false
+
+-- Crea una caja invisible con un emisor de motas de arena. Se crea una sola vez.
+local function crearPolvo()
+	local polvoCfg = Config.Ambiente.Polvo
+	local caja = Instance.new("Part")
+	caja.Name = "PolvoArrakisLocal"
+	caja.Size = polvoCfg.Caja
+	caja.Transparency = 1
+	caja.Anchored = true
+	caja.CanCollide = false
+	caja.CanQuery = false
+	caja.CanTouch = false
+	caja.CastShadow = false
+	caja.Locked = true
+
+	local p = Instance.new("ParticleEmitter")
+	p.Name = "MotasArena"
+	p.Texture = "rbxasset://textures/particles/smoke_main.dds"
+	p.Shape = Enum.ParticleEmitterShape.Box
+	p.ShapeInOut = Enum.ParticleEmitterShapeInOut.Outward
+	p.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
+	p.Rate = polvoCfg.Ritmo
+	p.Lifetime = NumberRange.new(6, 9)
+	p.Speed = NumberRange.new(0.2, 0.8)
+	p.Acceleration = polvoCfg.Viento
+	p.Drag = 0.4
+	p.RotSpeed = NumberRange.new(-20, 20)
+	p.Rotation = NumberRange.new(0, 360)
+	p.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.12),
+		NumberSequenceKeypoint.new(0.5, 0.3),
+		NumberSequenceKeypoint.new(1, 0.18),
+	})
+	-- Nace y muere transparente para que no "salte" a la vista.
+	p.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.2, 0.72),
+		NumberSequenceKeypoint.new(0.8, 0.78),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	p.Color = ColorSequence.new(polvoCfg.Color)
+	p.LightInfluence = 1 -- el sol la ilumina igual que a la arena
+	p.LightEmission = 0
+	p.LockedToPart = false -- las motas se quedan en el mundo al moverte
+	p.Parent = caja
+
+	caja.Parent = workspace.CurrentCamera
+	cajaPolvo = caja
+	emisor = p
+end
+
+-- En el visor el desenfoque y el brillo fuerte marean: se quitan solo en este cliente.
+local function aplicarLuzSegunModo()
+	local dof = Lighting:FindFirstChild("DuneDepthOfField")
+	if dof and dof:IsA("DepthOfFieldEffect") then
+		dof.Enabled = not modoVR
+	end
+	local bloom = Lighting:FindFirstChild("DuneBloom")
+	if bloom and bloom:IsA("BloomEffect") then
+		bloom.Intensity = if modoVR then Config.Ambiente.BloomVR else Config.Ambiente.BloomNormal
+	end
+	if emisor then
+		emisor.Rate = if modoVR then Config.Ambiente.Polvo.RitmoVR else Config.Ambiente.Polvo.Ritmo
+	end
+end
+
+function AmbienteCliente.setModoVR(activo: boolean)
+	-- Con el visor puesto siempre cuenta como VR, aunque el modo VR del menu aun no este activado.
+	modoVR = activo or VRService.VREnabled
+	aplicarLuzSegunModo()
+end
+
+function AmbienteCliente.start(vrInicial: boolean)
+	modoVR = vrInicial or VRService.VREnabled
+	if Config.Ambiente.Polvo.Activo then
+		crearPolvo()
+	end
+	aplicarLuzSegunModo()
+
+	-- Los efectos los crea el servidor; si llegan despues, se ajustan al aparecer.
+	Lighting.ChildAdded:Connect(function(hijo)
+		if hijo.Name == "DuneDepthOfField" or hijo.Name == "DuneBloom" then
+			task.defer(aplicarLuzSegunModo)
+		end
+	end)
+
+	local acumulado = 0
+	RunService.Heartbeat:Connect(function(dt)
+		acumulado += dt
+		if acumulado < CADA_CUANTO_MOVER then
+			return
+		end
+		acumulado = 0
+		local camara = workspace.CurrentCamera
+		local caja = cajaPolvo
+		if not (camara and caja) then
+			return
+		end
+		if caja.Parent ~= camara then
+			caja.Parent = camara
+		end
+		caja.CFrame = CFrame.new(camara.CFrame.Position)
+		-- Dentro de naves o cuevas muy por debajo de la superficie no tiene sentido; se apaga si estas bajo tierra lejos.
+		if emisor then
+			emisor.Enabled = camara.CFrame.Position.Y > -50
+		end
+	end)
+end
+
+return AmbienteCliente
+]]></ProtectedString>
+						<string name="ScriptGuid">{7B8FB3DD-D8A9-4DCE-BB76-71C8E71B5E92}</string>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+						<string name="Name">AmbienteCliente</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						<UniqueId name="UniqueId">7254216c0813a3ee0b312e1c00009b06</UniqueId>
 					</Properties>
 				</Item>
 			</Item>
@@ -3218,6 +3435,21 @@ return Vistas3D
 			<UniqueId name="UniqueId">4fb4fbb9521ee5360b309d28000003b8</UniqueId>
 		</Properties>
 	</Item>
+	<Item class="ServiceVisibilityService" referent="RBX079E7B204B264B1AA9EF3B007FECE641">
+		<Properties>
+			<BinaryString name="HiddenServices">AAAAAA==</BinaryString>
+			<BinaryString name="VisibleServices">AAAAAA==</BinaryString>
+			<BinaryString name="AttributesSerialize"></BinaryString>
+			<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+			<bool name="DefinesCapabilities">false</bool>
+			<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+			<string name="Name">ServiceVisibilityService</string>
+			<BinaryString name="SerializedOverrides"></BinaryString>
+			<int64 name="SourceAssetId">-1</int64>
+			<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+			<UniqueId name="UniqueId">4fb4fbb9521ee5360b309d28000003d6</UniqueId>
+		</Properties>
+	</Item>
 	<Item class="LuaWebService" referent="RBX766F56A669834207B9E4CE261FDBC357">
 		<Properties>
 			<BinaryString name="AttributesSerialize"></BinaryString>
@@ -3478,6 +3710,31 @@ Config.Servidor = {
 	DataStore = "DuneProgreso_v1",
 	EsperaGuardadoManual = 6,
 	EtiquetaAgarrable = "Agarrable",
+}
+
+-- Luz y polvo de Arrakis. El servidor pone la base; cada cliente ajusta lo suyo (VR sin desenfoque y con menos brillo).
+Config.Ambiente = {
+	ShadowSoftness = 0.45,
+	RayosIntensidad = 0.32,
+	RayosSpread = 0.6,
+	AtmosferaDensidad = 0.36,
+	AtmosferaHaze = 2.6,
+	BloomNormal = 0.38,
+	BloomVR = 0.12,
+	Polvo = {
+		Activo = true,
+		Ritmo = 14, -- particulas por segundo en PC
+		RitmoVR = 6, -- menos en Quest 3
+		Caja = Vector3.new(44, 14, 44), -- zona alrededor de la camara donde nace el polvo
+		Viento = Vector3.new(2.2, 0.15, 0.8),
+		Color = Color3.fromRGB(214, 176, 124),
+	},
+}
+
+Config.SalaPruebas = {
+	Activa = true,
+	SoloEnStudio = true,
+	Centro = Vector3.new(0, 400, 0),
 }
 
 return Config
@@ -3837,8 +4094,10 @@ return PreciosRobux
 				<ProtectedString name="Source"><![CDATA[-- Arranque del servidor de Dune Experience VR: mundo abierto 1600x1600, naves pilotables, Shai-Hulud letal/montable, personajes humanos, vestuario y campana.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Dune")
+local Config = require(Shared:WaitForChild("Config"))
 
 -- Crear todos los RemoteEvents en un unico punto antes de iniciar los modulos.
 local remotes = Instance.new("Folder")
@@ -3869,6 +4128,7 @@ end
 remotes.Parent = Shared
 
 local ArrakisWorld = require(script:WaitForChild("ArrakisWorld"))
+local SalaPruebas = require(script:WaitForChild("SalaPruebas"))
 local AgarreServidor = require(script:WaitForChild("AgarreServidor"))
 local GuardadoServidor = require(script:WaitForChild("GuardadoServidor"))
 local CampanaServidor = require(script:WaitForChild("CampanaServidor"))
@@ -3880,6 +4140,9 @@ local NavesServidor = require(script:WaitForChild("NavesServidor"))
 local VestuarioServidor = require(script:WaitForChild("VestuarioServidor"))
 
 ArrakisWorld.build()
+if Config.SalaPruebas.Activa and (not Config.SalaPruebas.SoloEnStudio or RunService:IsStudio()) then
+	SalaPruebas.build(Config.SalaPruebas.Centro)
+end
 GuardadoServidor.start(remotes, ArrakisWorld)
 CampanaServidor.start(remotes, GuardadoServidor)
 TiendaServidor.start(remotes, GuardadoServidor)
@@ -3980,13 +4243,10 @@ local function dispararDardoMaula(jugador: Player, handle: BasePart)
 	dardo.Color = Color3.fromRGB(242, 188, 92)
 	dardo.Material = Enum.Material.Neon
 	dardo.CanCollide = false
+	dardo.Anchored = false
 	dardo.CFrame = CFrame.lookAt(handle.Position + dir * 1.6, handle.Position + dir * 20)
 	dardo.Parent = workspace
-
-	local bv = Instance.new("BodyVelocity")
-	bv.Velocity = dir * 140
-	bv.MaxForce = Vector3.new(1e5, 1e5, 1e5)
-	bv.Parent = dardo
+	dardo.AssemblyLinearVelocity = dir * 140
 
 	Debris:AddItem(dardo, 1.4)
 end
@@ -4183,6 +4443,13 @@ local function cercaDelJugador(jugador: Player, objeto: BasePart): boolean
 	return (raiz.Position - objeto.Position).Magnitude <= Config.Servidor.MaxDistanciaAgarre
 end
 
+local function liberarObjeto(objeto: BasePart)
+	objeto:SetAttribute("HeldBy", nil)
+	pcall(function()
+		objeto:SetNetworkOwnershipAuto()
+	end)
+end
+
 function AgarreServidor.start(remotes: Folder, alAgarrar: ((Player, BasePart) -> ())?, alUsarMartilleador: ((Player) -> ())?)
 	local pedir = remotes:WaitForChild("PedirAgarre") :: RemoteEvent
 	local soltar = remotes:WaitForChild("Soltar") :: RemoteEvent
@@ -4278,14 +4545,59 @@ function AgarreServidor.start(remotes: Folder, alAgarrar: ((Player, BasePart) ->
 		end)
 	end)
 
-	Players.PlayerRemoving:Connect(function(jugador)
-		ultimaPeticion[jugador] = nil
+	local function liberarObjetosDelJugador(jugador: Player)
 		for _, objeto in CollectionService:GetTagged(Config.Servidor.EtiquetaAgarrable) do
 			if objeto:IsA("BasePart") and objeto:GetAttribute("HeldBy") == jugador.UserId then
-				objeto:SetAttribute("HeldBy", nil)
-				pcall(function()
-					objeto:SetNetworkOwnershipAuto()
-				end)
+				liberarObjeto(objeto)
+			end
+		end
+	end
+
+	local function conectarPersonaje(jugador: Player, personaje: Model)
+		local humanoide = personaje:FindFirstChildOfClass("Humanoid")
+		if humanoide then
+			humanoide.Died:Connect(function()
+				liberarObjetosDelJugador(jugador)
+			end)
+		end
+	end
+
+	local function conectarJugador(jugador: Player)
+		jugador.CharacterAdded:Connect(function(personaje)
+			conectarPersonaje(jugador, personaje)
+		end)
+		jugador.CharacterRemoving:Connect(function()
+			liberarObjetosDelJugador(jugador)
+		end)
+		if jugador.Character then
+			conectarPersonaje(jugador, jugador.Character)
+		end
+	end
+
+	for _, jugador in Players:GetPlayers() do
+		conectarJugador(jugador)
+	end
+	Players.PlayerAdded:Connect(conectarJugador)
+	Players.PlayerRemoving:Connect(function(jugador)
+		ultimaPeticion[jugador] = nil
+		liberarObjetosDelJugador(jugador)
+	end)
+
+	task.spawn(function()
+		while true do
+			task.wait(0.5)
+			for _, objeto in CollectionService:GetTagged(Config.Servidor.EtiquetaAgarrable) do
+				if objeto:IsA("BasePart") then
+					local heldBy = objeto:GetAttribute("HeldBy")
+					if heldBy ~= nil then
+						local dueno = if typeof(heldBy) == "number" then Players:GetPlayerByUserId(heldBy) else nil
+						local personaje = dueno and dueno.Character
+						local raiz = personaje and personaje:FindFirstChild("HumanoidRootPart") :: BasePart?
+						if not raiz or (raiz.Position - objeto.Position).Magnitude > Config.Servidor.MaxDistanciaAgarre * 2 then
+							liberarObjeto(objeto)
+						end
+					end
+				end
 			end
 		end
 	end)
@@ -4316,6 +4628,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Shared = ReplicatedStorage:WaitForChild("Dune")
 local Config = require(Shared:WaitForChild("Config"))
 local ArrakisNaves = require(script.Parent:WaitForChild("ArrakisNaves"))
+local TerrenoRocas = require(script.Parent:WaitForChild("TerrenoRocas"))
 
 local ArrakisAsentamientos = {}
 
@@ -4760,26 +5073,26 @@ function ArrakisAsentamientos.construirSietch(carpeta: Instance, centro: Vector3
 	grupo.Name = "SietchTabr"
 	grupo.Parent = carpeta
 
-	-- Macizo de ARENISCA (nunca Rock, para evitar musgo verde!)
-	Terrain:FillBall(centro + Vector3.new(0, 16, 0), 44, Enum.Material.Sandstone)
-	Terrain:FillBall(centro + Vector3.new(-18, 12, 14), 28, Enum.Material.Sandstone)
-	Terrain:FillBall(centro + Vector3.new(18, 12, 12), 28, Enum.Material.Sandstone)
+	-- Macizo de roca con estratos y acantilados (terreno de verdad, con ruido; nada de bolas lisas)
+	TerrenoRocas.macizo(centro + Vector3.new(0, -2, 0), 46, 42, 42, "meseta", 21)
+	TerrenoRocas.macizo(centro + Vector3.new(-26, -2, 18), 30, 24, 30, "domo", 22, 25)
+	TerrenoRocas.macizo(centro + Vector3.new(26, -2, 16), 28, 24, 28, "domo", 23, -20)
 
-	for z = -50, -12, 6 do
-		Terrain:FillBall(centro + Vector3.new(0, 8, z), 9.8, Enum.Material.Air)
-	end
-	for _, c in {
+	-- Cueva tallada en la roca: pasillo de entrada irregular y salas
+	TerrenoRocas.tallarTunel(centro + Vector3.new(0, 8, -54), centro + Vector3.new(0, 8, -12), 9.8, 24)
+	for i, c in {
 		{ 0, 10, -2, 16 },
 		{ -11, 9, 4, 15 },
 		{ 11, 9, 4, 15 },
 		{ 0, 10, 13, 16 },
 		{ 12, 8, -2, 11 },
 	} do
-		Terrain:FillBall(centro + Vector3.new(c[1], c[2], c[3]), c[4], Enum.Material.Air)
+		TerrenoRocas.tallarSala(centro + Vector3.new(c[1], c[2], c[3]), c[4], 30 + i)
 	end
 
-	nuevaForma("SueloPasilloSietch", Vector3.new(16, 0.6, 38), centro + Vector3.new(0, 0.3, -27), PIEDRA_OSCURA, Enum.Material.Slate, Enum.PartType.Block, grupo)
-	nuevaForma("SueloSalaComun", Vector3.new(40, 0.6, 34), centro + Vector3.new(0, 0.3, 6), PIEDRA_OSCURA, Enum.Material.Slate, Enum.PartType.Block, grupo)
+	-- Suelo de la cueva de terreno (losas de piedra), plano para andar comodo en VR
+	TerrenoRocas.suelo(centro + Vector3.new(0, 0, -29), 16, 44, centro.Y + 0.6, Enum.Material.Slate)
+	TerrenoRocas.suelo(centro + Vector3.new(0, 0, 6), 40, 34, centro.Y + 0.6, Enum.Material.Slate)
 
 	-- Portico brutalista excavado en la roca
 	nuevaCuna("PilonSietchIzq", Vector3.new(4, 14, 6), CFrame.new(centro + Vector3.new(-9, 7, -40)) * CFrame.Angles(0, math.rad(180), 0), HORMIGON_ARENA, Enum.Material.Limestone, grupo)
@@ -4826,17 +5139,20 @@ function ArrakisAsentamientos.construirCanones(carpeta: Instance, centro: Vector
 	grupo.Name = "Canyones"
 	grupo.Parent = carpeta
 
-	for i = -3, 3 do
-		local radioNorte = 22 + (math.abs(i) % 3) * 2
-		local radioSur = 21 + ((math.abs(i) + 1) % 3) * 2
-		Terrain:FillBall(centro + Vector3.new(i * 20, radioNorte * 0.55, -28), radioNorte, Enum.Material.Sandstone)
-		Terrain:FillBall(centro + Vector3.new(i * 20 + 6, radioSur * 0.52, 28), radioSur, Enum.Material.Sandstone)
-	end
-	for x = -74, 74, 8 do
-		Terrain:FillBall(centro + Vector3.new(x, 7.5, 0), 11.5, Enum.Material.Air)
-	end
+	-- Paredes de la Muralla Escudo: dos mesetas alargadas con acantilados y estratos (terreno de verdad)
+	TerrenoRocas.macizo(centro + Vector3.new(0, -2, -36), 84, 22, 38, "meseta", 41, 4)
+	TerrenoRocas.macizo(centro + Vector3.new(6, -2, 36), 84, 21, 36, "meseta", 42, -3)
+	-- Agujas sueltas a la entrada de la garganta
+	TerrenoRocas.macizo(centro + Vector3.new(-86, -2, -16), 8, 7, 28, "aguja", 43)
+	TerrenoRocas.macizo(centro + Vector3.new(90, -2, 18), 7, 8, 24, "aguja", 44)
 
-	nuevaForma("PasoCanones", Vector3.new(146, 0.5, 15), centro + Vector3.new(0, 0.25, 0), HORMIGON_ARENA, Enum.Material.Limestone, Enum.PartType.Block, grupo)
+	-- Garganta tallada con ruido entre las dos paredes
+	TerrenoRocas.tallarTunel(centro + Vector3.new(-80, 7.5, 0), centro + Vector3.new(80, 7.5, 0), 11.5, 45)
+	-- Suelo de arena compacta del paso, plano para andar
+	-- Hueco limpio en la pared norte para el puesto de vigilancia (que la roca no lo atraviese)
+	Terrain:FillBlock(CFrame.new(centro + Vector3.new(-22, 9, -10)), Vector3.new(22, 18, 20), Enum.Material.Air)
+	TerrenoRocas.suelo(centro, 160, 15, centro.Y + 0.5, Enum.Material.Sand)
+	TerrenoRocas.suelo(centro + Vector3.new(-22, 0, -10), 22, 20, centro.Y + 0.5, Enum.Material.Sand)
 	local puesto = crearEdificioBrutalistaInterior(grupo, "PuestoMurallaEscudo", CFrame.new(centro + Vector3.new(-22, 0.5, -10)), 14, 9, 12, HORMIGON_ARENA, Enum.Material.Limestone, PIEDRA_OSCURA, LUZ_CALIDA)
 	nuevaForma("ConsolaVigilia", Vector3.new(5, 2.2, 2), centro + Vector3.new(-22, 1.6, -13.5), OSCURO, Enum.Material.Metal, Enum.PartType.Block, puesto)
 
@@ -4941,14 +5257,18 @@ function ArrakisAsentamientos.construirRefugios(carpeta: Instance, centro: Vecto
 	for i = 1, 4 do
 		local x = (i - 2.5) * 14
 		local base = centro + Vector3.new(x, 0.6, -2)
-		nuevaForma("RefugioParedIzq" .. i, Vector3.new(0.45, 5.2, 8.6), base + Vector3.new(-4.3, 2.6, 0), TELA_REFUGIO, Enum.Material.Fabric, Enum.PartType.Block, grupo)
-		nuevaForma("RefugioParedDer" .. i, Vector3.new(0.45, 5.2, 8.6), base + Vector3.new(4.3, 2.6, 0), TELA_REFUGIO, Enum.Material.Fabric, Enum.PartType.Block, grupo)
-		nuevaForma("RefugioFondo" .. i, Vector3.new(9.1, 5.2, 0.45), base + Vector3.new(0, 2.6, -4.2), TELA_REFUGIO, Enum.Material.Fabric, Enum.PartType.Block, grupo)
-		-- Techo a dos aguas con cunas para silueta realista de tienda de desierto
-		nuevaCuna("TechoIzq" .. i, Vector3.new(9.6, 2.2, 5.0), CFrame.new(base + Vector3.new(-2.4, 6.2, 0)) * CFrame.Angles(0, math.rad(-90), 0), Color3.fromRGB(98, 72, 48), Enum.Material.Fabric, grupo)
-		nuevaCuna("TechoDer" .. i, Vector3.new(9.6, 2.2, 5.0), CFrame.new(base + Vector3.new(2.4, 6.2, 0)) * CFrame.Angles(0, math.rad(90), 0), Color3.fromRGB(98, 72, 48), Enum.Material.Fabric, grupo)
+		-- Tienda de arco de lona (forma redonda de tunel, entrada abierta), hecha con tiras curvadas
+		local radioTienda = 4.6
+		local cuerda = 2 * radioTienda * math.sin(math.rad(15)) + 0.25
+		for k = 0, 6 do
+			local ang = math.rad(k * 30)
+			local pos = base + Vector3.new(math.cos(ang) * radioTienda, math.sin(ang) * radioTienda, 0)
+			nuevaForma("RefugioLona" .. i .. "_" .. k, Vector3.new(0.3, cuerda, 8.6), pos, if k % 2 == 0 then TELA_REFUGIO else Color3.fromRGB(98, 72, 48), Enum.Material.Fabric, Enum.PartType.Block, grupo, CFrame.Angles(0, 0, ang))
+		end
+		-- Fondo en semicirculo (disco medio enterrado)
+		nuevaForma("RefugioFondo" .. i, Vector3.new(0.3, radioTienda * 2.1, radioTienda * 2.1), base + Vector3.new(0, 0, -4.3), TELA_REFUGIO, Enum.Material.Fabric, Enum.PartType.Cylinder, grupo, CFrame.Angles(0, math.rad(90), 0))
 		nuevaForma("Colchoneta" .. i, Vector3.new(2.8, 0.25, 5.6), base + Vector3.new(-1.8, 0.15, -0.5), Color3.fromRGB(132, 98, 66), Enum.Material.Fabric, Enum.PartType.Block, grupo)
-		ArrakisAsentamientos.crearLuz(grupo, "LuzRefugio" .. i, base + Vector3.new(0, 4.6, -2), LUZ_CALIDA, 1.3, 22)
+		ArrakisAsentamientos.crearLuz(grupo, "LuzRefugio" .. i, base + Vector3.new(0, 3.4, -2), LUZ_CALIDA, 1.3, 22)
 	end
 
 	ArrakisAsentamientos.crearMesaSuministros(grupo, "MesaRefugios", centro + Vector3.new(0, 0.6, 10), {
@@ -5089,6 +5409,53 @@ local function crearCuna(
 	return w
 end
 
+-- Cilindro con material PBR orientado en un eje local ("X", "Y" o "Z"). Sustituye a las cajas en tubos, patines y cascos.
+local function crearCilindro(
+	modelo: Instance,
+	origen: CFrame,
+	nombre: string,
+	largo: number,
+	diametro: number,
+	offset: Vector3,
+	color: Color3,
+	material: Enum.Material,
+	eje: string,
+	rotLocal: CFrame?,
+	colision: boolean?
+): Part
+	-- En Roblox el cilindro va a lo largo de X: se gira para apuntar al eje pedido.
+	local giroEje = if eje == "Y" then CFrame.Angles(0, 0, math.rad(90)) elseif eje == "Z" then CFrame.Angles(0, math.rad(90), 0) else CFrame.new()
+	local p = crearParte(modelo, origen, nombre, Vector3.new(largo, diametro, diametro), offset, color, material, (rotLocal or CFrame.new()) * giroEje, colision)
+	p.Shape = Enum.PartType.Cylinder
+	return p
+end
+
+local function crearBola(modelo: Instance, origen: CFrame, nombre: string, diametro: number, offset: Vector3, color: Color3, material: Enum.Material, colision: boolean?): Part
+	local p = crearParte(modelo, origen, nombre, Vector3.new(diametro, diametro, diametro), offset, color, material, nil, colision)
+	p.Shape = Enum.PartType.Ball
+	return p
+end
+
+-- Capsula (cilindro con dos semiesferas) a lo largo del eje Z local: cuerpos de nave redondeados y ligeros.
+-- Devuelve las 3 piezas para poder soldarlas.
+local function crearCapsulaZ(
+	modelo: Instance,
+	origen: CFrame,
+	nombre: string,
+	largoTotal: number,
+	diametro: number,
+	offset: Vector3,
+	color: Color3,
+	material: Enum.Material,
+	colision: boolean?
+): { Part }
+	local largoTubo = math.max(0.2, largoTotal - diametro)
+	local tubo = crearCilindro(modelo, origen, nombre, largoTubo, diametro, offset, color, material, "Z", nil, colision)
+	local frente = crearBola(modelo, origen, nombre .. "Frente", diametro, offset + Vector3.new(0, 0, -largoTubo / 2), color, material, colision)
+	local detras = crearBola(modelo, origen, nombre .. "Detras", diametro, offset + Vector3.new(0, 0, largoTubo / 2), color, material, colision)
+	return { tubo, frente, detras }
+end
+
 local function crearRampaLocal(
 	modelo: Instance,
 	origen: CFrame,
@@ -5154,23 +5521,33 @@ function ArrakisNaves.crearOrnitoptero(padre: Instance, nombre: string, centroBa
 		return p
 	end
 
-	-- Morro aerodinamico inclinado + cabina de cristal panoramica
-	anadir(crearCuna(modelo, origen, "MorroSuperior", Vector3.new(4.0, 1.5, 4.8), Vector3.new(0, 3.6, -7.2), colorCasco, Enum.Material.Metal, nil, true))
-	local cabina = anadir(crearParte(modelo, origen, "CabinaCristal", Vector3.new(3.8, 1.8, 4.4), Vector3.new(0, 3.2, -5.6), CRISTAL, Enum.Material.Glass, nil, false, true))
-	cabina.Transparency = 0.35
+	-- El chasis es solo el nucleo fisico del vuelo (invisible); lo que se ve son piezas redondeadas soldadas.
+	chasis.Transparency = 1
+	chasis.CastShadow = false
 
-	-- Cola alargada con estabilizadores inclinados
-	anadir(crearParte(modelo, origen, "Cola", Vector3.new(1.3, 1.0, 10.0), Vector3.new(0, 3.1, 9.8), colorCasco:Lerp(OSCURO, 0.2), Enum.Material.Metal, nil, true, true))
+	-- Fuselaje en tubo metalico con popa redondeada; el morro es la burbuja de cristal donde va el piloto
+	anadir(crearCilindro(modelo, origen, "Fuselaje", 8.4, 3.2, Vector3.new(0, 3.0, 0.9), colorCasco, Enum.Material.Metal, "Z", nil, false))
+	anadir(crearBola(modelo, origen, "FuselajePopa", 3.2, Vector3.new(0, 3.0, 5.1), colorCasco, Enum.Material.Metal, false))
+	local cabina = anadir(crearBola(modelo, origen, "CabinaCristal", 3.8, Vector3.new(0, 3.3, -4.3), CRISTAL, Enum.Material.Glass, false))
+	cabina.Transparency = 0.35
+	-- Motores laterales en gondola
+	anadir(crearCilindro(modelo, origen, "MotorIzq", 4.2, 1.15, Vector3.new(-1.9, 4.0, 1.8), OSCURO, Enum.Material.Metal, "Z", nil, false))
+	anadir(crearCilindro(modelo, origen, "MotorDer", 4.2, 1.15, Vector3.new(1.9, 4.0, 1.8), OSCURO, Enum.Material.Metal, "Z", nil, false))
+	anadir(crearBola(modelo, origen, "ToberaIzq", 0.9, Vector3.new(-1.9, 4.0, 3.9), Color3.fromRGB(255, 150, 70), Enum.Material.Neon, false)).CastShadow = false
+	anadir(crearBola(modelo, origen, "ToberaDer", 0.9, Vector3.new(1.9, 4.0, 3.9), Color3.fromRGB(255, 150, 70), Enum.Material.Neon, false)).CastShadow = false
+
+	-- Cola larga y fina con estabilizadores inclinados
+	anadir(crearCilindro(modelo, origen, "Cola", 9.6, 0.95, Vector3.new(0, 3.2, 9.8), colorCasco:Lerp(OSCURO, 0.2), Enum.Material.Metal, "Z", nil, false))
 	anadir(crearCuna(modelo, origen, "AletaColaIzq", Vector3.new(0.25, 1.8, 4.2), Vector3.new(-1.8, 3.8, 13.6), OSCURO, Enum.Material.Metal, CFrame.Angles(0, math.rad(-15), math.rad(28)), true))
 	anadir(crearCuna(modelo, origen, "AletaColaDer", Vector3.new(0.25, 1.8, 4.2), Vector3.new(1.8, 3.8, 13.6), OSCURO, Enum.Material.Metal, CFrame.Angles(0, math.rad(15), math.rad(-28)), true))
 
-	-- Patines de aterrizaje
-	anadir(crearParte(modelo, origen, "PatinIzq", Vector3.new(0.42, 0.42, 9.4), Vector3.new(-2.6, 0.25, -0.4), OSCURO, Enum.Material.Metal, nil, true, true))
-	anadir(crearParte(modelo, origen, "PatinDer", Vector3.new(0.42, 0.42, 9.4), Vector3.new(2.6, 0.25, -0.4), OSCURO, Enum.Material.Metal, nil, true, true))
-	anadir(crearParte(modelo, origen, "SoporteIzq1", Vector3.new(0.32, 2.2, 0.35), Vector3.new(-2.2, 1.4, -2.2), OSCURO, Enum.Material.Metal, nil, false, true))
-	anadir(crearParte(modelo, origen, "SoporteDer1", Vector3.new(0.32, 2.2, 0.35), Vector3.new(2.2, 1.4, -2.2), OSCURO, Enum.Material.Metal, nil, false, true))
-	anadir(crearParte(modelo, origen, "SoporteIzq2", Vector3.new(0.32, 2.2, 0.35), Vector3.new(-2.2, 1.4, 2.2), OSCURO, Enum.Material.Metal, nil, false, true))
-	anadir(crearParte(modelo, origen, "SoporteDer2", Vector3.new(0.32, 2.2, 0.35), Vector3.new(2.2, 1.4, 2.2), OSCURO, Enum.Material.Metal, nil, false, true))
+	-- Patines de aterrizaje en tubo
+	anadir(crearCilindro(modelo, origen, "PatinIzq", 9.4, 0.42, Vector3.new(-2.6, 0.25, -0.4), OSCURO, Enum.Material.Metal, "Z", nil, true))
+	anadir(crearCilindro(modelo, origen, "PatinDer", 9.4, 0.42, Vector3.new(2.6, 0.25, -0.4), OSCURO, Enum.Material.Metal, "Z", nil, true))
+	for i, pos in { Vector3.new(-2.3, 1.35, -2.2), Vector3.new(2.3, 1.35, -2.2), Vector3.new(-2.3, 1.35, 2.2), Vector3.new(2.3, 1.35, 2.2) } do
+		local inclinacion = CFrame.Angles(0, 0, math.rad(if pos.X < 0 then -12 else 12))
+		anadir(crearCilindro(modelo, origen, "Soporte" .. i, 2.3, 0.3, pos, OSCURO, Enum.Material.Metal, "Y", inclinacion, false))
+	end
 
 	-- 4 alas de libelula articuladas (marcadas con atributo AlaOrnitoptero para aletear al volar)
 	local alas = {
@@ -5182,6 +5559,11 @@ function ArrakisNaves.crearOrnitoptero(padre: Instance, nombre: string, centroBa
 	for _, ala in alas do
 		local pAla = anadir(crearParte(modelo, origen, ala[1], Vector3.new(13.5, 0.16, 1.45), ala[2], Color3.fromRGB(58, 60, 58), Enum.Material.Metal, ala[3], false, true))
 		pAla:SetAttribute("LadoAla", ala[4])
+		-- Ala de libelula: forma de hoja alargada (malla esferica aplastada), algo translucida
+		local hoja = Instance.new("SpecialMesh")
+		hoja.MeshType = Enum.MeshType.Sphere
+		hoja.Parent = pAla
+		pAla.Transparency = 0.12
 	end
 
 	-- Asiento real de piloto (VehicleSeat) con prompt [F] Pilotar Ornitoptero
@@ -5306,7 +5688,7 @@ function ArrakisNaves.crearFragataTransporte(padre: Instance, nombre: string, ce
 	-- Si tenemos la nave PBR de transporte en ServerStorage/Modelos, la colocamos como nave auxiliar en cubierta/flanco
 	local modelos = ServerStorage:FindFirstChild("Modelos")
 	local transPBR = modelos and modelos:FindFirstChild("NaveTransportePBR")
-	if transPBR and transPBR:IsA("Model") and estilo ~= "Carguero" then
+	if transPBR and transPBR:IsA("Model") then
 		local clon = transPBR:Clone()
 		clon.Name = nombre .. "_CascoPBR"
 		for _, d in clon:GetDescendants() do
@@ -5314,8 +5696,8 @@ function ArrakisNaves.crearFragataTransporte(padre: Instance, nombre: string, ce
 				d:Destroy()
 			elseif d:IsA("BasePart") then
 				d.Anchored = true
-				if estilo == "Harkonnen" then
-					d.Color = METAL_HARKONNEN
+				if estilo == "Harkonnen" or estilo == "Carguero" then
+					d.Color = if estilo == "Harkonnen" then METAL_HARKONNEN else METAL_CARGUERO
 				end
 			end
 		end
@@ -5365,8 +5747,9 @@ function ArrakisNaves.crearCosechadoraInterior(padre: Instance, nombre: string, 
 	modelo.Parent = padre
 
 	local origen = CFrame.new(centroBase)
-	crearParte(modelo, origen, "OrugaIzq", Vector3.new(4.8, 4.0, 30), Vector3.new(-11.2, 2.0, 0), OSCURO, Enum.Material.Metal)
-	crearParte(modelo, origen, "OrugaDer", Vector3.new(4.8, 4.0, 30), Vector3.new(11.2, 2.0, 0), OSCURO, Enum.Material.Metal)
+	-- Orugas redondeadas (capsulas de metal), boca de succion en tubo y tolva cilindrica: nada de cajas
+	crearCapsulaZ(modelo, origen, "OrugaIzq", 30, 4.2, Vector3.new(-11.2, 2.1, 0), OSCURO, Enum.Material.Metal, true)
+	crearCapsulaZ(modelo, origen, "OrugaDer", 30, 4.2, Vector3.new(11.2, 2.1, 0), OSCURO, Enum.Material.Metal, true)
 	crearParte(modelo, origen, "CubiertaInterior", Vector3.new(18, 0.6, 26), Vector3.new(0, 3.0, 0), OSCURO, Enum.Material.DiamondPlate)
 	crearRampaLocal(modelo, origen, "RampaCosechadora", Vector3.new(0, 0, 22), Vector3.new(0, 3.3, 13), 8.0, PIEDRA, Enum.Material.DiamondPlate)
 
@@ -5379,14 +5762,14 @@ function ArrakisNaves.crearCosechadoraInterior(padre: Instance, nombre: string, 
 	crearParte(modelo, origen, "FrenteBajo", Vector3.new(17.6, 3.6, 1.2), Vector3.new(0, 5.0, -12.4), PIEDRA, Enum.Material.Metal)
 	local cristal = crearParte(modelo, origen, "VentanalCosechadora", Vector3.new(14.8, 3.8, 0.5), Vector3.new(0, 8.6, -12.4), CRISTAL, Enum.Material.Glass)
 	cristal.Transparency = 0.35
-	crearParte(modelo, origen, "BocaSuccion", Vector3.new(15.2, 2.4, 4.6), Vector3.new(0, 1.4, -14.8), COBRE, Enum.Material.Metal)
+	crearCilindro(modelo, origen, "BocaSuccion", 15.2, 2.8, Vector3.new(0, 1.5, -14.8), COBRE, Enum.Material.Metal, "X")
 
-	crearParte(modelo, origen, "TolvaMelange", Vector3.new(4.8, 6.4, 4.8), Vector3.new(-4.5, 6.5, 2), ESPECIA, Enum.Material.Neon)
+	crearCilindro(modelo, origen, "TolvaMelange", 6.4, 4.8, Vector3.new(-4.5, 6.5, 2), ESPECIA, Enum.Material.Neon, "Y")
 	crearParte(modelo, origen, "PanelControlCosecha", Vector3.new(7.4, 2.2, 2.0), Vector3.new(0, 4.4, -9.2), OSCURO, Enum.Material.Metal)
 	crearParte(modelo, origen, "RadarEspecia", Vector3.new(6.0, 0.9, 0.25), Vector3.new(0, 5.7, -10.0), LUZ_NARANJA, Enum.Material.Neon, nil, false)
 	crearLuzLocal(modelo, origen, "LuzInteriorCosechadora", Vector3.new(0, 10.9, -2), LUZ_CALIDA, 1.7, 30)
 
-	crearParte(modelo, origen, "Superestructura", Vector3.new(10.5, 4.4, 9.5), Vector3.new(0, 14.5, -3), Color3.fromRGB(71, 79, 79), Enum.Material.Metal)
+	crearCapsulaZ(modelo, origen, "Superestructura", 10, 4.6, Vector3.new(0, 14.6, -3), Color3.fromRGB(71, 79, 79), Enum.Material.Metal)
 	crearLuzLocal(modelo, origen, "BalizaCosechadora", Vector3.new(0, 17.2, -3), LUZ_NARANJA, 2.0, 44)
 
 	return modelo
@@ -5399,11 +5782,11 @@ function ArrakisNaves.crearCarryall(padre: Instance, nombre: string, centroBase:
 	modelo.Parent = padre
 
 	local origen = CFrame.new(centroBase) * CFrame.Angles(0, math.rad(orientacionY), 0)
-	crearParte(modelo, origen, "CuerpoCarryall", Vector3.new(9.5, 5.0, 24), Vector3.new(0, 22, 0), METAL_CARGUERO, Enum.Material.Metal)
+	crearCapsulaZ(modelo, origen, "CuerpoCarryall", 25, 6.0, Vector3.new(0, 22, 0), METAL_CARGUERO, Enum.Material.Metal)
 	crearParte(modelo, origen, "AlaIzqCarryall", Vector3.new(28, 1.2, 9.0), Vector3.new(-17, 23, -1), Color3.fromRGB(96, 86, 72), Enum.Material.Metal, CFrame.Angles(0, 0, math.rad(-5)))
 	crearParte(modelo, origen, "AlaDerCarryall", Vector3.new(28, 1.2, 9.0), Vector3.new(17, 23, -1), Color3.fromRGB(96, 86, 72), Enum.Material.Metal, CFrame.Angles(0, 0, math.rad(5)))
-	crearParte(modelo, origen, "GarraIzq", Vector3.new(1.5, 6.0, 2.2), Vector3.new(-5.0, 17.0, 0), OSCURO, Enum.Material.Metal)
-	crearParte(modelo, origen, "GarraDer", Vector3.new(1.5, 6.0, 2.2), Vector3.new(5.0, 17.0, 0), OSCURO, Enum.Material.Metal)
+	crearCilindro(modelo, origen, "GarraIzq", 6.4, 1.2, Vector3.new(-4.2, 17.2, 0), OSCURO, Enum.Material.Metal, "Y", CFrame.Angles(0, 0, math.rad(-10)))
+	crearCilindro(modelo, origen, "GarraDer", 6.4, 1.2, Vector3.new(4.2, 17.2, 0), OSCURO, Enum.Material.Metal, "Y", CFrame.Angles(0, 0, math.rad(10)))
 	crearLuzLocal(modelo, origen, "FocoCarryall", Vector3.new(0, 19.2, -6), LUZ_CALIDA, 1.8, 52)
 
 	return modelo
@@ -5435,6 +5818,7 @@ local Terrain = workspace.Terrain
 local Shared = ReplicatedStorage:WaitForChild("Dune")
 local Config = require(Shared:WaitForChild("Config"))
 local ArrakisAsentamientos = require(script.Parent:WaitForChild("ArrakisAsentamientos"))
+local TerrenoRocas = require(script.Parent:WaitForChild("TerrenoRocas"))
 
 local ArrakisWorld = {}
 
@@ -5526,10 +5910,10 @@ local function esculpirTerrenoDesierto()
 						local wy = MIN_Y + (iy - 0.5) * PASO
 						local diff = h - wy
 						if diff >= PASO * 0.5 then
-							colM[iy][iz] = if esRoca and wy > 22 then Enum.Material.Sandstone else Enum.Material.Sand
+							colM[iy][iz] = if esRoca and wy > 22 then TerrenoRocas.materialEstrato(wx, wy, wz) else Enum.Material.Sand
 							colO[iy][iz] = 1
 						elseif diff > -PASO * 0.5 then
-							colM[iy][iz] = if esRoca and wy > 22 then Enum.Material.Sandstone else Enum.Material.Sand
+							colM[iy][iz] = if esRoca and wy > 22 then TerrenoRocas.materialEstrato(wx, wy, wz) else Enum.Material.Sand
 							colO[iy][iz] = math.clamp((diff + PASO * 0.5) / PASO, 0.05, 1)
 						end
 					end
@@ -5584,7 +5968,8 @@ local function construirMarDeDunas(carpeta: Instance, centro: Vector3)
 
 	-- Afloramiento rocoso seguro en el borde del erg con martilleadores y ganchos de montador
 	local roca = centro + Vector3.new(-95, 0, -85)
-	Terrain:FillBall(roca + Vector3.new(0, -6, 0), 18, Enum.Material.Sandstone)
+	TerrenoRocas.macizo(roca + Vector3.new(0, -2, 0), 20, 15, 13, "domo", 51, 30)
+	TerrenoRocas.macizo(roca + Vector3.new(14, -2, -10), 6, 5, 18, "aguja", 52)
 	local yRoca = alturaTerrenoEn(roca.X, roca.Z)
 	ArrakisAsentamientos.crearMesaSuministros(grupo, "PuestoMartilleadorDunas", Vector3.new(roca.X, yRoca, roca.Z), {
 		"Martilleador",
@@ -5612,15 +5997,9 @@ local function construirBalizasRuta(carpeta: Instance)
 	}
 	for idx, pos in rutas do
 		local y = alturaTerrenoEn(pos.X, pos.Z)
-		local monolito = Instance.new("WedgePart")
-		monolito.Name = "HitoMonolito" .. idx
-		monolito.Size = Vector3.new(2.8, 11, 3.8)
-		monolito.CFrame = CFrame.new(pos.X, y + 5.2, pos.Z) * CFrame.Angles(0, math.rad(idx * 37), 0)
-		monolito.Color = Color3.fromRGB(142, 118, 88)
-		monolito.Material = Enum.Material.Limestone
-		monolito.Anchored = true
-		monolito.Parent = grupo
-		ArrakisAsentamientos.crearLuz(grupo, "LuzHito" .. idx, Vector3.new(pos.X, y + 11.2, pos.Z), LUZ_CALIDA, 1.3, 34)
+		-- Hito de roca natural (aguja de terreno con estratos), visible de lejos para orientarse
+		TerrenoRocas.macizo(Vector3.new(pos.X, y - 2, pos.Z), 5.5, 4.5, 17, "aguja", 60 + idx, idx * 37)
+		ArrakisAsentamientos.crearLuz(grupo, "LuzHito" .. idx, Vector3.new(pos.X + 7, y + 2, pos.Z), LUZ_CALIDA, 1.3, 34)
 	end
 end
 
@@ -5629,7 +6008,7 @@ local function construirAmbiente()
 	Lighting.GeographicLatitude = 20
 	Lighting.Brightness = 3.1
 	Lighting.GlobalShadows = true
-	Lighting.ShadowSoftness = 0.25
+	Lighting.ShadowSoftness = Config.Ambiente.ShadowSoftness -- sombras suaves; ShadowMap como Marvel, va bien en Quest
 	Lighting.EnvironmentDiffuseScale = 0.85
 	Lighting.EnvironmentSpecularScale = 0.9
 	Lighting.OutdoorAmbient = Color3.fromRGB(156, 130, 96)
@@ -5657,12 +6036,12 @@ local function construirAmbiente()
 		atmosfera = Instance.new("Atmosphere")
 		atmosfera.Parent = Lighting
 	end
-	atmosfera.Density = 0.32
+	atmosfera.Density = Config.Ambiente.AtmosferaDensidad
 	atmosfera.Offset = 0.14
 	atmosfera.Color = Color3.fromRGB(224, 178, 122)
 	atmosfera.Decay = Color3.fromRGB(124, 86, 52)
 	atmosfera.Glare = 0.34
-	atmosfera.Haze = 2.0
+	atmosfera.Haze = Config.Ambiente.AtmosferaHaze -- calima de polvo en el horizonte
 
 	local bloom = Lighting:FindFirstChild("DuneBloom") :: BloomEffect?
 	if not bloom then
@@ -5670,7 +6049,7 @@ local function construirAmbiente()
 		bloom.Name = "DuneBloom"
 		bloom.Parent = Lighting
 	end
-	bloom.Intensity = 0.38
+	bloom.Intensity = Config.Ambiente.BloomNormal
 	bloom.Size = 26
 	bloom.Threshold = 1.02
 
@@ -5680,8 +6059,8 @@ local function construirAmbiente()
 		rayos.Name = "DuneSunRays"
 		rayos.Parent = Lighting
 	end
-	rayos.Intensity = 0.22
-	rayos.Spread = 0.78
+	rayos.Intensity = Config.Ambiente.RayosIntensidad
+	rayos.Spread = Config.Ambiente.RayosSpread
 
 	local correccion = Lighting:FindFirstChild("DuneColor") :: ColorCorrectionEffect?
 	if not correccion then
@@ -5730,6 +6109,7 @@ function ArrakisWorld.build()
 		Terrain.Decoration = false
 		Terrain:SetMaterialColor(Enum.Material.Sand, Color3.fromRGB(204, 158, 98))
 		Terrain:SetMaterialColor(Enum.Material.Sandstone, Color3.fromRGB(148, 108, 70))
+		Terrain:SetMaterialColor(Enum.Material.Slate, Color3.fromRGB(128, 96, 66)) -- estratos de roca calidos
 		Terrain:SetMaterialColor(Enum.Material.Basalt, Color3.fromRGB(48, 44, 42))
 		Terrain.WaterColor = Color3.fromRGB(42, 132, 156)
 		Terrain.WaterTransparency = 0.22
@@ -6479,6 +6859,7 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Dune")
 local Config = require(Shared:WaitForChild("Config"))
+local TrajeDune = require(script.Parent:WaitForChild("TrajeDune"))
 
 local NPCServidor = {}
 
@@ -6648,6 +7029,20 @@ local LISTA_NPC: { DefinicionNPC } = {
 	},
 }
 
+-- Suelda una pieza decorativa (arma, capa, insignia, ojos) a una parte del NPC: asi se mueve con el aunque camine o se recoloque.
+local function soldarANPC(pieza: BasePart, padre: BasePart, modelo: Model)
+	pieza.Anchored = false
+	pieza.CanCollide = false
+	pieza.CanQuery = false
+	pieza.CanTouch = false
+	pieza.Massless = true
+	pieza.Parent = modelo
+	local w = Instance.new("WeldConstraint")
+	w.Part0 = padre
+	w.Part1 = pieza
+	w.Parent = pieza
+end
+
 -- Coloca un arma personal visible en la mano derecha del personaje (Espada PBR, Crysknife PBR, Pistola Maula o Ganchos).
 local function equiparArmaVisual(modelo: Model, tipoArma: string)
 	local mano = (modelo:FindFirstChild("RightHand") or modelo:FindFirstChild("Right Arm") or modelo:FindFirstChild("UpperTorso")) :: BasePart?
@@ -6663,10 +7058,8 @@ local function equiparArmaVisual(modelo: Model, tipoArma: string)
 			local clon = mesh:Clone()
 			clon.Name = "ArmaPersonal"
 			clon.Size = Vector3.new(0.22, 3.2, 0.42)
-			clon.Anchored = true
-			clon.CanCollide = false
 			clon.CFrame = mano.CFrame * CFrame.new(0, -0.35, -1.2) * CFrame.Angles(math.rad(-82), 0, 0)
-			clon.Parent = modelo
+			soldarANPC(clon, mano, modelo)
 			return
 		end
 	elseif tipoArma == "Crysknife" then
@@ -6677,10 +7070,8 @@ local function equiparArmaVisual(modelo: Model, tipoArma: string)
 			clon.Name = "ArmaPersonal"
 			clon.Size = Vector3.new(0.18, 1.85, 0.36)
 			clon.Color = Color3.fromRGB(236, 228, 208)
-			clon.Anchored = true
-			clon.CanCollide = false
 			clon.CFrame = mano.CFrame * CFrame.new(0, -0.25, -0.85) * CFrame.Angles(math.rad(-85), 0, 0)
-			clon.Parent = modelo
+			soldarANPC(clon, mano, modelo)
 			return
 		end
 	end
@@ -6688,8 +7079,6 @@ local function equiparArmaVisual(modelo: Model, tipoArma: string)
 	-- Fallback limpio para Pistola Maula / Ganchos / arma si no existe MeshPart
 	local p = Instance.new("Part")
 	p.Name = "ArmaPersonal"
-	p.Anchored = true
-	p.CanCollide = false
 	if tipoArma == "PistolaMaula" then
 		p.Size = Vector3.new(0.22, 0.52, 1.15)
 		p.Color = Color3.fromRGB(44, 42, 46)
@@ -6701,52 +7090,62 @@ local function equiparArmaVisual(modelo: Model, tipoArma: string)
 		p.Material = Enum.Material.Metal
 		p.CFrame = mano.CFrame * CFrame.new(0, -0.25, -1.1)
 	end
-	p.Parent = modelo
+	soldarANPC(p, mano, modelo)
 end
 
 -- Agrega detalles de Dune al avatar humano (capa de faccion, insignia y Ojos de Ibad si es Fremen).
+-- Medidas segun el tamano real del torso y la cabeza, igual que en VestuarioServidor, para que nada flote ni se hunda.
 local function vestirDetallesDune(modelo: Model, def: DefinicionNPC)
 	local torso = (modelo:FindFirstChild("UpperTorso") or modelo:FindFirstChild("Torso")) :: BasePart?
 	if torso then
-		local capa = Instance.new("Part")
-		capa.Name = "CapaDune"
-		capa.Size = Vector3.new(1.62, 2.8, 0.08)
-		capa.Color = def.colorCapa
-		capa.Material = Enum.Material.Fabric
-		capa.Anchored = true
-		capa.CanCollide = false
-		capa.CastShadow = true
-		capa.CFrame = torso.CFrame * CFrame.new(0, -0.85, 0.62) * CFrame.Angles(math.rad(6), 0, 0)
-		capa.Parent = modelo
-
-		local insignia = Instance.new("Part")
-		insignia.Name = "InsigniaFaccion"
-		insignia.Size = Vector3.new(0.36, 0.36, 0.08)
-		insignia.Color = def.colorAcento
-		insignia.Material = Enum.Material.Metal
-		insignia.Anchored = true
-		insignia.CanCollide = false
-		insignia.CFrame = torso.CFrame * CFrame.new(0.28, 0.25, -0.56)
-		insignia.Parent = modelo
+		-- Mismo traje redondeado que el jugador (destiltraje o armadura). Sin capucha para que se reconozca su cara y pelo.
+		TrajeDune.vestir(modelo, torso, modelo:FindFirstChild("Head") :: BasePart?, def.faccion, {
+			torso = def.colorTorso,
+			piernas = def.colorPiernas,
+			capa = def.colorCapa,
+			acento = def.colorAcento,
+		}, false)
 	end
 
 	local cabeza = modelo:FindFirstChild("Head") :: BasePart?
 	if cabeza and def.ojosIbad then
 		local azul = Color3.fromRGB(64, 184, 255)
-		for _, ladoX in { -0.21, 0.21 } do
+		local escalaCara = cabeza.Size.X / 1.2
+		local zCara = -(cabeza.Size.Z / 2 + 0.03)
+		for _, lado in { { nombre = "OjoIbadIzq", x = -0.21 }, { nombre = "OjoIbadDer", x = 0.21 } } do
 			local ojo = Instance.new("Part")
-			ojo.Name = "OjoIbad"
-			ojo.Size = Vector3.new(0.13, 0.09, 0.06)
+			ojo.Name = lado.nombre
+			ojo.Size = Vector3.new(0.13 * escalaCara, 0.09 * escalaCara, 0.06)
 			ojo.Color = azul
 			ojo.Material = Enum.Material.Neon
-			ojo.Anchored = true
-			ojo.CanCollide = false
-			ojo.CFrame = cabeza.CFrame * CFrame.new(ladoX, 0.1, -0.58)
-			ojo.Parent = modelo
+			ojo.Transparency = 0.25
+			ojo.CastShadow = false
+			ojo.CFrame = cabeza.CFrame * CFrame.new(lado.x * escalaCara, 0.1 * escalaCara, zCara)
+			soldarANPC(ojo, cabeza, modelo)
 		end
 	end
 
 	equiparArmaVisual(modelo, def.arma)
+end
+
+-- Las tres plantillas (hombre Rthro, soldado Rthro y mujer R15) se visten con los colores de su faccion.
+local PLANTILLAS_TENIBLES = {
+	PersonajeHombreRthro = true,
+	SoldadoRthro = true,
+	PersonajeMujerR15 = true,
+}
+-- Solo a los hombres Rthro se les oscurece el pelo (Paul, Stilgar...); Chani y Kynes conservan el suyo.
+local PLANTILLAS_PELO_OSCURO = {
+	PersonajeHombreRthro = true,
+	SoldadoRthro = true,
+}
+
+local function esPelo(acc: Accessory): boolean
+	if acc.AccessoryType == Enum.AccessoryType.Hair then
+		return true
+	end
+	local n = string.lower(acc.Name)
+	return n:find("hair") ~= nil or n:find("pelo") ~= nil
 end
 
 -- Clona un avatar humano real revisado de ServerStorage/Modelos (con ropa, pelo y rostro) y lo apoya exactamente sobre la plaza.
@@ -6763,17 +7162,21 @@ local function clonarAvatarHumanoReal(def: DefinicionNPC, baseCF: CFrame): (Mode
 	local clon = plantilla:Clone()
 	clon.Name = def.id
 
+	local tenible = PLANTILLAS_TENIBLES[def.plantilla] == true
 	for _, desc in clon:GetDescendants() do
+		local enAccesorio = desc:FindFirstAncestorWhichIsA("Accessory") ~= nil
 		if desc:IsA("LuaSourceContainer") then
 			desc:Destroy()
-		elseif desc:IsA("SurfaceAppearance") and def.plantilla == "PersonajeHombreRthro" then
+		elseif desc:IsA("SurfaceAppearance") and tenible and not enAccesorio and not (desc.Parent and desc.Parent.Name == "Head") then
+			-- Fuera la textura de ropa del cuerpo; se conservan las del pelo y la cara
 			desc:Destroy()
-		elseif (desc:IsA("Shirt") or desc:IsA("Pants") or desc:IsA("ShirtGraphic")) and def.plantilla == "PersonajeHombreRthro" then
+		elseif (desc:IsA("Shirt") or desc:IsA("Pants") or desc:IsA("ShirtGraphic")) and tenible then
 			desc:Destroy()
 		elseif desc:IsA("BasePart") then
 			desc.Anchored = true
-			desc.CanCollide = (desc.Name == "HumanoidRootPart")
-			if def.plantilla == "PersonajeHombreRthro" then
+			-- Sin colision: nada de bloque invisible que empuje al jugador (el ProximityPrompt no la necesita)
+			desc.CanCollide = false
+			if tenible and not enAccesorio then
 				local n = desc.Name
 				if n:find("Torso") or n:find("Arm") or n:find("Hand") then
 					desc.Color = def.colorTorso
@@ -6796,10 +7199,10 @@ local function clonarAvatarHumanoReal(def: DefinicionNPC, baseCF: CFrame): (Mode
 			desc.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
 		end
 	end
-	if def.plantilla == "PersonajeHombreRthro" then
-		-- Tine el pelo del avatar a tono oscuro fiel a Paul Atreides y Stilgar
+	if PLANTILLAS_PELO_OSCURO[def.plantilla] then
+		-- Tine solo el pelo (no sombreros ni gafas) a tono oscuro fiel a Paul Atreides y Stilgar
 		for _, acc in clon:GetChildren() do
-			if acc:IsA("Accessory") then
+			if acc:IsA("Accessory") and esPelo(acc) then
 				local h = acc:FindFirstChild("Handle")
 				if h and h:IsA("BasePart") then
 					h.Color = Color3.fromRGB(36, 28, 24)
@@ -6856,7 +7259,7 @@ local function construirHumanoideFallback(def: DefinicionNPC, baseCF: CFrame): (
 	for _, d in modelo:GetDescendants() do
 		if d:IsA("BasePart") then
 			d.Anchored = true
-			d.CanCollide = (d.Name == "HumanoidRootPart")
+			d.CanCollide = false
 			d.Material = if d.Name == "Head" then Enum.Material.SmoothPlastic else Enum.Material.Fabric
 		end
 	end
@@ -6995,6 +7398,10 @@ return NPCServidor
 					<Content name="LinkedSource"><null></null></Content>
 					<ProtectedString name="Source"><![CDATA[-- Sala pequena para probar manos y agarre antes de construir Arrakis.
 local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Dune")
+local Config = require(Shared:WaitForChild("Config"))
 
 local SalaPruebas = {}
 
@@ -7022,13 +7429,13 @@ local function crearAgarrable(nombre: string, tamano: Vector3, posicion: Vector3
 	parte.Anchored = false
 	parte.CanCollide = true
 	parte.CastShadow = true
-	parte:SetAttribute("Agarrable", true)
+	parte:SetAttribute(Config.Servidor.EtiquetaAgarrable, true)
 	parte.Parent = padre
-	CollectionService:AddTag(parte, "Agarrable")
+	CollectionService:AddTag(parte, Config.Servidor.EtiquetaAgarrable)
 	return parte
 end
 
-function SalaPruebas.build()
+function SalaPruebas.build(centro: Vector3)
 	local existente = workspace:FindFirstChild("SalaPruebas")
 	if existente then
 		existente:Destroy()
@@ -7038,19 +7445,19 @@ function SalaPruebas.build()
 	sala.Name = "SalaPruebas"
 	sala.Parent = workspace
 
-	crearParte("SueloArena", Vector3.new(60, 1, 60), Vector3.new(0, -0.5, 0), Color3.fromRGB(168, 139, 92), Enum.Material.Sand, sala)
-	crearParte("Mesa", Vector3.new(8, 0.35, 3), Vector3.new(0, 1.2, -8), Color3.fromRGB(86, 84, 76), Enum.Material.Slate, sala)
-	crearParte("Pataderecha", Vector3.new(0.35, 1.2, 0.35), Vector3.new(3.4, 0.6, -8), Color3.fromRGB(86, 84, 76), Enum.Material.Slate, sala)
-	crearParte("Pataizquierda", Vector3.new(0.35, 1.2, 0.35), Vector3.new(-3.4, 0.6, -8), Color3.fromRGB(86, 84, 76), Enum.Material.Slate, sala)
+	crearParte("SueloArena", Vector3.new(60, 1, 60), centro + Vector3.new(0, -0.5, 0), Color3.fromRGB(168, 139, 92), Enum.Material.Sand, sala)
+	crearParte("Mesa", Vector3.new(8, 0.35, 3), centro + Vector3.new(0, 1.2, -8), Color3.fromRGB(86, 84, 76), Enum.Material.Slate, sala)
+	crearParte("Pataderecha", Vector3.new(0.35, 1.2, 0.35), centro + Vector3.new(3.4, 0.6, -8), Color3.fromRGB(86, 84, 76), Enum.Material.Slate, sala)
+	crearParte("Pataizquierda", Vector3.new(0.35, 1.2, 0.35), centro + Vector3.new(-3.4, 0.6, -8), Color3.fromRGB(86, 84, 76), Enum.Material.Slate, sala)
 
-	crearAgarrable("Crysknife", Vector3.new(0.12, 0.12, 1.8), Vector3.new(-2.4, 1.8, -8), Color3.fromRGB(175, 175, 165), Enum.Material.Metal, sala)
-	crearAgarrable("CantimploraDestiltraje", Vector3.new(0.8, 1.3, 0.8), Vector3.new(-0.8, 1.8, -8), Color3.fromRGB(69, 51, 35), Enum.Material.SmoothPlastic, sala)
+	crearAgarrable("Crysknife", Vector3.new(0.12, 0.12, 1.8), centro + Vector3.new(-2.4, 1.8, -8), Color3.fromRGB(175, 175, 165), Enum.Material.Metal, sala)
+	crearAgarrable("CantimploraDestiltraje", Vector3.new(0.8, 1.3, 0.8), centro + Vector3.new(-0.8, 1.8, -8), Color3.fromRGB(69, 51, 35), Enum.Material.SmoothPlastic, sala)
 
-	local frasco = crearAgarrable("FrascoEspecia", Vector3.new(0.5, 0.9, 0.5), Vector3.new(0.8, 1.9, -8), Color3.fromRGB(70, 34, 20), Enum.Material.Glass, sala)
+	local frasco = crearAgarrable("FrascoEspecia", Vector3.new(0.5, 0.9, 0.5), centro + Vector3.new(0.8, 1.9, -8), Color3.fromRGB(70, 34, 20), Enum.Material.Glass, sala)
 	local tapa = Instance.new("Part")
 	tapa.Name = "TapaderaEspecia"
 	tapa.Size = Vector3.new(0.55, 0.12, 0.55)
-	tapa.Position = frasco.Position + Vector3.new(0, 0.48, 0)
+	tapa.Position = centro + Vector3.new(0.8, 2.38, -8)
 	tapa.Color = Color3.fromRGB(38, 38, 38)
 	tapa.Material = Enum.Material.Metal
 	tapa.Anchored = false
@@ -7060,12 +7467,12 @@ function SalaPruebas.build()
 	weld.Part1 = tapa
 	weld.Parent = tapa
 
-	crearAgarrable("Martilleador", Vector3.new(0.18, 0.18, 2), Vector3.new(2.4, 1.8, -8), Color3.fromRGB(105, 76, 48), Enum.Material.Wood, sala)
+	crearAgarrable("Martilleador", Vector3.new(0.18, 0.18, 2), centro + Vector3.new(2.4, 1.8, -8), Color3.fromRGB(105, 76, 48), Enum.Material.Wood, sala)
 
 	local spawn = Instance.new("SpawnLocation")
 	spawn.Name = "SpawnPruebas"
 	spawn.Size = Vector3.new(6, 1, 6)
-	spawn.Position = Vector3.new(0, 0.5, 8)
+	spawn.Position = centro + Vector3.new(0, 0.5, 8)
 	spawn.Anchored = true
 	spawn.Neutral = true
 	spawn.Transparency = 0.35
@@ -8282,6 +8689,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Dune")
 local Config = require(Shared:WaitForChild("Config"))
+local TrajeDune = require(script.Parent:WaitForChild("TrajeDune"))
 
 local VestuarioServidor = {}
 
@@ -8301,6 +8709,7 @@ local function buscarTraje(faccionId: string, trajeId: string?): any
 end
 
 local function limpiarAccesoriosTraje(personaje: Model)
+	TrajeDune.quitar(personaje)
 	for _, nombre in { "CapaDuneJugador", "MochilaDestiltraje", "InsigniaPechoDune", "OjoIbadIzq", "OjoIbadDer" } do
 		local viejo = personaje:FindFirstChild(nombre)
 		if viejo then
@@ -8318,6 +8727,9 @@ local function soldarPieza(personaje: Model, padrePart: BasePart, nombre: string
 	p.Transparency = transparencia or 0
 	p.Anchored = false
 	p.CanCollide = false
+	-- Que las manos VR, el agarre y los raycasts no detecten capa, mochila, insignia ni ojos
+	p.CanQuery = false
+	p.CanTouch = false
 	p.Massless = true
 	p.CastShadow = false
 	p.CFrame = padrePart.CFrame * offsetCF
@@ -8330,12 +8742,59 @@ local function soldarPieza(personaje: Model, padrePart: BasePart, nombre: string
 	return p
 end
 
+-- Accesorios que se conservan (pelo, sombrero y cara). El resto (ropa en capas, espalda, cintura, hombros...) choca con capa y mochila.
+local TIPOS_ACCESORIO_CONSERVAR = {
+	[Enum.AccessoryType.Hair] = true,
+	[Enum.AccessoryType.Hat] = true,
+	[Enum.AccessoryType.Face] = true,
+	[Enum.AccessoryType.Eyebrow] = true,
+	[Enum.AccessoryType.Eyelash] = true,
+}
+
+local function esAccesorioDeCabeza(acc: Accessory): boolean
+	if TIPOS_ACCESORIO_CONSERVAR[acc.AccessoryType] then
+		return true
+	end
+	if acc.AccessoryType ~= Enum.AccessoryType.Unknown then
+		return false
+	end
+	-- Accesorios antiguos sin tipo: se decide por el punto donde se enganchan
+	local handle = acc:FindFirstChild("Handle")
+	local enganche = handle and handle:FindFirstChildWhichIsA("Attachment")
+	if not enganche then
+		return true
+	end
+	local n = enganche.Name
+	return n:find("Hair") ~= nil or n:find("Hat") ~= nil or n:find("Face") ~= nil
+end
+
+-- Quita la ropa 2D y los accesorios de cuerpo del avatar para que se vea el traje de faccion (pelo y cara se quedan).
+local function quitarRopaAvatar(personaje: Model)
+	for _, hijo in personaje:GetChildren() do
+		if hijo:IsA("Shirt") or hijo:IsA("Pants") or hijo:IsA("ShirtGraphic") then
+			hijo:Destroy()
+		elseif hijo:IsA("Accessory") and not esAccesorioDeCabeza(hijo) then
+			hijo:Destroy()
+		end
+	end
+end
+
+local avisados: { [Player]: boolean } = {}
+
 function VestuarioServidor.aplicarTraje(jugador: Player)
 	if not guardadoRef then
 		return
 	end
 	local personaje = jugador.Character
 	if not personaje then
+		return
+	end
+	local humanoid = personaje:FindFirstChildOfClass("Humanoid")
+	if not humanoid then
+		if not avisados[jugador] then
+			avisados[jugador] = true
+			warn("[Dune] Vestuario: el personaje de " .. jugador.Name .. " aun no tiene Humanoid; se reintenta al cargar la apariencia.")
+		end
 		return
 	end
 
@@ -8347,6 +8806,7 @@ function VestuarioServidor.aplicarTraje(jugador: Player)
 	estado.trajeId = traje.id
 
 	limpiarAccesoriosTraje(personaje)
+	quitarRopaAvatar(personaje)
 
 	-- Aplicar paleta de colores del traje a torso, brazos y piernas (respetando cabeza y pelo del avatar)
 	local bodyColors = personaje:FindFirstChildOfClass("BodyColors")
@@ -8358,51 +8818,29 @@ function VestuarioServidor.aplicarTraje(jugador: Player)
 		bodyColors.RightLegColor3 = traje.piernas
 	end
 
-	local upperTorso = (personaje:FindFirstChild("UpperTorso") or personaje:FindFirstChild("Torso")) :: BasePart?
+	-- R15 usa UpperTorso; R6 solo tiene Torso. Las medidas salen del tamano real de la pieza, asi vale para cualquier escala.
+	local esR6 = humanoid.RigType == Enum.HumanoidRigType.R6
+	local upperTorso = (if esR6 then personaje:FindFirstChild("Torso") else personaje:FindFirstChild("UpperTorso")) :: BasePart?
 	if upperTorso then
-		-- Capa del desierto acorde al traje de faccion
-		soldarPieza(
-			personaje,
-			upperTorso,
-			"CapaDuneJugador",
-			Vector3.new(1.65, 2.85, 0.08),
-			CFrame.new(0, -0.85, 0.62) * CFrame.Angles(math.rad(7), 0, 0),
-			traje.capa,
-			Enum.Material.Fabric
-		)
-		-- Mochila recicladora del destiltraje / unidad tactica en la espalda
-		soldarPieza(
-			personaje,
-			upperTorso,
-			"MochilaDestiltraje",
-			Vector3.new(0.95, 1.25, 0.34),
-			CFrame.new(0, 0.05, 0.68),
-			traje.piernas,
-			Enum.Material.Metal
-		)
-		-- Insignia metalica de faccion en el pecho
-		soldarPieza(
-			personaje,
-			upperTorso,
-			"InsigniaPechoDune",
-			Vector3.new(0.38, 0.38, 0.08),
-			CFrame.new(0.28, 0.28, -0.56),
-			traje.acento,
-			Enum.Material.Metal
-		)
+		-- Traje redondeado hecho con codigo (destiltraje, armaduras), igual para jugador y NPC
+		local cabezaTraje = personaje:FindFirstChild("Head") :: BasePart?
+		TrajeDune.vestir(personaje, upperTorso, cabezaTraje, estado.faccion, {
+			torso = traje.torso,
+			piernas = traje.piernas,
+			capa = traje.capa,
+			acento = traje.acento,
+		}, estado.faccion == "Fremen")
 	end
 
-	-- Ojos de Ibad (azul melange sutil en la mirada, fiel a los Fremen y a Paul Muad'Dib)
+	-- Ojos de Ibad (azul melange sutil en la mirada, fiel a los Fremen y a Paul Muad'Dib). Solo Neon, sin luz: en Quest 3 cada luz cuesta.
 	local head = personaje:FindFirstChild("Head") :: BasePart?
 	if head and estado.ojosIbad == true then
 		local azulIbad = Color3.fromRGB(64, 178, 255)
-		local izq = soldarPieza(personaje, head, "OjoIbadIzq", Vector3.new(0.14, 0.1, 0.06), CFrame.new(-0.22, 0.12, -0.58), azulIbad, Enum.Material.Neon, 0.12)
-		soldarPieza(personaje, head, "OjoIbadDer", Vector3.new(0.14, 0.1, 0.06), CFrame.new(0.22, 0.12, -0.58), azulIbad, Enum.Material.Neon, 0.12)
-		local luz = Instance.new("PointLight")
-		luz.Color = azulIbad
-		luz.Brightness = 0.55
-		luz.Range = 5
-		luz.Parent = izq
+		local escalaCara = head.Size.X / 1.2
+		local zCara = -(head.Size.Z / 2 + 0.03)
+		local tamOjo = Vector3.new(0.14 * escalaCara, 0.1 * escalaCara, 0.06)
+		soldarPieza(personaje, head, "OjoIbadIzq", tamOjo, CFrame.new(-0.22 * escalaCara, 0.12 * escalaCara, zCara), azulIbad, Enum.Material.Neon, 0.25)
+		soldarPieza(personaje, head, "OjoIbadDer", tamOjo, CFrame.new(0.22 * escalaCara, 0.12 * escalaCara, zCara), azulIbad, Enum.Material.Neon, 0.25)
 	end
 end
 
@@ -8437,18 +8875,29 @@ function VestuarioServidor.start(remotes: Folder, guardado: any)
 		end
 	end)
 
-	local function conectarJugador(jugador: Player)
-		jugador.CharacterAdded:Connect(function()
-			task.delay(0.4, function()
-				VestuarioServidor.aplicarTraje(jugador)
-			end)
-		end)
-		if jugador.Character then
-			task.delay(0.4, function()
-				VestuarioServidor.aplicarTraje(jugador)
-			end)
+	-- Aplica el traje solo si el personaje sigue siendo el mismo (evita vestir un personaje ya destruido)
+	local function aplicarSiSigue(jugador: Player, personaje: Model)
+		if jugador.Character == personaje and personaje.Parent then
+			VestuarioServidor.aplicarTraje(jugador)
 		end
 	end
+
+	local function conectarJugador(jugador: Player)
+		jugador.CharacterAdded:Connect(function(personaje)
+			task.delay(0.4, aplicarSiSigue, jugador, personaje)
+		end)
+		-- La descripcion del avatar puede llegar despues y sobrescribir el traje: se vuelve a aplicar al terminar de cargar
+		jugador.CharacterAppearanceLoaded:Connect(function(personaje)
+			aplicarSiSigue(jugador, personaje)
+		end)
+		if jugador.Character then
+			task.delay(0.4, aplicarSiSigue, jugador, jugador.Character)
+		end
+	end
+
+	Players.PlayerRemoving:Connect(function(jugador)
+		avisados[jugador] = nil
+	end)
 
 	Players.PlayerAdded:Connect(conectarJugador)
 	for _, j in Players:GetPlayers() do
@@ -8468,6 +8917,281 @@ return VestuarioServidor
 					<int64 name="SourceAssetId">-1</int64>
 					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 					<UniqueId name="UniqueId">4fb4fbb9521ee5360b309d2800009e7b</UniqueId>
+				</Properties>
+			</Item>
+			<Item class="ModuleScript" referent="RBXE96715B8214348B8A1B7500434230FAB">
+				<Properties>
+					<Content name="LinkedSource"><null></null></Content>
+					<ProtectedString name="Source"><![CDATA[-- Rocas de Arrakis hechas con Terrain de verdad (nada de Parts): mesetas con acantilados, domos, agujas,
+-- estratos de color y tallado de cuevas con ruido para que nada quede liso ni redondo de mas.
+local TerrenoRocas = {}
+
+local Terrain = workspace.Terrain
+local PASO = 4 -- resolucion de voxel de Roblox
+
+-- Estratos de abajo arriba (Slate tiene color calido; no se usa Rock para no tener tonos verdosos).
+local ESTRATOS = {
+	Enum.Material.Sandstone,
+	Enum.Material.Sandstone,
+	Enum.Material.Slate,
+	Enum.Material.Sandstone,
+	Enum.Material.Slate,
+	Enum.Material.Sandstone,
+}
+local GROSOR_ESTRATO = 5
+
+-- Material segun la altura, con algo de ruido para que las capas no sean rectas.
+function TerrenoRocas.materialEstrato(x: number, y: number, z: number): Enum.Material
+	local ondulacion = math.noise(x / 40, z / 40, 3.3) * 3
+	local capa = math.floor((y + ondulacion) / GROSOR_ESTRATO) % #ESTRATOS + 1
+	return ESTRATOS[capa]
+end
+
+export type Perfil = "meseta" | "domo" | "aguja"
+
+-- Altura de la roca (relativa a su base) en un punto, segun la distancia normalizada al centro (0 centro, 1 borde).
+local function alturaPerfil(perfil: Perfil, d: number, alto: number, ruidoCima: number): number
+	if d >= 1 then
+		return -math.huge
+	end
+	if perfil == "meseta" then
+		-- Cima casi plana y acantilado fuerte en el ultimo 30 % del radio.
+		local t = math.clamp((1 - d) / 0.3, 0, 1)
+		local acantilado = t * t * (3 - 2 * t)
+		return alto * acantilado + ruidoCima * 4 * acantilado
+	elseif perfil == "aguja" then
+		return alto * (1 - d) ^ 0.6 + ruidoCima * 2
+	end
+	-- domo
+	return alto * math.sqrt(1 - d * d) + ruidoCima * 3
+end
+
+-- Crea una masa de roca con ruido y la mezcla con el terreno que ya hay (no borra la arena de alrededor).
+-- base: centro de la base. radioX/radioZ: tamano. alto: altura. rotY: giro en grados. semilla: cambia la forma.
+function TerrenoRocas.macizo(base: Vector3, radioX: number, radioZ: number, alto: number, perfil: Perfil, semilla: number, rotY: number?)
+	local margen = PASO * 2
+	local radioMax = math.max(radioX, radioZ) * 1.25 + margen
+	local minimo = Vector3.new(base.X - radioMax, base.Y - PASO * 2, base.Z - radioMax)
+	local maximo = Vector3.new(base.X + radioMax, base.Y + alto + 12, base.Z + radioMax)
+	local region = Region3.new(minimo, maximo):ExpandToGrid(PASO)
+	local materiales, ocupaciones = Terrain:ReadVoxels(region, PASO)
+	local tam = materiales.Size
+	local esquina = region.CFrame.Position - region.Size / 2
+	local giro = math.rad(rotY or 0)
+	local cosG, senG = math.cos(giro), math.sin(giro)
+
+	for ix = 1, tam.X do
+		local wx = esquina.X + (ix - 0.5) * PASO
+		for iz = 1, tam.Z do
+			local wz = esquina.Z + (iz - 0.5) * PASO
+			local dx, dz = wx - base.X, wz - base.Z
+			-- Girar al sistema local de la roca
+			local lx = dx * cosG - dz * senG
+			local lz = dx * senG + dz * cosG
+			-- Borde erosionado: el radio cambia con el ruido
+			local erosion = 1 + math.noise(lx / 18, lz / 18, semilla) * 0.22 + math.noise(lx / 7, lz / 7, semilla + 5) * 0.08
+			local d = math.sqrt((lx / radioX) ^ 2 + (lz / radioZ) ^ 2) / erosion
+			local ruidoCima = math.noise(lx / 12, lz / 12, semilla + 11)
+			local h = alturaPerfil(perfil, d, alto, ruidoCima)
+			if h > 0 then
+				local cima = base.Y + h
+				for iy = 1, tam.Y do
+					local wy = esquina.Y + (iy - 0.5) * PASO
+					local diff = cima - wy
+					local occ = if diff >= PASO * 0.5 then 1 elseif diff > -PASO * 0.5 then math.clamp((diff + PASO * 0.5) / PASO, 0, 1) else 0
+					if occ > ocupaciones[ix][iy][iz] then
+						ocupaciones[ix][iy][iz] = occ
+						materiales[ix][iy][iz] = TerrenoRocas.materialEstrato(wx, wy, wz)
+					end
+				end
+			end
+		end
+	end
+	Terrain:WriteVoxels(region, PASO, materiales, ocupaciones)
+end
+
+-- Talla un hueco (cueva, pasillo) con bolas de aire de radio irregular a lo largo de un camino.
+function TerrenoRocas.tallarTunel(desde: Vector3, hasta: Vector3, radio: number, semilla: number)
+	local largo = (hasta - desde).Magnitude
+	local pasos = math.max(1, math.ceil(largo / (radio * 0.5)))
+	for i = 0, pasos do
+		local t = i / pasos
+		local p = desde:Lerp(hasta, t)
+		local r = radio * (1 + math.noise(t * 4, semilla, 0.5) * 0.18)
+		local desvio = Vector3.new(math.noise(t * 3, semilla, 2.1), math.noise(t * 3, semilla, 4.7) * 0.4, math.noise(t * 3, semilla, 7.3)) * radio * 0.25
+		Terrain:FillBall(p + desvio, r, Enum.Material.Air)
+	end
+end
+
+-- Talla una sala irregular: una bola grande y varias pequenas alrededor.
+function TerrenoRocas.tallarSala(centro: Vector3, radio: number, semilla: number)
+	Terrain:FillBall(centro, radio, Enum.Material.Air)
+	for i = 1, 5 do
+		local ang = i * 1.257 + semilla
+		local off = Vector3.new(math.cos(ang), math.noise(i, semilla, 1.9) * 0.3, math.sin(ang)) * radio * 0.55
+		Terrain:FillBall(centro + off, radio * (0.55 + (math.noise(i, semilla, 3.1) + 1) * 0.15), Enum.Material.Air)
+	end
+end
+
+-- Suelo de terreno plano (para caminar comodo dentro de cuevas o caminos). superficieY = altura del suelo.
+function TerrenoRocas.suelo(centro: Vector3, tamanoX: number, tamanoZ: number, superficieY: number, material: Enum.Material, rotY: number?)
+	local grosor = PASO
+	local cf = CFrame.new(centro.X, superficieY - grosor / 2, centro.Z) * CFrame.Angles(0, math.rad(rotY or 0), 0)
+	Terrain:FillBlock(cf, Vector3.new(tamanoX, grosor, tamanoZ), material)
+end
+
+return TerrenoRocas
+]]></ProtectedString>
+					<string name="ScriptGuid">{7759AD25-2DF7-4E1A-B0D4-0CE88783B65E}</string>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">TerrenoRocas</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">7254216c0813a3ee0b312e1c00009b01</UniqueId>
+				</Properties>
+			</Item>
+			<Item class="ModuleScript" referent="RBX34E9FB294BD3472FABF329B36D74F4AD">
+				<Properties>
+					<Content name="LinkedSource"><null></null></Content>
+					<ProtectedString name="Source"><![CDATA[-- Trajes de Dune hechos con codigo y piezas redondeadas (nada de cajas): destiltraje Fremen con mochila
+-- recicladora, tubos y capucha; uniformes Atreides y Harkonnen con hombreras y gorguera. Sirve para jugador y NPC.
+-- Ligero para Quest 3: unas 10-14 piezas por personaje, sin sombras, sin luces, sin masa y sin colision.
+local TrajeDune = {}
+
+local ATRIBUTO = "PiezaTrajeDune"
+
+export type Colores = {
+	torso: Color3,
+	piernas: Color3,
+	capa: Color3,
+	acento: Color3,
+}
+
+local function pieza(personaje: Model, padre: BasePart, nombre: string, forma: Enum.PartType, tamano: Vector3, cf: CFrame, color: Color3, material: Enum.Material): Part
+	local p = Instance.new("Part")
+	p.Name = nombre
+	p.Shape = forma
+	p.Size = tamano
+	p.Color = color
+	p.Material = material
+	p.Anchored = false
+	p.CanCollide = false
+	-- Que las manos VR, el agarre y los raycasts no detecten el traje
+	p.CanQuery = false
+	p.CanTouch = false
+	p.Massless = true
+	p.CastShadow = false
+	p.CFrame = cf
+	p:SetAttribute(ATRIBUTO, true)
+	p.Parent = personaje
+	local w = Instance.new("WeldConstraint")
+	w.Part0 = padre
+	w.Part1 = p
+	w.Parent = p
+	return p
+end
+
+-- Tubo fino entre dos puntos (en el espacio de "base"); el cilindro de Roblox va a lo largo de X.
+local function tubo(personaje: Model, padre: BasePart, base: CFrame, nombre: string, desde: Vector3, hasta: Vector3, grosor: number, color: Color3)
+	local a = (base * CFrame.new(desde)).Position
+	local b = (base * CFrame.new(hasta)).Position
+	local largo = (b - a).Magnitude
+	if largo < 0.05 then
+		return
+	end
+	local cf = CFrame.lookAt((a + b) / 2, b) * CFrame.Angles(0, math.rad(90), 0)
+	pieza(personaje, padre, nombre, Enum.PartType.Cylinder, Vector3.new(largo, grosor, grosor), cf, color, Enum.Material.Rubber)
+end
+
+-- Quita todas las piezas de traje puestas antes (para cambiar de traje o de faccion).
+function TrajeDune.quitar(personaje: Model)
+	for _, hijo in personaje:GetChildren() do
+		if hijo:GetAttribute(ATRIBUTO) then
+			hijo:Destroy()
+		end
+	end
+end
+
+-- Viste al personaje. torso = UpperTorso (R15) o Torso (R6). cabeza puede faltar.
+function TrajeDune.vestir(personaje: Model, torso: BasePart, cabeza: BasePart?, faccion: string, colores: Colores, conCapucha: boolean?)
+	TrajeDune.quitar(personaje)
+
+	local e = torso.Size.X / 2 -- escala: 1 en un torso normal
+	local zEsp = torso.Size.Z / 2
+	local yAlto = torso.Size.Y / 2
+	local base = torso.CFrame
+	local esFremen = faccion == "Fremen"
+
+	-- 1) Espalda: mochila recicladora (Fremen) o placa dorsal redondeada (Atreides/Harkonnen)
+	local fondoMochila = zEsp
+	if esFremen then
+		local diam = 0.42 * e
+		for i, x in { -0.24 * e, 0.24 * e } do
+			local cf = base * CFrame.new(x, 0.02 * e, zEsp + diam / 2) * CFrame.Angles(0, 0, math.rad(90))
+			pieza(personaje, torso, "DepositoDestiltraje" .. i, Enum.PartType.Cylinder, Vector3.new(1.1 * e, diam, diam), cf, colores.piernas, Enum.Material.Metal)
+			pieza(personaje, torso, "TapaDeposito" .. i, Enum.PartType.Ball, Vector3.one * diam, base * CFrame.new(x, 0.57 * e, zEsp + diam / 2), colores.acento:Lerp(colores.piernas, 0.6), Enum.Material.Metal)
+		end
+		fondoMochila = zEsp + diam
+		-- Tubos de recogida de agua: de los depositos, por encima de los hombros, hasta el cuello
+		for i, lado in { -1, 1 } do
+			tubo(personaje, torso, base, "TuboDestiltraje" .. i, Vector3.new(0.24 * e * lado, 0.6 * e, zEsp + 0.2 * e), Vector3.new(0.3 * e * lado, yAlto + 0.06, 0), 0.09 * e, Color3.fromRGB(46, 40, 34))
+			tubo(personaje, torso, base, "TuboCuello" .. i, Vector3.new(0.3 * e * lado, yAlto + 0.06, 0), Vector3.new(0.14 * e * lado, yAlto - 0.05, -zEsp - 0.04), 0.09 * e, Color3.fromRGB(46, 40, 34))
+		end
+	else
+		local cf = base * CFrame.new(0, 0.1 * e, zEsp + 0.08 * e) * CFrame.Angles(0, math.rad(90), 0)
+		pieza(personaje, torso, "PlacaDorsal", Enum.PartType.Cylinder, Vector3.new(0.16 * e, 1.25 * e, 1.25 * e), cf, colores.torso:Lerp(Color3.new(0, 0, 0), 0.25), Enum.Material.Metal)
+		fondoMochila = zEsp + 0.16 * e
+	end
+
+	-- 2) Cuello: anillo del destiltraje o gorguera de armadura
+	pieza(personaje, torso, "Gorguera", Enum.PartType.Cylinder, Vector3.new(0.22 * e, 0.62 * e, 0.62 * e), base * CFrame.new(0, yAlto + 0.04, 0) * CFrame.Angles(0, 0, math.rad(90)), if esFremen then colores.piernas else colores.acento:Lerp(colores.torso, 0.55), Enum.Material.Metal)
+
+	-- 3) Hombreras redondas (armadura) o costuras del destiltraje (bolas pequenas)
+	local diamHombro = if esFremen then 0.42 * e else 0.78 * e
+	for i, lado in { -1, 1 } do
+		local cf = base * CFrame.new((torso.Size.X / 2 + diamHombro * 0.12) * lado, yAlto - diamHombro * 0.2, 0)
+		pieza(personaje, torso, "Hombrera" .. i, Enum.PartType.Ball, Vector3.one * diamHombro, cf, if esFremen then colores.torso else colores.torso:Lerp(colores.acento, 0.15), Enum.Material.Metal)
+	end
+
+	-- 4) Capa curvada en tres panos que envuelven la espalda (cae desde los hombros, sin tocar las piernas)
+	local altoCapa = 2.2 * e
+	local zCapa = fondoMochila + 0.06
+	local anchoPano = 0.62 * e
+	for i, dato in { { x = 0, giro = 0 }, { x = -1, giro = -28 }, { x = 1, giro = 28 } } do
+		local cf = base
+			* CFrame.new(dato.x * (anchoPano * 0.86), yAlto - altoCapa / 2 + 0.05, zCapa - math.abs(dato.x) * 0.16 * e)
+			* CFrame.Angles(math.rad(6), math.rad(dato.giro), 0)
+		pieza(personaje, torso, "Capa" .. i, Enum.PartType.Block, Vector3.new(anchoPano, altoCapa, 0.06), cf, colores.capa, Enum.Material.Fabric)
+	end
+
+	-- 5) Insignia redonda de faccion en el pecho
+	local cfInsignia = base * CFrame.new(0.28 * e, 0.28 * e, -(zEsp + 0.03)) * CFrame.Angles(0, math.rad(90), 0)
+	pieza(personaje, torso, "InsigniaPecho", Enum.PartType.Cylinder, Vector3.new(0.06, 0.36 * e, 0.36 * e), cfInsignia, colores.acento, Enum.Material.Metal)
+
+	-- 6) Capucha Fremen: tela que cubre nuca y coronilla y deja la cara a la vista
+	if esFremen and conCapucha ~= false and cabeza then
+		local d = cabeza.Size.X * 1.22
+		local cf = cabeza.CFrame * CFrame.new(0, 0.06 * d, 0.2 * cabeza.Size.Z)
+		pieza(personaje, cabeza, "Capucha", Enum.PartType.Ball, Vector3.one * d, cf, colores.capa, Enum.Material.Fabric)
+	end
+end
+
+return TrajeDune
+]]></ProtectedString>
+					<string name="ScriptGuid">{0766C6B1-4743-47BF-849C-A2586D21EE81}</string>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
+					<string name="Name">TrajeDune</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					<UniqueId name="UniqueId">7254216c0813a3ee0b312e1c00009b04</UniqueId>
 				</Properties>
 			</Item>
 		</Item>
@@ -189944,21 +190668,6 @@ return VestuarioServidor
 			</Item>
 		</Item>
 	</Item>
-	<Item class="ServiceVisibilityService" referent="RBX079E7B204B264B1AA9EF3B007FECE641">
-		<Properties>
-			<BinaryString name="HiddenServices">AAAAAA==</BinaryString>
-			<BinaryString name="VisibleServices">AAAAAA==</BinaryString>
-			<BinaryString name="AttributesSerialize"></BinaryString>
-			<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
-			<bool name="DefinesCapabilities">false</bool>
-			<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
-			<string name="Name">ServiceVisibilityService</string>
-			<BinaryString name="SerializedOverrides"></BinaryString>
-			<int64 name="SourceAssetId">-1</int64>
-			<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
-			<UniqueId name="UniqueId">4fb4fbb9521ee5360b309d28000003d6</UniqueId>
-		</Properties>
-	</Item>
 	<Item class="VideoService" referent="RBX931D2AB84C204F25ACBA00012B757FF9">
 		<Properties>
 			<BinaryString name="AttributesSerialize"></BinaryString>
@@ -190030,8 +190739,7 @@ return VestuarioServidor
 			<float name="ShadowSoftness">0.5</float>
 			<token name="Technology">3</token>
 			<string name="TimeOfDay">14:00:00</string>
-			<BinaryString name="AttributesSerialize"><![CDATA[AgAAACYAAABSQlhfTGlnaHRpbmdUZWNobm9sb2d5VW5pZmllZE1pZ3JhdGlvbgMBIAAAAFJC
-WF9PcmlnaW5hbFRlY2hub2xvZ3lPbkZpbGVMb2FkBAMAAAA=]]></BinaryString>
+			<BinaryString name="AttributesSerialize">AQAAACYAAABSQlhfTGlnaHRpbmdUZWNobm9sb2d5VW5pZmllZE1pZ3JhdGlvbgMB</BinaryString>
 			<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 			<bool name="DefinesCapabilities">false</bool>
 			<UniqueId name="HistoryId">00000000000000000000000000000000</UniqueId>
