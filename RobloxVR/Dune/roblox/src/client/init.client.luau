@@ -41,15 +41,41 @@ local function aplicarTransparenciaAvatar(valor: number)
 	end
 end
 
--- Controlador de musica (se activa automaticamente al poner el SoundId en Config.Musica.TemaPrincipalId).
+-- Controlador de musica principal de Arrakis: bucle continuo con volumen bajo al entrar en Play.
+-- Acepta tanto "rbxassetid://1234567890" como "1234567890" en Config.Musica.TemaPrincipalId.
+local function normalizarAssetId(raw: any): string
+	local texto = string.gsub(tostring(raw or ""), "%s+", "")
+	if texto == "" then
+		return ""
+	end
+	if string.match(texto, "^%d+$") then
+		return "rbxassetid://" .. texto
+	end
+	return texto
+end
+
 local musicaAmbiente = Instance.new("Sound")
 musicaAmbiente.Name = "MusicaArrakis"
 musicaAmbiente.Looped = true
 musicaAmbiente.Volume = Config.Musica.VolumenInicial
+musicaAmbiente.RollOffMaxDistance = 0
 musicaAmbiente.Parent = SoundService
-if Config.Musica.TemaPrincipalId ~= "" then
-	musicaAmbiente.SoundId = Config.Musica.TemaPrincipalId
-	musicaAmbiente:Play()
+
+local temaId = normalizarAssetId(Config.Musica.TemaPrincipalId)
+if temaId ~= "" then
+	musicaAmbiente.SoundId = temaId
+	task.spawn(function()
+		local ok = pcall(function()
+			musicaAmbiente:Play()
+		end)
+		if ok then
+			print("[Dune] Musica principal iniciada en bucle (volumen " .. tostring(musicaAmbiente.Volume) .. "):", temaId)
+		else
+			warn("[Dune] No se pudo reproducir el audio configurado:", temaId)
+		end
+	end)
+else
+	print("[Dune] Musica en silencio: pega el AssetId de dune-music.mp3 en Config.Musica.TemaPrincipalId (src/shared/Config.luau).")
 end
 
 local function cambiarVolumenMusica(volumen: number)

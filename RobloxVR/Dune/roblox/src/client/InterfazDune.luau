@@ -999,7 +999,7 @@ function InterfazDune.start(manos: any, opciones: { esRobloxVR: boolean, alCambi
 		{ nombre = "Normal", valor = 0.35 },
 		{ nombre = "Alto", valor = 0.7 },
 	} do
-		local b = crearBoton(filaVol, "Vol" .. nivel.nombre, nivel.nombre, UDim2.new(0.24, 0, 1, 0), nivel.nombre == "Normal" and Color3.fromRGB(154, 96, 48) or Color3.fromRGB(52, 46, 40), idx)
+		local b = crearBoton(filaVol, "Vol" .. nivel.nombre, nivel.nombre, UDim2.new(0.24, 0, 1, 0), nivel.nombre == "Bajo" and Color3.fromRGB(154, 96, 48) or Color3.fromRGB(52, 46, 40), idx)
 		b.ZIndex = 24
 		b.MouseButton1Click:Connect(function()
 			for _, otro in botonesVol do

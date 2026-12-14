@@ -7,10 +7,13 @@ Config.MaxNPC = 29
 Config.Estilo = "Desierto cinematografico realista de Arrakis, personajes humanos y mundo abierto"
 Config.Plataformas = { "MetaQuest2", "MetaQuest3", "MetaQuest3S", "PC", "Movil" }
 
--- Musica: subir el .mp3 de assets/musica/ a Roblox Creator Hub y pegar aqui el rbxassetid://...
+-- Musica principal de Arrakis (en bucle con volumen bajo al iniciar Play):
+-- 1) Sube assets/musica/dune-music.mp3 (recortado a <= 7 min y <= 20 MB) a Roblox Creator Hub (Audio).
+-- 2) Pega aqui el AssetId que te de Roblox (ej. "rbxassetid://1234567890" o solo "1234567890").
+-- 3) Anota el AssetId y los creditos en assets/CREDITOS_MUSICA.md.
 Config.Musica = {
 	TemaPrincipalId = "",
-	VolumenInicial = 0.35,
+	VolumenInicial = 0.2,
 }
 
 -- Imagenes oficiales (los PNG generados estan en assets/icono/ para subir a Creator Hub).
