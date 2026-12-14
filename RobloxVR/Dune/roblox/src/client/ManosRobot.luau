@@ -302,12 +302,13 @@ local function colocar(mano: Mano, cf: CFrame)
 	workspace:BulkMoveTo(partes, posiciones, Enum.BulkMoveMode.FireCFrameChanged)
 end
 
-local function objetoMasCercano(posicion: Vector3, alcance: number): BasePart?
+local function objetoMasCercano(posicion: Vector3, alcance: number, esVRReal: boolean): BasePart?
 	local mejor: BasePart? = nil
 	local mejorDistancia = alcance
 	local jugador = Players.LocalPlayer
 	for _, objeto in CollectionService:GetTagged(Config.Servidor.EtiquetaAgarrable) do
-		if objeto:IsA("BasePart") and not objeto.Anchored and objeto:IsDescendantOf(workspace) then
+		local tienePrompt = objeto:FindFirstChild("CogerObjeto") ~= nil
+		if objeto:IsA("BasePart") and not objeto.Anchored and objeto:IsDescendantOf(workspace) and (esVRReal or not tienePrompt) then
 			local posicionLocal = objeto.CFrame:PointToObjectSpace(posicion)
 			local mitad = objeto.Size / 2
 			local dentro = Vector3.new(
@@ -327,8 +328,9 @@ local function objetoMasCercano(posicion: Vector3, alcance: number): BasePart?
 end
 
 function ManosRobot:_agarrar(mano: Mano): boolean
-	local alcance = (self.modoVR and self.esVR) and Config.Mano.Alcance or Config.Mano.AlcanceEscritorio
-	local objetivo = objetoMasCercano(mano.cframe.Position, alcance)
+	local esVRReal = self.modoVR and self.esVR
+	local alcance = esVRReal and Config.Mano.Alcance or Config.Mano.AlcanceEscritorio
+	local objetivo = objetoMasCercano(mano.cframe.Position, alcance, esVRReal)
 	if not objetivo then
 		return false
 	end

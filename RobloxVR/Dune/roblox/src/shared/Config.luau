@@ -199,4 +199,10 @@ Config.Servidor = {
 	EtiquetaAgarrable = "Agarrable",
 }
 
+Config.SalaPruebas = {
+	Activa = true,
+	SoloEnStudio = true,
+	Centro = Vector3.new(0, 400, 0),
+}
+
 return Config

@@ -63,13 +63,10 @@ local function dispararDardoMaula(jugador: Player, handle: BasePart)
 	dardo.Color = Color3.fromRGB(242, 188, 92)
 	dardo.Material = Enum.Material.Neon
 	dardo.CanCollide = false
+	dardo.Anchored = false
 	dardo.CFrame = CFrame.lookAt(handle.Position + dir * 1.6, handle.Position + dir * 20)
 	dardo.Parent = workspace
-
-	local bv = Instance.new("BodyVelocity")
-	bv.Velocity = dir * 140
-	bv.MaxForce = Vector3.new(1e5, 1e5, 1e5)
-	bv.Parent = dardo
+	dardo.AssemblyLinearVelocity = dir * 140
 
 	Debris:AddItem(dardo, 1.4)
 end
@@ -266,6 +263,13 @@ local function cercaDelJugador(jugador: Player, objeto: BasePart): boolean
 	return (raiz.Position - objeto.Position).Magnitude <= Config.Servidor.MaxDistanciaAgarre
 end
 
+local function liberarObjeto(objeto: BasePart)
+	objeto:SetAttribute("HeldBy", nil)
+	pcall(function()
+		objeto:SetNetworkOwnershipAuto()
+	end)
+end
+
 function AgarreServidor.start(remotes: Folder, alAgarrar: ((Player, BasePart) -> ())?, alUsarMartilleador: ((Player) -> ())?)
 	local pedir = remotes:WaitForChild("PedirAgarre") :: RemoteEvent
 	local soltar = remotes:WaitForChild("Soltar") :: RemoteEvent
@@ -361,14 +365,59 @@ function AgarreServidor.start(remotes: Folder, alAgarrar: ((Player, BasePart) ->
 		end)
 	end)
 
-	Players.PlayerRemoving:Connect(function(jugador)
-		ultimaPeticion[jugador] = nil
+	local function liberarObjetosDelJugador(jugador: Player)
 		for _, objeto in CollectionService:GetTagged(Config.Servidor.EtiquetaAgarrable) do
 			if objeto:IsA("BasePart") and objeto:GetAttribute("HeldBy") == jugador.UserId then
-				objeto:SetAttribute("HeldBy", nil)
-				pcall(function()
-					objeto:SetNetworkOwnershipAuto()
-				end)
+				liberarObjeto(objeto)
+			end
+		end
+	end
+
+	local function conectarPersonaje(jugador: Player, personaje: Model)
+		local humanoide = personaje:FindFirstChildOfClass("Humanoid")
+		if humanoide then
+			humanoide.Died:Connect(function()
+				liberarObjetosDelJugador(jugador)
+			end)
+		end
+	end
+
+	local function conectarJugador(jugador: Player)
+		jugador.CharacterAdded:Connect(function(personaje)
+			conectarPersonaje(jugador, personaje)
+		end)
+		jugador.CharacterRemoving:Connect(function()
+			liberarObjetosDelJugador(jugador)
+		end)
+		if jugador.Character then
+			conectarPersonaje(jugador, jugador.Character)
+		end
+	end
+
+	for _, jugador in Players:GetPlayers() do
+		conectarJugador(jugador)
+	end
+	Players.PlayerAdded:Connect(conectarJugador)
+	Players.PlayerRemoving:Connect(function(jugador)
+		ultimaPeticion[jugador] = nil
+		liberarObjetosDelJugador(jugador)
+	end)
+
+	task.spawn(function()
+		while true do
+			task.wait(0.5)
+			for _, objeto in CollectionService:GetTagged(Config.Servidor.EtiquetaAgarrable) do
+				if objeto:IsA("BasePart") then
+					local heldBy = objeto:GetAttribute("HeldBy")
+					if heldBy ~= nil then
+						local dueno = if typeof(heldBy) == "number" then Players:GetPlayerByUserId(heldBy) else nil
+						local personaje = dueno and dueno.Character
+						local raiz = personaje and personaje:FindFirstChild("HumanoidRootPart") :: BasePart?
+						if not raiz or (raiz.Position - objeto.Position).Magnitude > Config.Servidor.MaxDistanciaAgarre * 2 then
+							liberarObjeto(objeto)
+						end
+					end
+				end
 			end
 		end
 	end)
