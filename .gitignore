@@ -8,3 +8,5 @@ Thumbs.db
 *.rbxmx
 *.rbxlx.lock
 **/lugares-locales/
+# Excepcion: modelos limpios de la Tienda de creadores de Dune (los carga Rojo en ServerStorage/Modelos)
+!RobloxVR/Dune/roblox/assets/modelos/*.rbxmx
