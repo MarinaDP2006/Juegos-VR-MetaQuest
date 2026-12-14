@@ -8,5 +8,5 @@ Música ambiental para Arrakis subida a **Roblox Creator Hub** (Audio) y configu
 
 ## Notas de subida a Roblox Creator Hub
 - Límite oficial de audio en Roblox: **máximo 20 MB y máximo 7 minutos** (`.mp3` o `.ogg`).
-- `dune-music.mp3` actual mide **26,83 MB** y dura **11:42**, por lo que hay que recortarlo a ≤ 6–7 minutos (o exportarlo a 192 kbps ≤ 20 MB) antes de subirlo.
+- `dune-music.mp3` ya está recortado a **06:30**, **192 kbps** y **9,21 MB** (con fundido suave de 4 s al final para el bucle), dentro del límite oficial de Roblox Creator Hub (`≤ 7 min` y `≤ 20 MB`).
 - **Copyright:** Roblox aplica detección automática de derechos de autor sobre bandas sonoras comerciales (como Hans Zimmer / *Dune* oficial) y también sobre remixes que conserven grabaciones protegidas. Si Roblox rechaza el archivo, sustitúyelo por una pista libre de derechos estilo desierto cinematográfico (CC-BY o licencia libre de Roblox Creator Store / Pixabay / Free Music Archive) y actualiza esta tabla.
