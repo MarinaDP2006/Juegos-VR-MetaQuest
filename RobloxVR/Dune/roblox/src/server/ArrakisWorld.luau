@@ -201,7 +201,7 @@ local function construirAmbiente()
 	Lighting.GeographicLatitude = 20
 	Lighting.Brightness = 3.1
 	Lighting.GlobalShadows = true
-	Lighting.ShadowSoftness = 0.25
+	Lighting.ShadowSoftness = Config.Ambiente.ShadowSoftness -- sombras suaves; ShadowMap como Marvel, va bien en Quest
 	Lighting.EnvironmentDiffuseScale = 0.85
 	Lighting.EnvironmentSpecularScale = 0.9
 	Lighting.OutdoorAmbient = Color3.fromRGB(156, 130, 96)
@@ -229,12 +229,12 @@ local function construirAmbiente()
 		atmosfera = Instance.new("Atmosphere")
 		atmosfera.Parent = Lighting
 	end
-	atmosfera.Density = 0.32
+	atmosfera.Density = Config.Ambiente.AtmosferaDensidad
 	atmosfera.Offset = 0.14
 	atmosfera.Color = Color3.fromRGB(224, 178, 122)
 	atmosfera.Decay = Color3.fromRGB(124, 86, 52)
 	atmosfera.Glare = 0.34
-	atmosfera.Haze = 2.0
+	atmosfera.Haze = Config.Ambiente.AtmosferaHaze -- calima de polvo en el horizonte
 
 	local bloom = Lighting:FindFirstChild("DuneBloom") :: BloomEffect?
 	if not bloom then
@@ -242,7 +242,7 @@ local function construirAmbiente()
 		bloom.Name = "DuneBloom"
 		bloom.Parent = Lighting
 	end
-	bloom.Intensity = 0.38
+	bloom.Intensity = Config.Ambiente.BloomNormal
 	bloom.Size = 26
 	bloom.Threshold = 1.02
 
@@ -252,8 +252,8 @@ local function construirAmbiente()
 		rayos.Name = "DuneSunRays"
 		rayos.Parent = Lighting
 	end
-	rayos.Intensity = 0.22
-	rayos.Spread = 0.78
+	rayos.Intensity = Config.Ambiente.RayosIntensidad
+	rayos.Spread = Config.Ambiente.RayosSpread
 
 	local correccion = Lighting:FindFirstChild("DuneColor") :: ColorCorrectionEffect?
 	if not correccion then

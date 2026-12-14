@@ -64,6 +64,7 @@ end
 
 local ManosRobot = require(script:WaitForChild("ManosRobot"))
 local InterfazDune = require(script:WaitForChild("InterfazDune"))
+local AmbienteCliente = require(script:WaitForChild("AmbienteCliente"))
 
 local manos = ManosRobot.new()
 local modoVR = false
@@ -77,6 +78,7 @@ local function aplicarModoVista(activarVR: boolean)
 	modoVR = activarVR
 	player:SetAttribute("ModoVR", activarVR)
 	manos:setModoVR(activarVR)
+	AmbienteCliente.setModoVR(activarVR)
 
 	if activarVR then
 		player.CameraMinZoomDistance = 0.5
@@ -92,6 +94,7 @@ local function aplicarModoVista(activarVR: boolean)
 	end
 end
 
+AmbienteCliente.start(false)
 aplicarModoVista(false)
 InterfazDune.start(manos, {
 	esRobloxVR = VRService.VREnabled,
