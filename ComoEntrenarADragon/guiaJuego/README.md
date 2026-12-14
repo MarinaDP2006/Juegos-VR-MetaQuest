@@ -14,11 +14,14 @@ Interfaz cinematográfica: menús, botones, letra elegante legible PC/VR, iconos
 ## Backend (servidor)
 Spawn por facción/héroe, NPC vivos con rutinas, enemigos/patrullas, misiones y progreso por días reales con reinicio, guardado, tienda Developer Products/Game Passes, VIP por UserId aprobado por Nina, portales comunidad, clima/tormentas/ciclo día-noche según juego, combate y vehículos autoritativos en servidor.
 
-## Monetización, VIP y comunidad
-- 10 Robux: cosmético, color/montura básica, gesto. 25: herramienta/objeto útil, ropa, accesorio. 50: zona extra pequeña, vehículo/montura especial, héroe/facción variante. 100: pack grande, lugar extra, legendario cosmético.
-- Nada de pagar para ganar misiones principales; lo de pago es avance de misiones (sin hacer una no haces la otra), ventajas en armas/habilidades o dragones. Developer Products / Game Passes de cada juego.
-- VIP solo contactando con Nina: no se compra solo en el juego, Nina aprueba y se añade UserId a lista VIP servidor (`codigo/server/VIP.luau`); quitar VIP = quitar UserId. Ventajas: acceso anticipado, cosméticos VIP, sala/comunidad privada, nombre destacado.
-- Una comunidad/grupo Roblox para Marvel + Dune + HTTYD, anuncios, eventos en los 3, normas claras, portales/teletransportes entre experiencias.
+## Monetización, VIP y comunidad — Berk
+- **10 Robux:** color de silla, pintura de escamas del dragón vinculado y gesto vikingo.
+- **25 Robux:** herramienta de trabajo útil, ropa vikinga, accesorio de explorador/entrenador y mejora cosmética de la silla.
+- **50 Robux:** drakkar especial, montura/dragón variante o zona extra pequeña en Berk, Isla Melodía o Isla de los Dragones.
+- **100 Robux:** pack legendario de Berk: silla y colores completos del dragón principal, isla/lugar extra y cosmético legendario vikingo.
+- Pagar no gana las misiones principales de Vikingo, Explorador ni Entrenador: lo de pago es avance entre misiones encadenadas y ventaja en dragones/habilidades, nunca saltarse la historia. Developer Products / Game Passes propios de ComoEntrenarADragon.
+- **VIP solo contactando con Nina:** no se compra dentro del juego; Nina aprueba y se añade el UserId a `codigo/server/VIP.luau` (quitar VIP = quitar el UserId). Ventajas en Berk: acceso anticipado a islas, cosméticos VIP, sala privada en el Gran Salón y nombre destacado.
+- Comunidad única de los 3 juegos, con portales en el puerto de Berk hacia Dune y Marvel. Detalle completo: `documentacion/MONETIZACION_VIP_COMUNIDAD.md`.
 
 ## Misiones (10 por facción)
 ### Vikingo

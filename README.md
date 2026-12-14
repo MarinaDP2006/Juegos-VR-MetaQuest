@@ -15,7 +15,8 @@ Ramas: `marvel`, `httyd`, `dune` — ninguna IA las borra, solo Nina; cada una s
 Mundo completo, mapa completo e interfaz con iconos primero. Movimiento y demás funcionamiento al final, mirando assets. Modelos en Unity exportados a Roblox porque Nina no domina Blender y Roblox Studio genera mal.
 
 ## Monetización, VIP y comunidad
-- 10 Robux: cosmético, color/montura básica, gesto. 25: herramienta/objeto útil, ropa, accesorio. 50: zona extra pequeña, vehículo/montura especial, héroe/facción variante. 100: pack grande, lugar extra, legendario cosmético.
-- Nada de pagar para ganar misiones principales; lo de pago es avance de misiones (sin hacer una no haces la otra), ventajas en armas/habilidades o dragones. Developer Products / Game Passes de cada juego.
-- VIP solo contactando con Nina: no se compra solo en el juego, Nina aprueba y se añade UserId a lista VIP servidor (`codigo/server/VIP.luau`); quitar VIP = quitar UserId. Ventajas: acceso anticipado, cosméticos VIP, sala/comunidad privada, nombre destacado.
-- Una comunidad/grupo Roblox para Marvel + Dune + HTTYD, anuncios, eventos en los 3, normas claras, portales/teletransportes entre experiencias.
+Cada juego tiene la suya, adaptada a su mundo (nada de texto genérico repetido):
+- **Dune:** destiltraje, ganchos, ornithopter y sala VIP en la base de facción → `Dune/documentacion/MONETIZACION_VIP_COMUNIDAD.md`
+- **Marvel:** trajes y variantes de héroe, tempad gratis y sala VIP en la TVA → `Marvel/documentacion/MONETIZACION_VIP_COMUNIDAD.md`
+- **ComoEntrenarADragon:** silla y colores del dragón, drakkar y sala VIP en el Gran Salón de Berk → `ComoEntrenarADragon/documentacion/MONETIZACION_VIP_COMUNIDAD.md`
+Precios comunes 10/25/50/100 Robux, VIP solo contactando con Nina y aprobando ella, y una sola comunidad con portales entre los 3 juegos.
