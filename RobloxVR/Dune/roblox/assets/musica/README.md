@@ -1,7 +1,0 @@
-# Música de Dune Experience VR
-
-Coloca aquí el archivo .mp3 del remix de Dune (un único .mp3 para este juego).
-
-- Apunta el AssetId subido a Roblox Creator Hub en ../CREDITOS_MUSICA.md.
-
-- Recuerda: en Roblox Studio la pista se sube como Audio desde Creator Hub para reproducirla en el juego; el .mp3 aquí sirve como copia de referencia en local y en GitHub.

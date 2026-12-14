@@ -25,36 +25,12 @@ end
 
 local function limpiarAccesoriosTraje(personaje: Model)
 	TrajeDune.quitar(personaje)
-	for _, nombre in { "CapaDuneJugador", "MochilaDestiltraje", "InsigniaPechoDune", "OjoIbadIzq", "OjoIbadDer" } do
+	for _, nombre in { "CapaDuneJugador", "MochilaDestiltraje", "InsigniaPechoDune" } do
 		local viejo = personaje:FindFirstChild(nombre)
 		if viejo then
 			viejo:Destroy()
 		end
 	end
-end
-
-local function soldarPieza(personaje: Model, padrePart: BasePart, nombre: string, tamano: Vector3, offsetCF: CFrame, color: Color3, material: Enum.Material, transparencia: number?): Part
-	local p = Instance.new("Part")
-	p.Name = nombre
-	p.Size = tamano
-	p.Color = color
-	p.Material = material
-	p.Transparency = transparencia or 0
-	p.Anchored = false
-	p.CanCollide = false
-	-- Que las manos VR, el agarre y los raycasts no detecten capa, mochila, insignia ni ojos
-	p.CanQuery = false
-	p.CanTouch = false
-	p.Massless = true
-	p.CastShadow = false
-	p.CFrame = padrePart.CFrame * offsetCF
-	p.Parent = personaje
-
-	local w = Instance.new("WeldConstraint")
-	w.Part0 = padrePart
-	w.Part1 = p
-	w.Parent = p
-	return p
 end
 
 -- Accesorios que se conservan (pelo, sombrero y cara). El resto (ropa en capas, espalda, cintura, hombros...) choca con capa y mochila.
@@ -83,13 +59,18 @@ local function esAccesorioDeCabeza(acc: Accessory): boolean
 	return n:find("Hair") ~= nil or n:find("Hat") ~= nil or n:find("Face") ~= nil
 end
 
--- Quita la ropa 2D y los accesorios de cuerpo del avatar para que se vea el traje de faccion (pelo y cara se quedan).
+-- Quita ropa 2D, ropa en capas (Clothing/WrapLayer) y accesorios de cuerpo para que se vea limpio el traje de faccion.
 local function quitarRopaAvatar(personaje: Model)
 	for _, hijo in personaje:GetChildren() do
-		if hijo:IsA("Shirt") or hijo:IsA("Pants") or hijo:IsA("ShirtGraphic") then
+		if hijo:IsA("Shirt") or hijo:IsA("Pants") or hijo:IsA("ShirtGraphic") or hijo:IsA("Clothing") then
 			hijo:Destroy()
 		elseif hijo:IsA("Accessory") and not esAccesorioDeCabeza(hijo) then
 			hijo:Destroy()
+		end
+	end
+	for _, desc in personaje:GetDescendants() do
+		if desc:IsA("WrapLayer") and not desc:FindFirstAncestorWhichIsA("Accessory") then
+			desc:Destroy()
 		end
 	end
 end
@@ -101,10 +82,10 @@ function VestuarioServidor.aplicarTraje(jugador: Player)
 		return
 	end
 	local personaje = jugador.Character
-	if not personaje then
+	if not personaje or not personaje.Parent then
 		return
 	end
-	local humanoid = personaje:FindFirstChildOfClass("Humanoid")
+	local humanoid = personaje:FindFirstChildOfClass("Humanoid") or personaje:FindFirstChildWhichIsA("Humanoid", true)
 	if not humanoid then
 		if not avisados[jugador] then
 			avisados[jugador] = true
@@ -123,7 +104,7 @@ function VestuarioServidor.aplicarTraje(jugador: Player)
 	limpiarAccesoriosTraje(personaje)
 	quitarRopaAvatar(personaje)
 
-	-- Aplicar paleta de colores del traje a torso, brazos y piernas (tanto en BodyColors como en MeshParts Rthro, respetando cabeza y manos)
+	-- Aplicar paleta de colores del traje a torso, brazos y piernas (respetando cabeza y manos)
 	local bodyColors = personaje:FindFirstChildOfClass("BodyColors")
 	if bodyColors then
 		bodyColors.TorsoColor3 = traje.torso
@@ -132,21 +113,16 @@ function VestuarioServidor.aplicarTraje(jugador: Player)
 		bodyColors.LeftLegColor3 = traje.piernas
 		bodyColors.RightLegColor3 = traje.piernas
 	end
-	for _, parte in personaje:GetChildren() do
-		if parte:IsA("BasePart") and not parte:GetAttribute("PiezaTrajeDune") then
+	for _, parte in personaje:GetDescendants() do
+		if parte:IsA("BasePart")
+			and not parte:GetAttribute("PiezaTrajeDune")
+			and not parte:FindFirstAncestorWhichIsA("Accessory")
+		then
 			local n = parte.Name
-			if n:find("Torso") or n:find("Arm") then
-				parte.Color = traje.torso
-				parte.Material = Enum.Material.Fabric
-				if parte:IsA("MeshPart") then
-					parte.TextureID = ""
-				end
-				local sa = parte:FindFirstChildOfClass("SurfaceAppearance")
-				if sa then
-					sa:Destroy()
-				end
-			elseif n:find("Leg") or n:find("Foot") then
-				parte.Color = traje.piernas
+			local esTorsoOBrazo = n:find("Torso") ~= nil or n:find("Arm") ~= nil
+			local esPiernaOPie = n:find("Leg") ~= nil or n:find("Foot") ~= nil
+			if esTorsoOBrazo or esPiernaOPie then
+				parte.Color = if esTorsoOBrazo then traje.torso else traje.piernas
 				parte.Material = Enum.Material.Fabric
 				if parte:IsA("MeshPart") then
 					parte.TextureID = ""
@@ -159,29 +135,20 @@ function VestuarioServidor.aplicarTraje(jugador: Player)
 		end
 	end
 
-	-- R15 usa UpperTorso; R6 solo tiene Torso. Las medidas salen del tamano real de la pieza, asi vale para cualquier escala.
+	-- R15 usa UpperTorso; R6 usa Torso. Cada pieza se mide contra el rig real.
 	local esR6 = humanoid.RigType == Enum.HumanoidRigType.R6
-	local upperTorso = (if esR6 then personaje:FindFirstChild("Torso") else personaje:FindFirstChild("UpperTorso")) :: BasePart?
+	local upperTorso = (if esR6 then personaje:FindFirstChild("Torso") else personaje:FindFirstChild("UpperTorso", true)) :: BasePart?
 	if upperTorso then
-		-- Traje redondeado hecho con codigo (destiltraje, armaduras), igual para jugador y NPC
-		local cabezaTraje = personaje:FindFirstChild("Head") :: BasePart?
+		local cabezaTraje = (personaje:FindFirstChild("Head", true)) :: BasePart?
 		TrajeDune.vestir(personaje, upperTorso, cabezaTraje, estado.faccion, {
 			torso = traje.torso,
 			piernas = traje.piernas,
 			capa = traje.capa,
 			acento = traje.acento,
-		}, estado.faccion == "Fremen")
-	end
-
-	-- Ojos de Ibad (azul melange sutil en la mirada, fiel a los Fremen y a Paul Muad'Dib). Solo Neon, sin luz: en Quest 3 cada luz cuesta.
-	local head = personaje:FindFirstChild("Head") :: BasePart?
-	if head and estado.ojosIbad == true then
-		local azulIbad = Color3.fromRGB(64, 178, 255)
-		local escalaCara = head.Size.X / 1.2
-		local zCara = -(head.Size.Z / 2 + 0.03)
-		local tamOjo = Vector3.new(0.14 * escalaCara, 0.1 * escalaCara, 0.06)
-		soldarPieza(personaje, head, "OjoIbadIzq", tamOjo, CFrame.new(-0.22 * escalaCara, 0.12 * escalaCara, zCara), azulIbad, Enum.Material.Neon, 0.25)
-		soldarPieza(personaje, head, "OjoIbadDer", tamOjo, CFrame.new(0.22 * escalaCara, 0.12 * escalaCara, zCara), azulIbad, Enum.Material.Neon, 0.25)
+		}, {
+			conCapucha = estado.faccion == "Fremen",
+			ojosIbad = estado.ojosIbad == true,
+		})
 	end
 end
 
@@ -216,23 +183,66 @@ function VestuarioServidor.start(remotes: Folder, guardado: any)
 		end
 	end)
 
-	-- Aplica el traje solo si el personaje sigue siendo el mismo (evita vestir un personaje ya destruido)
-	local function aplicarSiSigue(jugador: Player, personaje: Model)
-		if jugador.Character == personaje and personaje.Parent then
-			VestuarioServidor.aplicarTraje(jugador)
+	local function vigilarPersonaje(jugador: Player, personaje: Model)
+		local pendiente = false
+		local function programarReaplicar()
+			if pendiente or jugador.Character ~= personaje or not personaje.Parent then
+				return
+			end
+			pendiente = true
+			task.delay(0.05, function()
+				pendiente = false
+				if jugador.Character == personaje and personaje.Parent then
+					VestuarioServidor.aplicarTraje(jugador)
+				end
+			end)
 		end
+
+		-- Esperar a que existan Humanoid y torso antes de la primera aplicacion
+		task.spawn(function()
+			local limite = os.clock() + 5
+			while os.clock() < limite and jugador.Character == personaje and personaje.Parent do
+				local hum = personaje:FindFirstChildOfClass("Humanoid")
+				local torso = personaje:FindFirstChild("UpperTorso", true) or personaje:FindFirstChild("Torso")
+				if hum and torso and jugador:HasAppearanceLoaded() then
+					VestuarioServidor.aplicarTraje(jugador)
+					break
+				end
+				task.wait(0.05)
+			end
+		end)
+
+		-- Vigilar inserciones tardias de ropa/accesorios durante 4 segundos
+		local conn = personaje.ChildAdded:Connect(function(hijo)
+			if hijo:IsA("Shirt")
+				or hijo:IsA("Pants")
+				or hijo:IsA("ShirtGraphic")
+				or hijo:IsA("Clothing")
+				or (hijo:IsA("Accessory") and not esAccesorioDeCabeza(hijo))
+				or hijo:IsA("BodyColors")
+			then
+				programarReaplicar()
+			end
+		end)
+		task.delay(4, function()
+			if conn.Connected then
+				conn:Disconnect()
+			end
+		end)
 	end
 
 	local function conectarJugador(jugador: Player)
 		jugador.CharacterAdded:Connect(function(personaje)
-			task.delay(0.4, aplicarSiSigue, jugador, personaje)
+			vigilarPersonaje(jugador, personaje)
 		end)
-		-- La descripcion del avatar puede llegar despues y sobrescribir el traje: se vuelve a aplicar al terminar de cargar
+		-- La descripcion del avatar puede llegar despues y sobrescribir el traje: se reaplica al terminar de cargar
 		jugador.CharacterAppearanceLoaded:Connect(function(personaje)
-			aplicarSiSigue(jugador, personaje)
+			if jugador.Character == personaje and personaje.Parent then
+				VestuarioServidor.aplicarTraje(jugador)
+			end
 		end)
 		if jugador.Character then
-			task.delay(0.4, aplicarSiSigue, jugador, jugador.Character)
+			vigilarPersonaje(jugador, jugador.Character)
 		end
 	end
 

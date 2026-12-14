@@ -143,6 +143,7 @@ end
 local function sincronizarAtributos(jugador: Player, estado: EstadoJugador)
 	jugador:SetAttribute("Lugar", estado.lugar)
 	jugador:SetAttribute("Faccion", estado.faccion)
+	jugador:SetAttribute("FaccionConfirmada", estado.faccionConfirmada)
 	jugador:SetAttribute("TrajeId", estado.trajeId)
 	jugador:SetAttribute("MisionActual", estado.misionActual)
 	jugador:SetAttribute("EsVIP", VIP.esVIP(jugador.UserId))

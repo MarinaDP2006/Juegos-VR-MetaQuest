@@ -7,9 +7,11 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Dune")
 local Config = require(Shared:WaitForChild("Config"))
+local AgarreServidor = require(script.Parent:WaitForChild("AgarreServidor"))
 local TrajeDune = require(script.Parent:WaitForChild("TrajeDune"))
 
 local NPCServidor = {}
+local combateRef: any = nil
 
 type ParadaRutina = {
 	offset: Vector3,
@@ -27,7 +29,8 @@ type DefinicionNPC = {
 	desplazamiento: Vector3,
 	mirarHacia: Vector3,
 	plantilla: string, -- "PersonajeHombreRthro" | "PersonajeMujerR15" | "SoldadoRthro"
-	arma: string, -- "EspadaAtreides" | "Crysknife" | "PistolaMaula" | "GanchosMontador"
+	arma: string, -- "EspadaAtreides" | "EspadaHarkonnen" | "Crysknife" | "PistolaMaula" | "GanchosMontador"
+	combatiente: boolean?,
 	colorPiel: Color3,
 	colorTorso: Color3,
 	colorPiernas: Color3,
@@ -52,6 +55,7 @@ local LISTA_NPC: { DefinicionNPC } = {
 		mirarHacia = Vector3.new(0, 1.0, 14),
 		plantilla = "PersonajeHombreRthro",
 		arma = "EspadaAtreides",
+		combatiente = true,
 		colorPiel = Color3.fromRGB(224, 186, 158),
 		colorTorso = Color3.fromRGB(48, 72, 56),
 		colorPiernas = Color3.fromRGB(32, 38, 34),
@@ -76,6 +80,7 @@ local LISTA_NPC: { DefinicionNPC } = {
 		mirarHacia = Vector3.new(-13, 1.0, 4),
 		plantilla = "SoldadoRthro",
 		arma = "EspadaAtreides",
+		combatiente = true,
 		colorPiel = Color3.fromRGB(206, 164, 132),
 		colorTorso = Color3.fromRGB(64, 76, 66),
 		colorPiernas = Color3.fromRGB(40, 44, 40),
@@ -99,6 +104,7 @@ local LISTA_NPC: { DefinicionNPC } = {
 		mirarHacia = Vector3.new(10, 1.7, -6),
 		plantilla = "SoldadoRthro",
 		arma = "EspadaAtreides",
+		combatiente = true,
 		colorPiel = Color3.fromRGB(204, 158, 124),
 		colorTorso = Color3.fromRGB(68, 78, 70),
 		colorPiernas = Color3.fromRGB(42, 46, 42),
@@ -145,6 +151,7 @@ local LISTA_NPC: { DefinicionNPC } = {
 		mirarHacia = Vector3.new(10, 0.6, 0),
 		plantilla = "PersonajeHombreRthro",
 		arma = "Crysknife",
+		combatiente = true,
 		colorPiel = Color3.fromRGB(174, 128, 94),
 		colorTorso = Color3.fromRGB(102, 82, 58),
 		colorPiernas = Color3.fromRGB(58, 48, 36),
@@ -168,6 +175,7 @@ local LISTA_NPC: { DefinicionNPC } = {
 		mirarHacia = Vector3.new(0, 0.7, -18),
 		plantilla = "PersonajeHombreRthro",
 		arma = "Crysknife",
+		combatiente = true,
 		colorPiel = Color3.fromRGB(178, 134, 100),
 		colorTorso = Color3.fromRGB(76, 62, 48),
 		colorPiernas = Color3.fromRGB(46, 38, 32),
@@ -191,6 +199,7 @@ local LISTA_NPC: { DefinicionNPC } = {
 		mirarHacia = Vector3.new(12, 0.4, -24),
 		plantilla = "PersonajeMujerR15",
 		arma = "Crysknife",
+		combatiente = true,
 		colorPiel = Color3.fromRGB(184, 138, 102),
 		colorTorso = Color3.fromRGB(92, 74, 54),
 		colorPiernas = Color3.fromRGB(54, 44, 34),
@@ -213,7 +222,8 @@ local LISTA_NPC: { DefinicionNPC } = {
 		desplazamiento = Vector3.new(-3, 0.9, 16),
 		mirarHacia = Vector3.new(-10, 0.9, -14),
 		plantilla = "SoldadoRthro",
-		arma = "PistolaMaula",
+		arma = "EspadaHarkonnen",
+		combatiente = true,
 		colorPiel = Color3.fromRGB(228, 224, 222),
 		colorTorso = Color3.fromRGB(32, 30, 32),
 		colorPiernas = Color3.fromRGB(22, 20, 22),
@@ -242,6 +252,7 @@ local LISTA_AMBIENTALES: { DefinicionNPC } = {
 		mirarHacia = Vector3.new(18, 1.0, -14),
 		plantilla = "SoldadoRthro",
 		arma = "EspadaAtreides",
+		combatiente = true,
 		colorPiel = Color3.fromRGB(210, 170, 140),
 		colorTorso = Color3.fromRGB(52, 76, 60),
 		colorPiernas = Color3.fromRGB(34, 40, 36),
@@ -266,6 +277,7 @@ local LISTA_AMBIENTALES: { DefinicionNPC } = {
 		mirarHacia = Vector3.new(0, 1.0, 8),
 		plantilla = "SoldadoRthro",
 		arma = "EspadaAtreides",
+		combatiente = true,
 		colorPiel = Color3.fromRGB(204, 162, 130),
 		colorTorso = Color3.fromRGB(48, 70, 56),
 		colorPiernas = Color3.fromRGB(32, 36, 34),
@@ -364,6 +376,7 @@ local LISTA_AMBIENTALES: { DefinicionNPC } = {
 		mirarHacia = Vector3.new(0, 0.7, -36),
 		plantilla = "PersonajeMujerR15",
 		arma = "Crysknife",
+		combatiente = true,
 		colorPiel = Color3.fromRGB(180, 134, 98),
 		colorTorso = Color3.fromRGB(64, 56, 50),
 		colorPiernas = Color3.fromRGB(42, 38, 34),
@@ -412,6 +425,7 @@ local LISTA_AMBIENTALES: { DefinicionNPC } = {
 		mirarHacia = Vector3.new(0, 0.7, -55),
 		plantilla = "PersonajeHombreRthro",
 		arma = "Crysknife",
+		combatiente = true,
 		colorPiel = Color3.fromRGB(170, 126, 92),
 		colorTorso = Color3.fromRGB(76, 62, 48),
 		colorPiernas = Color3.fromRGB(46, 38, 32),
@@ -437,7 +451,8 @@ local LISTA_AMBIENTALES: { DefinicionNPC } = {
 		desplazamiento = Vector3.new(-22, 0.9, 6),
 		mirarHacia = Vector3.new(10, 0.9, 6),
 		plantilla = "SoldadoRthro",
-		arma = "PistolaMaula",
+		arma = "EspadaHarkonnen",
+		combatiente = true,
 		colorPiel = Color3.fromRGB(224, 220, 218),
 		colorTorso = Color3.fromRGB(34, 32, 34),
 		colorPiernas = Color3.fromRGB(22, 20, 22),
@@ -461,7 +476,8 @@ local LISTA_AMBIENTALES: { DefinicionNPC } = {
 		desplazamiento = Vector3.new(16, 0.9, -10),
 		mirarHacia = Vector3.new(-10, 0.9, -10),
 		plantilla = "SoldadoRthro",
-		arma = "PistolaMaula",
+		arma = "EspadaHarkonnen",
+		combatiente = true,
 		colorPiel = Color3.fromRGB(226, 222, 220),
 		colorTorso = Color3.fromRGB(28, 28, 30),
 		colorPiernas = Color3.fromRGB(20, 18, 20),
@@ -510,6 +526,7 @@ local LISTA_AMBIENTALES: { DefinicionNPC } = {
 		mirarHacia = Vector3.new(-22, 1.5, 48),
 		plantilla = "SoldadoRthro",
 		arma = "PistolaMaula",
+		combatiente = true,
 		colorPiel = Color3.fromRGB(224, 220, 218),
 		colorTorso = Color3.fromRGB(38, 34, 36),
 		colorPiernas = Color3.fromRGB(24, 22, 24),
@@ -660,6 +677,7 @@ local LISTA_AMBIENTALES: { DefinicionNPC } = {
 		mirarHacia = Vector3.new(20, 0.7, 24),
 		plantilla = "PersonajeMujerR15",
 		arma = "Crysknife",
+		combatiente = true,
 		colorPiel = Color3.fromRGB(176, 132, 96),
 		colorTorso = Color3.fromRGB(84, 68, 52),
 		colorPiernas = Color3.fromRGB(52, 42, 34),
@@ -672,6 +690,55 @@ local LISTA_AMBIENTALES: { DefinicionNPC } = {
 			{ offset = Vector3.new(20, 0.7, 8), espera = 5.0, mirar = Vector3.new(20, 0.7, 25), accion = "vigilar" },
 			{ offset = Vector3.new(8, 0.7, 12), espera = 5.0, mirar = Vector3.new(0, 0.7, 25), accion = "vigilar" },
 			{ offset = Vector3.new(22, 0.7, -6), espera = 5.0, mirar = Vector3.new(40, 0.7, -6), accion = "vigilar" },
+		},
+	},
+	{
+		id = "PatrullaHarkonnenArrakeen1",
+		nombre = "Mercenario Harkonnen",
+		titulo = "Avanzada de Arrakeen",
+		faccion = "Harkonnen",
+		lugar = "Arrakeen",
+		desplazamiento = Vector3.new(46, 1.0, 28),
+		mirarHacia = Vector3.new(10, 1.0, 18),
+		plantilla = "SoldadoRthro",
+		arma = "EspadaHarkonnen",
+		combatiente = true,
+		colorPiel = Color3.fromRGB(224, 220, 218),
+		colorTorso = Color3.fromRGB(32, 30, 32),
+		colorPiernas = Color3.fromRGB(22, 20, 22),
+		colorCapa = Color3.fromRGB(54, 24, 22),
+		colorAcento = Color3.fromRGB(238, 126, 52),
+		ojosIbad = false,
+		esAmbiental = true,
+		velocidad = 10.5,
+		rutina = {
+			{ offset = Vector3.new(46, 1.0, 28), espera = 4.5, mirar = Vector3.new(10, 1.0, 18), accion = "vigilar" },
+			{ offset = Vector3.new(52, 1.0, 42), espera = 4.5, mirar = Vector3.new(0, 1.0, 20), accion = "vigilar" },
+			{ offset = Vector3.new(48, 1.0, 22), espera = 4.0, mirar = Vector3.new(10, 1.0, 18), accion = "vigilar" },
+		},
+	},
+	{
+		id = "PatrullaHarkonnenArrakeen2",
+		nombre = "Guardia Harkonnen",
+		titulo = "Avanzada de Arrakeen",
+		faccion = "Harkonnen",
+		lugar = "Arrakeen",
+		desplazamiento = Vector3.new(64, 1.0, 22),
+		mirarHacia = Vector3.new(20, 1.0, 20),
+		plantilla = "SoldadoRthro",
+		arma = "EspadaHarkonnen",
+		combatiente = true,
+		colorPiel = Color3.fromRGB(220, 216, 214),
+		colorTorso = Color3.fromRGB(28, 26, 28),
+		colorPiernas = Color3.fromRGB(20, 18, 20),
+		colorCapa = Color3.fromRGB(64, 26, 22),
+		colorAcento = Color3.fromRGB(255, 148, 62),
+		ojosIbad = false,
+		esAmbiental = true,
+		velocidad = 10.5,
+		rutina = {
+			{ offset = Vector3.new(64, 1.0, 22), espera = 4.5, mirar = Vector3.new(20, 1.0, 20), accion = "vigilar" },
+			{ offset = Vector3.new(56, 1.0, 44), espera = 4.5, mirar = Vector3.new(20, 1.0, 30), accion = "vigilar" },
 		},
 	},
 }
@@ -703,35 +770,25 @@ local function soldarANPC(pieza: BasePart, padre: BasePart, modelo: Model)
 end
 
 local function equiparArmaVisual(modelo: Model, tipoArma: string)
+	for _, vieja in modelo:GetChildren() do
+		if vieja.Name == "ArmaPersonal" then
+			vieja:Destroy()
+		end
+	end
 	local mano = (modelo:FindFirstChild("RightHand", true) or modelo:FindFirstChild("Right Arm", true) or modelo:FindFirstChild("UpperTorso", true)) :: BasePart?
 	if not mano then
 		return
 	end
-	local modelos = ServerStorage:FindFirstChild("Modelos")
 
-	if tipoArma == "EspadaAtreides" then
-		local espadaPBR = modelos and modelos:FindFirstChild("EspadaAtreidesPBR")
-		local mesh = espadaPBR and espadaPBR:FindFirstChildWhichIsA("MeshPart", true)
-		if mesh then
-			local clon = mesh:Clone()
-			clon.Name = "ArmaPersonal"
-			clon.Size = Vector3.new(0.22, 3.2, 0.42)
-			clon.CFrame = mano.CFrame * CFrame.new(0, -0.35, -1.2) * CFrame.Angles(math.rad(-82), 0, 0)
-			soldarANPC(clon, mano, modelo)
-			return
-		end
-	elseif tipoArma == "Crysknife" then
-		local cuchilloPBR = modelos and modelos:FindFirstChild("CuchilloPBR")
-		local mesh = cuchilloPBR and cuchilloPBR:FindFirstChildWhichIsA("MeshPart", true)
-		if mesh then
-			local clon = mesh:Clone()
-			clon.Name = "ArmaPersonal"
-			clon.Size = Vector3.new(0.18, 1.85, 0.36)
-			clon.Color = Color3.fromRGB(236, 228, 208)
-			clon.CFrame = mano.CFrame * CFrame.new(0, -0.25, -0.85) * CFrame.Angles(math.rad(-85), 0, 0)
-			soldarANPC(clon, mano, modelo)
-			return
-		end
+	if tipoArma == "Crysknife" or tipoArma == "EspadaAtreides" or tipoArma == "EspadaHarkonnen" then
+		local ancla = Instance.new("Part")
+		ancla.Name = "ArmaPersonal"
+		ancla.Size = Vector3.new(0.2, 0.2, 0.4)
+		ancla.Transparency = 1
+		ancla.CFrame = mano.CFrame * CFrame.new(0, -0.05, -0.14)
+		soldarANPC(ancla, mano, modelo)
+		AgarreServidor.construirGeometriaArma3D(tipoArma, modelo, ancla, true)
+		return
 	end
 
 	local p = Instance.new("Part")
@@ -765,24 +822,11 @@ local function vestirDetallesDune(modelo: Model, def: DefinicionNPC)
 			piernas = def.colorPiernas,
 			capa = def.colorCapa,
 			acento = def.colorAcento,
-		}, false)
-	end
-
-	if cabeza and def.ojosIbad then
-		local azul = Color3.fromRGB(64, 184, 255)
-		local escalaCara = cabeza.Size.X / 1.2
-		local zCara = -(cabeza.Size.Z / 2 + 0.03)
-		for _, lado in { { nombre = "OjoIbadIzq", x = -0.21 }, { nombre = "OjoIbadDer", x = 0.21 } } do
-			local ojo = Instance.new("Part")
-			ojo.Name = lado.nombre
-			ojo.Size = Vector3.new(0.13 * escalaCara, 0.09 * escalaCara, 0.06)
-			ojo.Color = azul
-			ojo.Material = Enum.Material.Neon
-			ojo.Transparency = 0.25
-			ojo.CastShadow = false
-			ojo.CFrame = cabeza.CFrame * CFrame.new(lado.x * escalaCara, 0.1 * escalaCara, zCara)
-			soldarANPC(ojo, cabeza, modelo)
-		end
+		}, {
+			conCapucha = (def.faccion == "Fremen" and def.id ~= "LietKynes" and def.id ~= "Chani"),
+			estiloEspecial = if def.id == "LietKynes" then "KynesVelo" else nil,
+			ojosIbad = def.ojosIbad,
+		})
 	end
 
 	equiparArmaVisual(modelo, def.arma)
@@ -846,6 +890,11 @@ local function prepararFisicaMovimiento(modelo: Model, def: DefinicionNPC, baseC
 			d.Anchored = false
 			-- HumanoidRootPart sin colision (no empuja al jugador); el Humanoid usa su raycast interno para pisar el suelo
 			d.CanCollide = false
+			if d:GetAttribute("PiezaTrajeDune") or d.Name == "ArmaPersonal" or d.Name:sub(1, 7) == "OjoIbad" then
+				d.CanQuery = false
+				d.CanTouch = false
+				d.Massless = true
+			end
 		end
 	end
 
@@ -871,19 +920,28 @@ local function clonarAvatarHumanoReal(def: DefinicionNPC, baseCF: CFrame): (Mode
 
 	local tenible = PLANTILLAS_TENIBLES[def.plantilla] == true
 	for _, desc in clon:GetDescendants() do
-		local enAccesorio = desc:FindFirstAncestorWhichIsA("Accessory") ~= nil
+		if not desc.Parent then
+			continue
+		end
+		local accesorioPadre = desc:FindFirstAncestorWhichIsA("Accessory")
+		local enAccesorio = accesorioPadre ~= nil
 		if desc:IsA("LuaSourceContainer") or desc:IsA("Light") then
 			desc:Destroy()
-		elseif desc:IsA("SurfaceAppearance") and tenible and not enAccesorio and (def.plantilla == "PersonajeHombreRthro" or not (desc.Parent and desc.Parent.Name == "Head")) then
+		elseif desc:IsA("Accessory") and not esPelo(desc) then
+			-- Quita sombreros, pistolas y ropa en capas de plantilla (camisetas/pantalones/zapatos); conserva solo el pelo
 			desc:Destroy()
-		elseif (desc:IsA("Shirt") or desc:IsA("Pants") or desc:IsA("ShirtGraphic")) and tenible then
+		elseif (desc:IsA("Shirt") or desc:IsA("Pants") or desc:IsA("ShirtGraphic") or desc:IsA("Clothing")) and tenible then
+			desc:Destroy()
+		elseif desc:IsA("WrapLayer") and not enAccesorio then
+			desc:Destroy()
+		elseif desc:IsA("SurfaceAppearance") and tenible and not enAccesorio and not (desc.Parent and desc.Parent.Name == "Head") then
 			desc:Destroy()
 		elseif desc:IsA("BasePart") then
 			desc.Anchored = true
 			desc.CanCollide = false
 			if tenible and not enAccesorio then
 				local n = desc.Name
-				if n:find("Torso") or n:find("Arm") or n:find("Hand") then
+				if n:find("Torso") or n:find("Arm") then
 					desc.Color = def.colorTorso
 					desc.Material = Enum.Material.Fabric
 					if desc:IsA("MeshPart") then
@@ -895,8 +953,15 @@ local function clonarAvatarHumanoReal(def: DefinicionNPC, baseCF: CFrame): (Mode
 					if desc:IsA("MeshPart") then
 						desc.TextureID = ""
 					end
-				elseif n == "Head" then
+				elseif n:find("Hand") then
 					desc.Color = def.colorPiel
+					desc.Material = Enum.Material.SmoothPlastic
+				elseif n == "Head" then
+					local tieneTexturaFacial = desc:FindFirstChildOfClass("SurfaceAppearance") ~= nil
+						or (desc:IsA("MeshPart") and desc.TextureID ~= "")
+					if not tieneTexturaFacial then
+						desc.Color = def.colorPiel
+					end
 				end
 			end
 		end
@@ -1012,7 +1077,69 @@ local function orientarSuaveHacia(raiz: BasePart, objetivo: Vector3)
 	end
 end
 
--- Bucle de rutina por faccion (MoveTo + pausa de trabajo + anti-atasco 8 s + ahorro CPU si no hay nadie cerca)
+local function esObjetivoValido(faccionNPC: string, candidato: Model, origenPos: Vector3, centroLugar: Vector3, radioMax: number): BasePart?
+	if not (combateRef and candidato.Parent) then
+		return nil
+	end
+	local humObj = candidato:FindFirstChildOfClass("Humanoid") or candidato:FindFirstChildWhichIsA("Humanoid", true)
+	local rObj = (candidato:FindFirstChild("HumanoidRootPart", true) or candidato.PrimaryPart) :: BasePart?
+	if not (humObj and humObj.Health > 0 and rObj) then
+		return nil
+	end
+	if (rObj.Position - origenPos).Magnitude > radioMax or (rObj.Position - centroLugar).Magnitude > 110 then
+		return nil
+	end
+	local jugador = Players:GetPlayerFromCharacter(candidato)
+	if jugador then
+		if jugador:GetAttribute("FaccionConfirmada") ~= true then
+			return nil
+		end
+		local facJug = tostring(jugador:GetAttribute("Faccion") or "Atreides")
+		return if combateRef.sonEnemigos(faccionNPC, facJug) then rObj else nil
+	end
+	local facObj = tostring(candidato:GetAttribute("Faccion") or "Neutral")
+	return if combateRef.sonEnemigos(faccionNPC, facObj) then rObj else nil
+end
+
+local function buscarObjetivoCombate(modelo: Model, pos: Vector3, faccion: string, centroLugar: Vector3, esCombatiente: boolean): Model?
+	if not combateRef then
+		return nil
+	end
+	-- 1) Asistencia inmediata a aliados o jugador aliado bajo ataque en la zona
+	local agresorAlerta = combateRef.obtenerCombateActivo(pos, faccion, if esCombatiente then 54 else 24)
+	if agresorAlerta and agresorAlerta ~= modelo and esObjetivoValido(faccion, agresorAlerta, pos, centroLugar, 65) then
+		return agresorAlerta
+	end
+	if not esCombatiente then
+		return nil
+	end
+
+	-- 2) Busqueda directa de enemigos cercanos dentro de 32 studs
+	local mejorObjetivo: Model? = nil
+	local mejorDist = 32
+	for _, jugador in Players:GetPlayers() do
+		local ch = jugador.Character
+		if ch then
+			local r = esObjetivoValido(faccion, ch, pos, centroLugar, mejorDist)
+			if r then
+				mejorDist = (r.Position - pos).Magnitude
+				mejorObjetivo = ch
+			end
+		end
+	end
+	for _, npc in CollectionService:GetTagged("NPCCombate") do
+		if npc:IsA("Model") and npc ~= modelo then
+			local r = esObjetivoValido(faccion, npc, pos, centroLugar, mejorDist)
+			if r then
+				mejorDist = (r.Position - pos).Magnitude
+				mejorObjetivo = npc
+			end
+		end
+	end
+	return mejorObjetivo
+end
+
+-- Bucle de rutina y duelo por faccion (patrulla, combate con golpes rapidos/lentos/bloqueo y ayuda a aliados)
 local function iniciarRutinaNPC(
 	modelo: Model,
 	hum: Humanoid,
@@ -1024,6 +1151,70 @@ local function iniciarRutinaNPC(
 	local paradas = def.rutina
 	if #paradas == 0 then
 		return
+	end
+	local velBase = def.velocidad or 10
+	local esCombatiente = def.combatiente == true
+
+	local function ejecutarDuelo(objetivoInicial: Model)
+		local objetivo = objetivoInicial
+		hum.WalkSpeed = velBase + 2.5
+
+		while modelo.Parent and hum.Health > 0 and objetivo.Parent do
+			local rObj = esObjetivoValido(def.faccion, objetivo, raiz.Position, centroLugar, 74)
+			if not rObj then
+				break
+			end
+			local dist = (rObj.Position - raiz.Position).Magnitude
+			if dist > 7.2 then
+				modelo:SetAttribute("Bloqueando", false)
+				estadoAnim.accionActual = "caminar"
+				hum:MoveTo(rObj.Position)
+				task.wait(0.2)
+			else
+				hum:MoveTo(raiz.Position)
+				orientarSuaveHacia(raiz, rObj.Position)
+
+				local usaEscudoObj = objetivo:GetAttribute("EscudoHoltzmanActivo") == true
+				local roll = math.random()
+				if usaEscudoObj and roll < 0.48 then
+					-- Golpe lento telegrafiado para atravesar escudos Holtzman
+					modelo:SetAttribute("Bloqueando", false)
+					estadoAnim.accionActual = "atacar_lento"
+					local armaPart = modelo:FindFirstChild("ArmaPersonal") :: BasePart?
+					if armaPart then
+						combateRef.crearChispas3D(armaPart.Position, "penetracion_escudo")
+					end
+					task.wait(0.40)
+					if modelo.Parent and hum.Health > 0 and esObjetivoValido(def.faccion, objetivo, raiz.Position, centroLugar, 10) then
+						combateRef.ejecutarGolpeNPC(modelo, objetivo, true, 24)
+					end
+					task.wait(0.42)
+				elseif roll < 0.24 then
+					-- Guardia tactica de bloqueo
+					modelo:SetAttribute("Bloqueando", true)
+					estadoAnim.accionActual = "bloquear"
+					task.wait(0.55)
+					modelo:SetAttribute("Bloqueando", false)
+				else
+					-- Golpe rapido
+					modelo:SetAttribute("Bloqueando", false)
+					estadoAnim.accionActual = "atacar_rapido"
+					task.wait(0.14)
+					if modelo.Parent and hum.Health > 0 and esObjetivoValido(def.faccion, objetivo, raiz.Position, centroLugar, 9.5) then
+						combateRef.ejecutarGolpeNPC(modelo, objetivo, false, 14)
+					end
+					task.wait(0.36)
+				end
+			end
+
+			local nuevo = buscarObjetivoCombate(modelo, raiz.Position, def.faccion, centroLugar, esCombatiente)
+			if nuevo and nuevo ~= objetivo then
+				objetivo = nuevo
+			end
+		end
+
+		modelo:SetAttribute("Bloqueando", false)
+		hum.WalkSpeed = velBase
 	end
 
 	task.spawn(function()
@@ -1040,6 +1231,12 @@ local function iniciarRutinaNPC(
 			end
 			estadoAnim.activo = true
 
+			local enemigoInicial = buscarObjetivoCombate(modelo, raiz.Position, def.faccion, centroLugar, esCombatiente)
+			if enemigoInicial then
+				ejecutarDuelo(enemigoInicial)
+				continue
+			end
+
 			local parada = paradas[idx]
 			local destino = centroLugar + parada.offset
 
@@ -1053,7 +1250,14 @@ local function iniciarRutinaNPC(
 
 			local inicio = os.clock()
 			local llego = false
+			local interrumpidoCombate = false
 			while modelo.Parent and hum.Health > 0 do
+				local enemigo = buscarObjetivoCombate(modelo, raiz.Position, def.faccion, centroLugar, esCombatiente)
+				if enemigo then
+					ejecutarDuelo(enemigo)
+					interrumpidoCombate = true
+					break
+				end
 				local dist = Vector3.new(raiz.Position.X - destino.X, 0, raiz.Position.Z - destino.Z).Magnitude
 				if dist <= 2.6 then
 					llego = true
@@ -1067,6 +1271,9 @@ local function iniciarRutinaNPC(
 				task.wait(0.25)
 			end
 
+			if interrumpidoCombate then
+				continue
+			end
 			if not (modelo.Parent and hum.Health > 0) then
 				break
 			end
@@ -1081,7 +1288,12 @@ local function iniciarRutinaNPC(
 			local espera = parada.espera or (3.5 + math.random() * 2.5)
 			local finEspera = os.clock() + espera
 			while os.clock() < finEspera and modelo.Parent and hum.Health > 0 do
-				task.wait(0.4)
+				local enemigo = buscarObjetivoCombate(modelo, raiz.Position, def.faccion, centroLugar, esCombatiente)
+				if enemigo then
+					ejecutarDuelo(enemigo)
+					break
+				end
+				task.wait(0.3)
 			end
 
 			idx = (idx % #paradas) + 1
@@ -1185,6 +1397,10 @@ local function instanciarNPC(carpeta: Folder, def: DefinicionNPC, dialogoRemote:
 	CollectionService:AddTag(modelo, "NPCCombate")
 	modelo.Parent = carpeta
 
+	if combateRef and def.combatiente == true and (def.faccion == "Atreides" or def.faccion == "Harkonnen") then
+		combateRef.configurarEscudo(modelo, true)
+	end
+
 	agregarEtiquetaYPrompt(torso, def, dialogoRemote, campana)
 	local estadoAnim = registrarAnimacionNPC(modelo, hum, raiz)
 	iniciarRutinaNPC(modelo, hum, raiz, infoLugar.centro, def, estadoAnim)
@@ -1205,7 +1421,8 @@ local function instanciarNPC(carpeta: Folder, def: DefinicionNPC, dialogoRemote:
 	return true
 end
 
-function NPCServidor.start(remotes: Folder, campana: any)
+function NPCServidor.start(remotes: Folder, campana: any, combate: any?)
+	combateRef = combate
 	local dialogoRemote = remotes:WaitForChild("DialogoNPC") :: RemoteEvent
 
 	table.clear(npcsAnimados)
@@ -1281,7 +1498,41 @@ function NPCServidor.start(remotes: Folder, campana: any)
 					if mot.LeftKnee then mot.LeftKnee.m.C0 = mot.LeftKnee.base end
 					if mot.RightKnee then mot.RightKnee.m.C0 = mot.RightKnee.base end
 
-					if st.accionActual == "cosechar" or st.accionActual == "forja" then
+					if st.accionActual == "atacar_rapido" then
+						st.fase += paso * 14
+						local golpe = math.sin(st.fase)
+						if mot.Waist then
+							mot.Waist.m.C0 = mot.Waist.base * CFrame.Angles(math.rad(-10), golpe * math.rad(22), 0)
+						end
+						if mot.RightShoulder then
+							mot.RightShoulder.m.C0 = mot.RightShoulder.base * CFrame.Angles(math.rad(68) + golpe * math.rad(26), golpe * math.rad(28), math.rad(-22))
+						end
+						if mot.LeftShoulder then
+							mot.LeftShoulder.m.C0 = mot.LeftShoulder.base * CFrame.Angles(math.rad(26), 0, math.rad(16))
+						end
+					elseif st.accionActual == "atacar_lento" then
+						st.fase += paso * 5
+						local estocada = math.sin(st.fase)
+						if mot.Waist then
+							mot.Waist.m.C0 = mot.Waist.base * CFrame.Angles(math.rad(-14), math.rad(16), 0)
+						end
+						if mot.RightShoulder then
+							mot.RightShoulder.m.C0 = mot.RightShoulder.base * CFrame.Angles(math.rad(78) + estocada * math.rad(16), math.rad(10), 0)
+						end
+						if mot.LeftShoulder then
+							mot.LeftShoulder.m.C0 = mot.LeftShoulder.base * CFrame.Angles(math.rad(-12), 0, math.rad(18))
+						end
+					elseif st.accionActual == "bloquear" then
+						if mot.Waist then
+							mot.Waist.m.C0 = mot.Waist.base * CFrame.Angles(0, math.rad(16), 0)
+						end
+						if mot.RightShoulder then
+							mot.RightShoulder.m.C0 = mot.RightShoulder.base * CFrame.Angles(math.rad(56), math.rad(30), math.rad(-26))
+						end
+						if mot.LeftShoulder then
+							mot.LeftShoulder.m.C0 = mot.LeftShoulder.base * CFrame.Angles(math.rad(42), math.rad(-22), math.rad(20))
+						end
+					elseif st.accionActual == "cosechar" or st.accionActual == "forja" then
 						if mot.Waist then
 							mot.Waist.m.C0 = mot.Waist.base * CFrame.Angles(math.rad(-22) + gesto * math.rad(6), 0, 0)
 						end

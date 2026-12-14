@@ -27,6 +27,8 @@ for _, nombre in {
 	"ControlGusano",
 	"CambiarTraje",
 	"EstadoVuelo",
+	"AccionCombate",
+	"EventoCombate",
 } do
 	local remoto = Instance.new("RemoteEvent")
 	remoto.Name = nombre
@@ -46,6 +48,7 @@ local GusanoServidor = require(script:WaitForChild("GusanoServidor"))
 local NavesServidor = require(script:WaitForChild("NavesServidor"))
 local VestuarioServidor = require(script:WaitForChild("VestuarioServidor"))
 local TormentaServidor = require(script:WaitForChild("TormentaServidor"))
+local CombateServidor = require(script:WaitForChild("CombateServidor"))
 
 ArrakisWorld.build()
 if Config.SalaPruebas.Activa and (not Config.SalaPruebas.SoloEnStudio or RunService:IsStudio()) then
@@ -55,7 +58,12 @@ GuardadoServidor.start(remotes, ArrakisWorld)
 CampanaServidor.start(remotes, GuardadoServidor)
 TiendaServidor.start(remotes, GuardadoServidor)
 VestuarioServidor.start(remotes, GuardadoServidor)
-GuardadoServidor.setAlCambiarFaccion(VestuarioServidor.aplicarTraje)
+CombateServidor.start(remotes, GuardadoServidor)
+GuardadoServidor.setAlCambiarFaccion(function(jugador)
+	VestuarioServidor.aplicarTraje(jugador)
+	CombateServidor.actualizarFaccionJugador(jugador)
+	AgarreServidor.entregarArmaFaccion(jugador, tostring(jugador:GetAttribute("Faccion") or "Atreides"))
+end)
 GusanoServidor.start(remotes, DesiertoServidor.esArenaAbierta)
 NavesServidor.start(remotes)
 TormentaServidor.start(remotes)
@@ -64,8 +72,8 @@ AgarreServidor.start(remotes, function(jugador, objeto)
 	CampanaServidor.registrarAgarre(jugador, objeto)
 end, function(jugador)
 	DesiertoServidor.activarMartilleadorPorJugador(jugador)
-end)
-NPCServidor.start(remotes, CampanaServidor)
+end, CombateServidor)
+NPCServidor.start(remotes, CampanaServidor, CombateServidor)
 
 Players.CharacterAutoLoads = true
 print("[Dune] Arrakis mundo abierto (naves pilotables, Shai-Hulud letal/montable, personajes humanos, vestuario y campana) listo.")

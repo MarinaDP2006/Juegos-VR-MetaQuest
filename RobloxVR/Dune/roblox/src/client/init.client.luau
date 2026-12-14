@@ -93,6 +93,7 @@ local ManosRobot = require(script:WaitForChild("ManosRobot"))
 local InterfazDune = require(script:WaitForChild("InterfazDune"))
 local AmbienteCliente = require(script:WaitForChild("AmbienteCliente"))
 local ControlesVuelo = require(script:WaitForChild("ControlesVuelo"))
+local CombateCliente = require(script:WaitForChild("CombateCliente"))
 
 local manos = ManosRobot.new()
 local modoVR = false
@@ -129,6 +130,7 @@ InterfazDune.start(manos, {
 	alCambiarModoVR = aplicarModoVista,
 	alCambiarVolumen = cambiarVolumenMusica,
 })
+CombateCliente.start()
 
 EstadoVuelo.OnClientEvent:Connect(function(datos)
 	if type(datos) ~= "table" then
@@ -136,6 +138,7 @@ EstadoVuelo.OnClientEvent:Connect(function(datos)
 	end
 	modoControlActivo = if datos.activo then tostring(datos.modo or "ninguno") else "ninguno"
 	ControlesVuelo.setModoNave(modoControlActivo == "nave")
+	CombateCliente.setEnVehiculo(modoControlActivo ~= "ninguno")
 	-- Evita que la tecla E (subir en la nave) active un ProximityPrompt cercano al volar bajo
 	ProximityPromptService.Enabled = (modoControlActivo == "ninguno")
 	if not modoVR then
