@@ -20,3 +20,12 @@ ORDEN OBLIGATORIO:
 4. PELEAS: armas usables, crysknife, espadas, escudo pegado al cuerpo, chispas, bloqueo, esquiva y enemigos que pelean según facción.
 5. AL FINAL: movimiento y demás funcionamiento, campaña completa, guardado, tienda Robux y VIP solo mío.
 Completa todo sin pedirme validar cada parte, pero compila con Rojo, prueba en Play en modo normal lo que puedas, arregla los fallos que veas y no digas que algo se ve bien si no lo has probado. Sube solo RobloxVR/Dune a main y dime qué hiciste y qué probaste de verdad.
+
+UBICACIONES:
+Crea Sietch Tabr 3D realista: cueva en roca con entrada estrecha, interior con sala común, depósitos de agua con tuberías, alfombras, lámparas, pasillos y dormitorios fremen.
+
+Crea Carthag Harkonnen 3D realista: fortaleza negra industrial, torres, hangar, sala de mando, estandartes negros, luz fría, interior explorable.
+
+Crea desierto de Arrakis 3D: dunas con textura de arena y viento, rocas, campos de especia brillante en el suelo, Muralla Escudo al fondo, tormenta de arena lejana.
+
+Crea ornitóptero, cosechadora de especia y nave de transporte 3D realistas estilo Dune, con cabina, asientos y controles, escala correcta junto a avatar R15.
