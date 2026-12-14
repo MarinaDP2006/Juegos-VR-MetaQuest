@@ -2,11 +2,9 @@
 Tres experiencias Roblox Studio, para Roblox normal y para VR en Meta Quest 3: Marvel (fiel al UCM), Dune (fiel a Villeneuve) y HTTYD (fiel a la animacion).
 
 ## Estructura
-- `Documentacion/` guias y diseno
-- `RobloxVR/` los 3 juegos, scripts Luau, monetizacion y comunidad
-- `Skills/` Copilot, Claude y ChatGPT/Antigravity 
-
-Todo para Roblox: sin Unity, sin APK, sin tienda de Meta.
+- `Documentacion/` guias y diseÑo.
+- `RobloxVR/` los 3 juegos, scripts Luau, monetizacion...etc.
+- `Skills/` Copilot, Claude y Antigravity. 
 
 ## PROMT'S MAESTROS
 Hazme todo, no fase a fase. Completa el juego entero y mientras lo haces comprueba fallos y arréglalos tú, sin esperar a que yo valide cada fase. No quiero un juego estilo Roblox barato, Lego o Minecraft. Quiero Dune realista dentro de lo que Roblox permite, todo 3D real, nada de imágenes superpuestas ni cosas cutres, y sin tocar la música. Saca información de cómo crearlo realista de aquí: https://www.roblox.com/games/7808756716/Dunes , https://youtu.be/688XBJ43tFo , https://youtu.be/2FqV7ZCNNNE y el reel de Instagram The Dune Universe que ya te pasé. No copies su código ni sus modelos, copia el nivel visual: luz cinematográfica, arena con textura, trajes con volumen, combate con espadas y chispas. En el último vídeo se ve mal: destiltraje reconocible pero avatar fino y rígido con pelo descubierto y bandas azules, pies flotando o hundidos, Duncan genérico solo reconocido por la etiqueta, gusano que emerge solo en texto sin verse boca ni arena, arena lisa plástica, rocas low-poly, cajas y barriles sueltos, naves como helicópteros modernos y escalas que no encajan, interfaz con cajas pequeñas superpuestas.
