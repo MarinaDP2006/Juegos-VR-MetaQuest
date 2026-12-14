@@ -12,7 +12,7 @@ Config.Plataformas = { "MetaQuest2", "MetaQuest3", "MetaQuest3S", "PC", "Movil" 
 -- 2) Pega aqui el AssetId que te de Roblox (ej. "rbxassetid://1234567890" o solo "1234567890").
 -- 3) Anota el AssetId y los creditos en assets/CREDITOS_MUSICA.md.
 Config.Musica = {
-	TemaPrincipalId = "",
+	TemaPrincipalId = "rbxassetid://85019588045278",
 	VolumenInicial = 0.2,
 }
 
