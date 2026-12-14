@@ -1,26 +1,21 @@
-# Juegos VR · Meta Quest — Roblox
+# 🎮 Juegos VR — Meta Quest 3
 
-Tres experiencias de historia, **1 jugador** (no cooperativo ni multijugador), **+16, no infantil**, para Roblox normal y VR con Meta Quest 3 desde Roblox. Cada juego tiene su propio objetivo y funcionamiento interno.
+> Tres mundos, una comunidad. **Marvel · Dune · Cómo entrenar a tu dragón**
+> Juego de historia para **1 jugador**, +16, en Roblox normal y VR con Meta Quest 3.
 
-- **Marvel** — Viaja con la TVA/AVT por las líneas temporales del UCM: Nueva York, Wakanda y Asgard. Manos VR, objetos, personajes y misiones.
-- **Dune** — Sobrevive en Arrakis con Fremen, Casa Atreides o Casa Harkonnen: Arrakeen, Sietch Tabr, dunas, campos de especia y Carthag. Gusano, tormenta y naves.
-- **HTTYD (Cómo entrenar a tu dragón)** — Vive en Berk, entrena a tu dragón y vuela en primera persona a Isla Melodía e Isla de los Dragones.
+| Juego | Rama | Mundo |
+|---|---|---|
+| 🦸 Marvel | `marvel` | TVA, Nueva York, Wakanda y Asgard |
+| 🏜️ Dune | `dune` | Arrakis: Arrakeen, Sietch Tabr y Carthag |
+| 🐉 HTTYD | `httyd` | Berk, Isla Melodía e Isla de los Dragones |
 
-Documento maestro: [`Documentacion/FUNCIONAMIENTO_3_JUEGOS.md`](Documentacion/FUNCIONAMIENTO_3_JUEGOS.md)
+## 📂 Estructura
+- `Documentacion/` — funcionamiento, misiones, referencias y modelos
+- `RobloxVR/` — un juego por carpeta, con su música conservada
+- `Skills/` — rol de cada IA: Friday, Claude, Copilot y ChatGPT
 
-## Estructura
-- `Documentacion/` — funcionamiento, diseño y modelos realistas.
-- `RobloxVR/` — los 3 juegos (Marvel, Dune, HTTYD), scripts Luau, monetización y VIP.
-- `Skills/` — roles de Copilot, Claude, Antigravity y Friday.
-
-## Ramas (no borrar: solo Nina)
-- `main` — documentación común y estado general.
-- `marvel` — trabajo de Marvel. `httyd` — trabajo de HTTYD. `dune` — trabajo de Dune.
-- Cada rama se actualiza según se programa su juego. Ninguna IA borra estas ramas; solo Nina.
-
-## Reglas comunes
-- Realista/semi-realista, nunca blocky/Lego/Minecraft barato. Lugares fieles: Marvel al UCM, Dune a Villeneuve y al libro, HTTYD a las películas animadas.
-- Todo 3D real: nada de imágenes superpuestas haciendo de mundo, nada cutre. Modelos buenos (Blender/FBX/PBR importados a Studio) antes que bloques por código.
-- 10 misiones por facción/rol en cada juego, en días reales del juego, sin límite de tiempo pero sí de días; si no se cumplen, se reinician. Sin completar una no se hace la siguiente.
-- Monetización 10/25/50/100 Robux, VIP solo contactando con Nina y comunidad única de los 3 juegos: ver documento maestro.
-- No tocar la música de Dune sin orden de Nina.
+## ⚠️ Reglas de oro
+1. Las ramas `marvel`, `httyd` y `dune` **no las borra ninguna IA, solo Nina**.
+2. La música no se toca.
+3. Todo 3D real, nada de imágenes superpuestas ni aspecto barato/Lego/Minecraft.
+4. Modelos realistas hechos fuera (Unity/Blender, FBX + PBR) e importados a Roblox Studio. Ver `Documentacion/UNITY_EXPORTAR_A_ROBLOX.md`.

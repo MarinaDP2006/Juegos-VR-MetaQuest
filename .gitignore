@@ -1,12 +1,2 @@
-# Sistema
-.DS_Store
-Thumbs.db
-
-# Roblox: lugares y modelos compilados localmente (se generan con Rojo o se guardan solo en local)
-*.rbxlx
-*.rbxl
-*.rbxmx
 *.rbxlx.lock
-**/lugares-locales/
-# Excepcion: modelos limpios de la Tienda de creadores de Dune (los carga Rojo en ServerStorage/Modelos)
-!RobloxVR/Dune/roblox/assets/modelos/*.rbxmx
+.DS_Store
