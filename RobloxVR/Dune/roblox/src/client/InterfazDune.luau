@@ -33,6 +33,52 @@ local COLOR_FACCION_MAPA = {
 	Neutral = Color3.fromRGB(96, 84, 66),
 }
 
+local ICONO_LUGAR = {
+	Arrakeen = "ciudad",
+	Refugios = "refugio",
+	InstalacionesHarkonnen = "forja",
+	ZonaAterrizaje = "nave",
+	CamposEspecia = "cristal",
+	SietchTabr = "caverna",
+	Canyones = "canon",
+	MarDeDunas = "duna",
+}
+
+local ETIQUETA_CORTA_LUGAR = {
+	Arrakeen = "Arrakeen",
+	Refugios = "Refugios imperiales",
+	InstalacionesHarkonnen = "Carthag",
+	ZonaAterrizaje = "Zona de aterrizaje",
+	CamposEspecia = "Campos de especia",
+	SietchTabr = "Sietch Tabr",
+	Canyones = "Muralla Escudo",
+	MarDeDunas = "Mar de dunas",
+}
+
+local function tipoIconoFaccion(faccionId: string): string
+	if faccionId == "Fremen" then
+		return "duna"
+	elseif faccionId == "Harkonnen" then
+		return "forja"
+	end
+	return "escudo"
+end
+
+local function tipoIconoMision(mision: any): string
+	if mision.tipo == "hablar" then
+		return "personaje"
+	elseif mision.tipo == "visitar" then
+		return "ubicacion"
+	elseif mision.tipo == "martilleador" then
+		return "martillo"
+	elseif mision.tipo == "pilotar" then
+		return "nave"
+	elseif mision.tipo == "agarrar" then
+		return if mision.objetivo == "Crysknife" then "arma" else "traje"
+	end
+	return "mision"
+end
+
 -- Apaga los colores vivos hacia la paleta del desierto.
 local function apagar(c: Color3, cuanto: number?): Color3
 	return c:Lerp(COLOR_FONDO, cuanto or 0.55)
@@ -138,6 +184,21 @@ local function crearBoton(padre: Instance, nombre: string, texto: string, tamano
 	return b
 end
 
+local function agregarIconoBoton(boton: TextButton, tipo: string, color: Color3)
+	boton.TextXAlignment = Enum.TextXAlignment.Left
+	local relleno = Instance.new("UIPadding")
+	relleno.PaddingLeft = UDim.new(0, 30)
+	relleno.Parent = boton
+	Vistas3D.crearIconoInterfaz(
+		boton,
+		tipo,
+		color,
+		UDim2.fromOffset(18, 18),
+		UDim2.new(0, 6, 0.5, -9),
+		boton.ZIndex + 1
+	)
+end
+
 function InterfazDune.start(manos: any, opciones: { esRobloxVR: boolean, alCambiarModoVR: (boolean) -> (), alCambiarVolumen: (number) -> () })
 	local jugador = Players.LocalPlayer
 	local playerGui = jugador:WaitForChild("PlayerGui")
@@ -184,7 +245,7 @@ function InterfazDune.start(manos: any, opciones: { esRobloxVR: boolean, alCambi
 	local panelEstado = Instance.new("Frame")
 	panelEstado.Name = "PanelEstado"
 	panelEstado.Position = UDim2.fromOffset(14, 14)
-	panelEstado.Size = UDim2.fromOffset(355, 118)
+	panelEstado.Size = UDim2.fromOffset(355, 130)
 	panelEstado.BackgroundColor3 = COLOR_FONDO
 	panelEstado.BackgroundTransparency = TRANSP_PANEL
 	panelEstado.Parent = gui
@@ -193,8 +254,8 @@ function InterfazDune.start(manos: any, opciones: { esRobloxVR: boolean, alCambi
 	degradado(panelEstado, Color3.fromRGB(34, 26, 18), Color3.fromRGB(16, 13, 10))
 
 	local tituloLugar = Instance.new("TextLabel")
-	tituloLugar.Position = UDim2.fromOffset(14, 10)
-	tituloLugar.Size = UDim2.new(1, -134, 0, 24)
+	tituloLugar.Position = UDim2.fromOffset(36, 10)
+	tituloLugar.Size = UDim2.new(1, -156, 0, 24)
 	tituloLugar.BackgroundTransparency = 1
 	tituloLugar.TextXAlignment = Enum.TextXAlignment.Left
 	tituloLugar.TextTruncate = Enum.TextTruncate.AtEnd
@@ -203,6 +264,8 @@ function InterfazDune.start(manos: any, opciones: { esRobloxVR: boolean, alCambi
 	tituloLugar.TextColor3 = COLOR_ORO
 	tituloLugar.Text = "ARRAKEEN"
 	tituloLugar.Parent = panelEstado
+
+	Vistas3D.crearIconoInterfaz(panelEstado, "ubicacion", COLOR_ORO, UDim2.fromOffset(16, 16), UDim2.fromOffset(13, 14), 2)
 
 	local insigniaFaccion = Instance.new("TextLabel")
 	insigniaFaccion.AnchorPoint = Vector2.new(1, 0)
@@ -213,8 +276,20 @@ function InterfazDune.start(manos: any, opciones: { esRobloxVR: boolean, alCambi
 	insigniaFaccion.TextSize = 12
 	insigniaFaccion.TextColor3 = Color3.new(1, 1, 1)
 	insigniaFaccion.Text = "ATREIDES"
+	insigniaFaccion.TextXAlignment = Enum.TextXAlignment.Left
 	insigniaFaccion.Parent = panelEstado
 	redondear(insigniaFaccion, 6)
+	local rellenoInsignia = Instance.new("UIPadding")
+	rellenoInsignia.PaddingLeft = UDim.new(0, 24)
+	rellenoInsignia.Parent = insigniaFaccion
+	local iconoInsignia = Vistas3D.crearIconoInterfaz(
+		insigniaFaccion,
+		"escudo",
+		COLOR_ORO,
+		UDim2.fromOffset(16, 16),
+		UDim2.new(0, 4, 0.5, -8),
+		2
+	)
 
 	local lineaSep = Instance.new("Frame")
 	lineaSep.Position = UDim2.fromOffset(14, 38)
@@ -225,8 +300,8 @@ function InterfazDune.start(manos: any, opciones: { esRobloxVR: boolean, alCambi
 	lineaSep.Parent = panelEstado
 
 	local textoMision = Instance.new("TextLabel")
-	textoMision.Position = UDim2.fromOffset(14, 44)
-	textoMision.Size = UDim2.new(1, -28, 0, 66)
+	textoMision.Position = UDim2.fromOffset(46, 44)
+	textoMision.Size = UDim2.new(1, -58, 0, 76)
 	textoMision.BackgroundTransparency = 1
 	textoMision.TextXAlignment = Enum.TextXAlignment.Left
 	textoMision.TextYAlignment = Enum.TextYAlignment.Top
@@ -236,6 +311,15 @@ function InterfazDune.start(manos: any, opciones: { esRobloxVR: boolean, alCambi
 	textoMision.TextColor3 = COLOR_TEXTO
 	textoMision.Text = "Elige tu faccion para comenzar en Arrakis."
 	textoMision.Parent = panelEstado
+
+	local iconoMision = Vistas3D.crearIconoInterfaz(
+		panelEstado,
+		"mision",
+		COLOR_ORO,
+		UDim2.fromOffset(24, 24),
+		UDim2.fromOffset(12, 61),
+		2
+	)
 
 	-- =========================================================================
 	-- 2) BARRA SUPERIOR DERECHA ORDENADA: Mapa | Traje | Tienda | Ajustes
@@ -271,6 +355,10 @@ function InterfazDune.start(manos: any, opciones: { esRobloxVR: boolean, alCambi
 	borde(btnTraje, COLOR_ORO, 1.2, 0.38)
 	borde(btnTienda, COLOR_ORO, 1.2, 0.3)
 	borde(btnAjustes, COLOR_ORO, 1.2, 0.45)
+	agregarIconoBoton(btnMapa, "mapa", COLOR_ORO)
+	agregarIconoBoton(btnTraje, "traje", COLOR_ORO)
+	agregarIconoBoton(btnTienda, "tienda", COLOR_ORO)
+	agregarIconoBoton(btnAjustes, "ajustes", COLOR_ORO)
 
 	-- =========================================================================
 	-- 3) BARRA SUPERIOR CENTRAL: Ritmo en arena (Shai-Hulud)

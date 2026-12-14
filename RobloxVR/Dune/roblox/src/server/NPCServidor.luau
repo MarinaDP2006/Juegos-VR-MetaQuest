@@ -1204,17 +1204,51 @@ local function prepararFisicaMovimiento(modelo: Model, def: DefinicionNPC, baseC
 	hum.HealthDisplayType = Enum.HumanoidHealthDisplayType.DisplayWhenDamaged
 	hum:SetStateEnabled(Enum.HumanoidStateType.Climbing, false)
 
-	-- Calcular HipHeight limpio si viene en 0
-	if hum.HipHeight < 0.5 then
-		hum.HipHeight = 2.0
+	-- Calcular suelo real bajo el NPC con raycast (elimina pies flotando o hundidos)
+	local rpSuelo = RaycastParams.new()
+	rpSuelo.FilterType = Enum.RaycastFilterType.Exclude
+	local excluir: { Instance } = { modelo }
+	local carpetaNPC = workspace:FindFirstChild("NPCsDune")
+	if carpetaNPC then
+		table.insert(excluir, carpetaNPC)
 	end
+	local gusano = workspace:FindFirstChild("ShaiHuludColosal")
+	if gusano then
+		table.insert(excluir, gusano)
+	end
+	rpSuelo.FilterDescendantsInstances = excluir
+	local hitSuelo = workspace:Raycast(Vector3.new(baseCF.Position.X, baseCF.Position.Y + 35, baseCF.Position.Z), Vector3.new(0, -85, 0), rpSuelo)
+	local ySuelo = if hitSuelo then hitSuelo.Position.Y else baseCF.Position.Y
 
-	-- Posicionar de pie sobre el suelo ANTES de desanclar
-	modelo:PivotTo(baseCF)
-	local boxCF, boxSize = modelo:GetBoundingBox()
-	local piesY = boxCF.Position.Y - boxSize.Y / 2
-	local ajusteY = (baseCF.Position.Y + 0.15) - piesY
-	modelo:PivotTo(modelo:GetPivot() + Vector3.new(0, ajusteY, 0))
+	-- Posicionar de pie exactamente sobre el suelo ANTES de desanclar y medir HipHeight real de las botas
+	local cfConSuelo = CFrame.new(baseCF.Position.X, ySuelo + 3.0, baseCF.Position.Z) * baseCF.Rotation
+	modelo:PivotTo(cfConSuelo)
+
+	local pieIzq = modelo:FindFirstChild("LeftFoot", true) :: BasePart?
+	local pieDer = modelo:FindFirstChild("RightFoot", true) :: BasePart?
+	local minPieY: number? = nil
+	for _, pie in { pieIzq, pieDer } do
+		if pie then
+			local fondo = pie.Position.Y - pie.Size.Y * 0.5
+			if not minPieY or fondo < minPieY then
+				minPieY = fondo
+			end
+		end
+	end
+	if minPieY then
+		local hipReal = (raiz.Position.Y - raiz.Size.Y * 0.5) - minPieY
+		hum.HipHeight = math.clamp(hipReal, 0.85, 3.6)
+		local ajusteY = (ySuelo + 0.04) - minPieY
+		modelo:PivotTo(modelo:GetPivot() + Vector3.new(0, ajusteY, 0))
+	else
+		if hum.HipHeight < 0.5 then
+			hum.HipHeight = 2.0
+		end
+		local boxCF, boxSize = modelo:GetBoundingBox()
+		local piesY = boxCF.Position.Y - boxSize.Y / 2
+		local ajusteY = (ySuelo + 0.04) - piesY
+		modelo:PivotTo(modelo:GetPivot() + Vector3.new(0, ajusteY, 0))
+	end
 
 	vestirDetallesDune(modelo, def)
 
@@ -1270,10 +1304,10 @@ local function clonarAvatarHumanoReal(def: DefinicionNPC, baseCF: CFrame): (Mode
 			desc:Destroy()
 		elseif desc:IsA("SurfaceAppearance") and tenible and not enAccesorio then
 			local padre = desc.Parent
+			desc:Destroy()
 			if padre and padre:IsA("BasePart") and padre.Name == "Head" then
 				padre.Color = def.colorPiel
 			end
-			desc:Destroy()
 		elseif desc:IsA("BasePart") then
 			desc.Anchored = true
 			desc.CanCollide = false
@@ -1661,8 +1695,8 @@ local function agregarEtiquetaYPrompt(ancla: BasePart, def: DefinicionNPC, dialo
 		nombreLbl.Size = UDim2.new(1, -12, 0, 20)
 		nombreLbl.BackgroundTransparency = 1
 		nombreLbl.TextColor3 = Color3.fromRGB(234, 206, 152)
-		nombreLbl.Font = Enum.Font.Michroma
-		nombreLbl.TextSize = 11
+		nombreLbl.Font = Enum.Font.Antique
+		nombreLbl.TextSize = 15
 		nombreLbl.Text = string.upper(def.nombre)
 		nombreLbl.Parent = marco
 

@@ -184,15 +184,18 @@ function TrajeDune.aplicarOjosIbad(personaje: Model, cabeza: BasePart?, activo: 
 end
 
 -- Cinturon ceñido y correas finas de guantes y botas pegadas al rig real (sin cajas flotando).
-local function vestirGuantesBotasYCinturon(personaje: Model, torso: BasePart, colores: Colores, esR6: boolean)
+local function vestirGuantesBotasYCinturon(personaje: Model, torso: BasePart, faccion: string, colores: Colores, esR6: boolean)
 	local lowerTorso = personaje:FindFirstChild("LowerTorso", true) :: BasePart?
 	local padreCinturon = lowerTorso or torso
 	local lx, ly, lz = padreCinturon.Size.X, padreCinturon.Size.Y, padreCinturon.Size.Z
 	local yCint = if lowerTorso then ly * 0.16 else -(ly * 0.36)
 	local colorCuero = colores.piernas:Lerp(Color3.new(0, 0, 0), 0.48)
+	local colorHerraje = if faccion == "Fremen"
+		then Color3.fromRGB(114, 94, 70)
+		else colores.acento
 
 	piezaSoldada(personaje, padreCinturon, "CinturonAjustado", Enum.PartType.Block, Vector3.new(lx + 0.04, 0.16, lz + 0.04), CFrame.new(0, yCint, 0), colorCuero, Enum.Material.Leather)
-	piezaSoldada(personaje, padreCinturon, "HebillaCinturon", Enum.PartType.Block, Vector3.new(math.min(lx * 0.20, 0.30), 0.18, 0.05), CFrame.new(0, yCint, -(lz * 0.5 + 0.025)), colores.acento, Enum.Material.Metal)
+	piezaSoldada(personaje, padreCinturon, "HebillaCinturon", Enum.PartType.Block, Vector3.new(math.min(lx * 0.20, 0.30), 0.18, 0.05), CFrame.new(0, yCint, -(lz * 0.5 + 0.025)), colorHerraje, Enum.Material.Metal)
 
 	for _, par in {
 		{ id = "Izq", arm = personaje:FindFirstChild("LeftLowerArm", true) or personaje:FindFirstChild("Left Arm", true), leg = personaje:FindFirstChild("LeftLowerLeg", true) or personaje:FindFirstChild("Left Leg", true) },
@@ -208,7 +211,7 @@ local function vestirGuantesBotasYCinturon(personaje: Model, torso: BasePart, co
 		if p then
 			local diamP = math.max(p.Size.X, p.Size.Z) + 0.025
 			local yCorrea = if esR6 then -(p.Size.Y * 0.12) else p.Size.Y * 0.28
-			piezaSoldada(personaje, p, "CorreaBota" .. par.id, Enum.PartType.Cylinder, Vector3.new(0.09, diamP, diamP), CFrame.new(0, yCorrea, 0) * CFrame.Angles(0, 0, math.rad(90)), colores.acento:Lerp(colorCuero, 0.55), Enum.Material.Leather)
+			piezaSoldada(personaje, p, "CorreaBota" .. par.id, Enum.PartType.Cylinder, Vector3.new(0.09, diamP, diamP), CFrame.new(0, yCorrea, 0) * CFrame.Angles(0, 0, math.rad(90)), colorHerraje:Lerp(colorCuero, 0.65), Enum.Material.Leather)
 		end
 	end
 end
@@ -263,6 +266,7 @@ local function vestirFremen(personaje: Model, torso: BasePart, cabeza: BasePart?
 	local tx, ty, tz = torso.Size.X, torso.Size.Y, torso.Size.Z
 	local zFrente = -(tz * 0.5 + 0.015)
 	local colorOscuro = colores.piernas:Lerp(Color3.new(0, 0, 0), 0.35)
+	local colorBronceDesierto = Color3.fromRGB(122, 98, 72)
 
 	-- Peto flexible del destiltraje pegado al cuerpo con 4 costillas de filtracion y valvula pectoral
 	piezaSoldada(personaje, torso, "PetoDestiltraje", Enum.PartType.Block, Vector3.new(tx * 0.80, ty * 0.68, 0.045), CFrame.new(0, -ty * 0.02, zFrente), colores.torso:Lerp(colorOscuro, 0.2), Enum.Material.Fabric)
@@ -271,7 +275,7 @@ local function vestirFremen(personaje: Model, torso: BasePart, cabeza: BasePart?
 		piezaSoldada(personaje, torso, "CostillaDestiltraje" .. i, Enum.PartType.Block, Vector3.new(tx * 0.68, 0.065, 0.045), CFrame.new(0, yC, zFrente - 0.015), colorOscuro, Enum.Material.Rubber)
 	end
 	piezaSoldada(personaje, torso, "ValvulaReciclaje", Enum.PartType.Cylinder, Vector3.new(0.06, 0.22, 0.22), CFrame.new(0, ty * 0.18, zFrente - 0.03) * CFrame.Angles(0, math.rad(90), 0), colorOscuro, Enum.Material.Metal)
-	piezaSoldada(personaje, torso, "NodoValvula", Enum.PartType.Cylinder, Vector3.new(0.07, 0.10, 0.10), CFrame.new(0, ty * 0.18, zFrente - 0.035) * CFrame.Angles(0, math.rad(90), 0), colores.acento, Enum.Material.Metal)
+	piezaSoldada(personaje, torso, "NodoValvula", Enum.PartType.Cylinder, Vector3.new(0.07, 0.10, 0.10), CFrame.new(0, ty * 0.18, zFrente - 0.035) * CFrame.Angles(0, math.rad(90), 0), colorBronceDesierto, Enum.Material.Metal)
 	piezaSoldada(personaje, torso, "CuelloDestiltraje", Enum.PartType.Cylinder, Vector3.new(0.15, math.min(tx * 0.34, 0.52), math.min(tx * 0.34, 0.52)), CFrame.new(0, ty * 0.45, 0) * CFrame.Angles(0, 0, math.rad(90)), colorOscuro, Enum.Material.Rubber)
 
 	-- Mochila compacta en la columna + 2 depositos de agua + tubos pegados por claviculas
@@ -280,7 +284,7 @@ local function vestirFremen(personaje: Model, torso: BasePart, cabeza: BasePart?
 	local alto = math.clamp(ty * 0.56, 0.60, 0.90)
 	local zDep = tz * 0.5 + 0.08
 	piezaSoldada(personaje, torso, "PlacaMochila", Enum.PartType.Block, Vector3.new(tx * 0.46, ty * 0.50, 0.05), CFrame.new(0, 0.02, zPlaca), colorOscuro, Enum.Material.Metal)
-	piezaSoldada(personaje, torso, "ColectorMochila", Enum.PartType.Block, Vector3.new(tx * 0.42, 0.08, 0.10), CFrame.new(0, alto * 0.44, zDep), colores.acento:Lerp(colorOscuro, 0.45), Enum.Material.Metal)
+	piezaSoldada(personaje, torso, "ColectorMochila", Enum.PartType.Block, Vector3.new(tx * 0.42, 0.08, 0.10), CFrame.new(0, alto * 0.44, zDep), colorBronceDesierto:Lerp(colorOscuro, 0.45), Enum.Material.Metal)
 
 	for _, lado in { { id = "Izq", s = -1 }, { id = "Der", s = 1 } } do
 		local xT = lado.s * tx * 0.15
@@ -300,7 +304,7 @@ local function vestirFremen(personaje: Model, torso: BasePart, cabeza: BasePart?
 		if not conVeloKynes then
 			local masc = piezaSoldada(personaje, cabeza, "MascarillaDestiltraje", Enum.PartType.Block, Vector3.new(hx * 0.64, hy * 0.32, 0.16), CFrame.new(0, yCara - hy * 0.22, zCara + 0.04), colorOscuro, Enum.Material.Rubber)
 			redondearPieza(masc)
-			piezaSoldada(personaje, cabeza, "FiltroMascarilla", Enum.PartType.Cylinder, Vector3.new(0.05, 0.14, 0.14), CFrame.new(0, yCara - hy * 0.23, zCara - 0.03) * CFrame.Angles(0, math.rad(90), 0), colores.acento:Lerp(colorOscuro, 0.4), Enum.Material.Metal)
+			piezaSoldada(personaje, cabeza, "FiltroMascarilla", Enum.PartType.Cylinder, Vector3.new(0.05, 0.14, 0.14), CFrame.new(0, yCara - hy * 0.23, zCara - 0.03) * CFrame.Angles(0, math.rad(90), 0), colorBronceDesierto:Lerp(colorOscuro, 0.45), Enum.Material.Metal)
 			for _, lado in { { id = "Izq", s = -1 }, { id = "Der", s = 1 } } do
 				tuboSoldado(personaje, cabeza, "TuboMasc" .. lado.id, Vector3.new(lado.s * hx * 0.14, yCara - hy * 0.26, zCara + 0.02), Vector3.new(lado.s * hx * 0.18, -hy * 0.48, 0.02), 0.04, Color3.fromRGB(44, 38, 34))
 			end
@@ -414,7 +418,7 @@ function TrajeDune.vestir(personaje: Model, torso: BasePart, cabeza: BasePart?, 
 	local brazoSupI = (personaje:FindFirstChild("LeftUpperArm", true) or personaje:FindFirstChild("Left Arm", true)) :: BasePart?
 	local brazoSupD = (personaje:FindFirstChild("RightUpperArm", true) or personaje:FindFirstChild("Right Arm", true)) :: BasePart?
 
-	vestirGuantesBotasYCinturon(personaje, torso, colores, esR6)
+	vestirGuantesBotasYCinturon(personaje, torso, faccion, colores, esR6)
 
 	if faccion == "Fremen" then
 		vestirFremen(personaje, torso, head, colores, conCapucha, estiloEspecial == "KynesVelo")

@@ -22,20 +22,20 @@ local SUBIDA = 6 -- el muro pasa por encima
 local PLENA = 35
 local BAJADA = 15
 
--- Opcional y APAGADO por defecto: dano leve a quien se quede a la intemperie.
-local DANO_ACTIVO = false
-local DANO_POR_TICK = 2
-local TICK_DANO = 3
+-- Dano leve real a quien se quede a la intemperie en plena tormenta (protegido bajo techo o en naves).
+local DANO_ACTIVO = true
+local DANO_POR_TICK = 3
+local TICK_DANO = 2.5
 
 local REFUGIOS = {
-	{ lugar = "SietchTabr", radio = 62 },
-	{ lugar = "Refugios", radio = 48 },
+	{ lugar = "SietchTabr", radio = 68 },
+	{ lugar = "Refugios", radio = 52 },
 }
 
 local activa = false
 local notificacionGuardada: RemoteEvent? = nil
 
-local function aCubierto(pos: Vector3): boolean
+local function aCubierto(pos: Vector3, personaje: Model?): boolean
 	for _, r in REFUGIOS do
 		local info = Config.LugaresInfo[r.lugar]
 		if info and info.centro then
@@ -44,7 +44,26 @@ local function aCubierto(pos: Vector3): boolean
 			end
 		end
 	end
-	return pos.Y < -40
+	if pos.Y < -40 then
+		return true
+	end
+	-- Comprobacion fisica 3D: si hay techo solido encima (Palacio de Arrakeen, Carthag, hangar o nave), estas a cubierto
+	local rp = RaycastParams.new()
+	rp.FilterType = Enum.RaycastFilterType.Exclude
+	local excluir: { Instance } = {}
+	if personaje then
+		table.insert(excluir, personaje)
+	end
+	local npcs = workspace:FindFirstChild("NPCsDune")
+	if npcs then
+		table.insert(excluir, npcs)
+	end
+	rp.FilterDescendantsInstances = excluir
+	local hit = workspace:Raycast(pos + Vector3.new(0, 2.2, 0), Vector3.new(0, 42, 0), rp)
+	if hit and hit.Instance and hit.Instance ~= workspace.Terrain and hit.Instance.Transparency < 0.7 then
+		return true
+	end
+	return false
 end
 
 local function avisarTodos(titulo: string, texto: string)
@@ -92,7 +111,7 @@ local function lanzarTormenta()
 				local personaje = j.Character
 				local hum = personaje and personaje:FindFirstChildOfClass("Humanoid")
 				local raiz = personaje and personaje:FindFirstChild("HumanoidRootPart") :: BasePart?
-				if hum and raiz and hum.Health > 0 and hum.SeatPart == nil and not aCubierto(raiz.Position) then
+				if hum and raiz and hum.Health > 0 and hum.SeatPart == nil and not aCubierto(raiz.Position, personaje) then
 					hum:TakeDamage(DANO_POR_TICK)
 				end
 			end

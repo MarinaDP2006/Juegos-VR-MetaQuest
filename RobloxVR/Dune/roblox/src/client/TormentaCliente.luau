@@ -10,6 +10,7 @@
 -- VR (Quest 3): la camara nunca se mueve, la arena pasa por debajo de los ojos (nada pegado a la cara),
 -- menos particulas, destellos mas suaves y calima algo menos densa.
 local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
@@ -21,15 +22,15 @@ local Config = require(Shared:WaitForChild("Config"))
 local TormentaCliente = {}
 
 local REFUGIOS = {
-	{ lugar = "SietchTabr", radio = 62 },
-	{ lugar = "Refugios", radio = 48 },
+	{ lugar = "SietchTabr", radio = 68 },
+	{ lugar = "Refugios", radio = 52 },
 }
 
-local COLOR_ARENA = Color3.fromRGB(196, 140, 84)
-local COLOR_ARENA_OSCURA = Color3.fromRGB(140, 92, 52)
+local COLOR_ARENA = Color3.fromRGB(204, 134, 68)
+local COLOR_ARENA_OSCURA = Color3.fromRGB(132, 74, 34)
 local TEXTURA_HUMO = "rbxasset://textures/particles/smoke_main.dds"
 
-local function aCubierto(pos: Vector3): boolean
+local function aCubierto(pos: Vector3, personaje: Model?): boolean
 	for _, r in REFUGIOS do
 		local info = Config.LugaresInfo[r.lugar]
 		if info and info.centro then
@@ -38,7 +39,21 @@ local function aCubierto(pos: Vector3): boolean
 			end
 		end
 	end
-	return pos.Y < -40
+	if pos.Y < -40 then
+		return true
+	end
+	local rp = RaycastParams.new()
+	rp.FilterType = Enum.RaycastFilterType.Exclude
+	local excluir: { Instance } = {}
+	if personaje then
+		table.insert(excluir, personaje)
+	end
+	rp.FilterDescendantsInstances = excluir
+	local hit = workspace:Raycast(pos + Vector3.new(0, 2.2, 0), Vector3.new(0, 42, 0), rp)
+	if hit and hit.Instance and hit.Instance ~= workspace.Terrain and hit.Instance.Transparency < 0.7 then
+		return true
+	end
+	return false
 end
 
 local function cajaInvisible(nombre: string, tam: Vector3): Part
@@ -238,7 +253,15 @@ function TormentaCliente.start()
 		end
 		local enVR = VRService.VREnabled
 		local posCam = camara.CFrame.Position
-		local cubierto = aCubierto(posCam)
+		local jugadorLocal = Players.LocalPlayer
+		local personaje = jugadorLocal and jugadorLocal.Character
+		local raizJug = personaje and personaje:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local humJug = personaje and personaje:FindFirstChildOfClass("Humanoid")
+		local posRef = if raizJug then raizJug.Position else posCam
+		local cubierto = aCubierto(posRef, personaje)
+		if jugadorLocal then
+			jugadorLocal:SetAttribute("TormentaCubierto", cubierto)
+		end
 
 		local faseActual = workspace:GetAttribute("FaseTormenta") or "calma"
 		local inicio = workspace:GetAttribute("InicioFase") or 0
@@ -250,12 +273,17 @@ function TormentaCliente.start()
 		local dirAttr = workspace:GetAttribute("VientoTormenta")
 		local v = if typeof(dirAttr) == "Vector3" and dirAttr.Magnitude > 0.1 then dirAttr.Unit else Vector3.new(1, 0, 0)
 
-		-- Muro en el horizonte: de 500 studs hasta encima del jugador a lo largo del aviso
+		-- Muro en el horizonte: avanza durante el aviso y envuelve al jugador al entrar en activa (no desaparece de golpe)
 		if faseActual == "aviso" then
-			local distancia = 470 * (1 - progreso) + 30
-			local centro = Vector3.new(posCam.X, 70, posCam.Z) - v * distancia
+			local distancia = 470 * (1 - progreso) + 36
+			local centro = Vector3.new(posCam.X, 72, posCam.Z) - v * distancia
 			muro.CFrame = CFrame.lookAt(centro, centro + v)
-			muroNube.Rate = if enVR then 18 else 60
+			muroNube.Rate = if enVR then 24 else 78
+			muroNube.Enabled = true
+		elseif faseActual == "activa" and not cubierto then
+			local centro = Vector3.new(posCam.X, 55, posCam.Z) - v * 58
+			muro.CFrame = CFrame.lookAt(centro, centro + v)
+			muroNube.Rate = if enVR then 16 else 44
 			muroNube.Enabled = true
 		else
 			muroNube.Enabled = false
@@ -289,6 +317,12 @@ function TormentaCliente.start()
 		cajaSuelo.CFrame = CFrame.lookAt(cS, cS + v)
 		arenaSuelo.Rate = fuerza * (if enVR then 40 else 110)
 		arenaSuelo.Enabled = fuerza > 0.03
+
+		-- Empuje fisico del viento de Coriolis en exteriores (suave y realista, desactivado en VR o sentado)
+		if not enVR and not cubierto and fuerza > 0.25 and raizJug and humJug and humJug.Health > 0 and humJug.SeatPart == nil then
+			local empuje = v * (fuerza * 18 * dt)
+			raizJug.AssemblyLinearVelocity = raizJug.AssemblyLinearVelocity + Vector3.new(empuje.X, 0, empuje.Z)
+		end
 
 		-- Sonido: sube con las rafagas
 		viento.Volume = math.clamp(fuerza * 1.1, 0, 1.2)

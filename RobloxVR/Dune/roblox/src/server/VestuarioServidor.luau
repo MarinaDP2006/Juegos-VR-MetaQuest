@@ -104,6 +104,29 @@ function VestuarioServidor.aplicarTraje(jugador: Player)
 	limpiarAccesoriosTraje(personaje)
 	quitarRopaAvatar(personaje)
 
+	-- En Fremen con capucha ocultamos temporalmente el pelo/sombrero del avatar para que no sobresalga por la capucha
+	local ocultarPelo = estado.faccion == "Fremen"
+	for _, hijo in personaje:GetChildren() do
+		if hijo:IsA("Accessory") and (hijo.AccessoryType == Enum.AccessoryType.Hair or hijo.AccessoryType == Enum.AccessoryType.Hat) then
+			for _, p in hijo:GetDescendants() do
+				if p:IsA("BasePart") then
+					if ocultarPelo then
+						if p:GetAttribute("_TranspOrigDune") == nil then
+							p:SetAttribute("_TranspOrigDune", p.Transparency)
+						end
+						p.Transparency = 1
+					else
+						local orig = p:GetAttribute("_TranspOrigDune")
+						if type(orig) == "number" then
+							p.Transparency = orig
+							p:SetAttribute("_TranspOrigDune", nil)
+						end
+					end
+				end
+			end
+		end
+	end
+
 	-- Aplicar paleta de colores del traje a torso, brazos y piernas (respetando cabeza y manos)
 	local bodyColors = personaje:FindFirstChildOfClass("BodyColors")
 	if bodyColors then
