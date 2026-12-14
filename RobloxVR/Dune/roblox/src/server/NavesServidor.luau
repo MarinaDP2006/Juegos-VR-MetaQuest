@@ -16,6 +16,8 @@ type NaveActiva = {
 	piloto: Player?,
 	velocidadMax: number,
 	esOrnitoptero: boolean,
+	soloTerrestre: boolean,
+	alturaPatines: number,
 	spawnCF: CFrame,
 	yaw: number,
 	inputAdelante: number,
@@ -64,9 +66,9 @@ end
 
 local function restaurarAlasYPosarEnPatines(nave: NaveActiva)
 	local sueloY = alturaSueloBajoNave(nave)
-	local alturaPatines = if nave.esOrnitoptero then 2.8 else 4.5
+	local alturaPatines = nave.alturaPatines
 	local pos = nave.chasis.Position
-	local destino = CFrame.new(pos.X, math.max(sueloY + alturaPatines, 2.8), pos.Z) * CFrame.Angles(0, nave.yaw, 0)
+	local destino = CFrame.new(pos.X, math.max(sueloY + alturaPatines, alturaPatines), pos.Z) * CFrame.Angles(0, nave.yaw, 0)
 	nave.modelo:PivotTo(destino)
 	if nave.esOrnitoptero then
 		for _, ala in nave.alas do
@@ -146,6 +148,8 @@ local function registrarNave(inst: Instance)
 	local spawnCF = if typeof(spawnAttr) == "CFrame" then spawnAttr else chasis.CFrame
 	local velocidadMax = tonumber(inst:GetAttribute("VelocidadNave")) or 95
 	local esOrni = tostring(inst:GetAttribute("TipoNave") or "") == "Ornitoptero"
+	local soloTerrestre = inst:GetAttribute("SoloTerrestre") == true
+	local alturaPatines = tonumber(inst:GetAttribute("AlturaPatines")) or (if esOrni then 2.8 else 4.5)
 
 	-- Localizar las 4 alas del Ornitoptero para aleteo visual realista
 	local alas: { { parte: BasePart, weld: WeldConstraint?, lado: number, offsetBase: CFrame } } = {}
@@ -170,6 +174,8 @@ local function registrarNave(inst: Instance)
 		piloto = nil,
 		velocidadMax = velocidadMax,
 		esOrnitoptero = esOrni,
+		soloTerrestre = soloTerrestre,
+		alturaPatines = alturaPatines,
 		spawnCF = spawnCF,
 		yaw = obtenerYaw(chasis.CFrame),
 		inputAdelante = 0,
@@ -183,7 +189,7 @@ local function registrarNave(inst: Instance)
 	}
 	naves[inst] = nave
 
-	local prompt = chasis:FindFirstChild("PilotarNave") :: ProximityPrompt?
+	local prompt = (chasis:FindFirstChild("PilotarNave") or inst:FindFirstChild("PilotarNave", true)) :: ProximityPrompt?
 	if prompt then
 		prompt.Triggered:Connect(function(jugador)
 			if nave.piloto and nave.piloto ~= jugador then
@@ -311,13 +317,15 @@ function NavesServidor.start(remotes: Folder)
 				local factorImpulso = if nave.impulsoActivo then 1.65 else 1
 				local dirFrente = Vector3.new(-math.sin(nave.yaw), 0, -math.cos(nave.yaw))
 				local velH = dirFrente * (nave.inputAdelante * nave.velocidadMax * factorImpulso)
-				local velV = nave.inputVertical * (if nave.impulsoActivo then 62 else 46)
+				local velV = if nave.soloTerrestre then 0 else nave.inputVertical * (if nave.impulsoActivo then 62 else 46)
 
 				-- Limites del mundo abierto 1600x1600 y techo/suelo seguros (se adapta a dunas y plataformas)
 				local pos = nave.chasis.Position
 				local sueloY = alturaSueloBajoNave(nave)
-				local alturaMin = sueloY + (if nave.esOrnitoptero then 2.85 else 4.5)
-				if pos.Y <= alturaMin and velV < 0 then
+				local alturaMin = sueloY + nave.alturaPatines
+				if nave.soloTerrestre then
+					velV = math.clamp((alturaMin - pos.Y) * 6, -18, 18)
+				elseif pos.Y <= alturaMin and velV < 0 then
 					velV = 0
 				elseif pos.Y >= 240 and velV > 0 then
 					velV = 0

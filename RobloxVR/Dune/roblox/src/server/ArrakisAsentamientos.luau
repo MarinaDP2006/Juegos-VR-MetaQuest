@@ -350,6 +350,68 @@ local function crearPalmeraArrakeen(padre: Instance, posicion: Vector3, indice: 
 	end
 end
 
+-- =========================================================================
+-- PROPS 3D REALES CON VOLUMEN PARA POBLAR ASENTAMIENTOS (NADA DE CARTELES PLANOS)
+-- =========================================================================
+local function crearCajaCarga3D(padre: Instance, pos: Vector3, rotY: number, escala: number?, colorCaja: Color3?)
+	local s = escala or 1
+	local cf = CFrame.new(pos) * CFrame.Angles(0, math.rad(rotY), 0)
+	local col = colorCaja or Color3.fromRGB(116, 94, 68)
+	nuevaForma("CajaCarga", Vector3.new(2.4 * s, 1.8 * s, 2.0 * s), (cf * CFrame.new(0, 0.9 * s, 0)).Position, col, Enum.Material.Metal, Enum.PartType.Block, padre, cf.Rotation, true)
+	nuevaForma("TapaCaja", Vector3.new(2.55 * s, 0.24 * s, 2.15 * s), (cf * CFrame.new(0, 1.82 * s, 0)).Position, COBRE, Enum.Material.Metal, Enum.PartType.Block, padre, cf.Rotation, false)
+end
+
+local function crearBarril3D(padre: Instance, pos: Vector3, colorBarril: Color3?)
+	local col = colorBarril or Color3.fromRGB(72, 66, 60)
+	nuevaForma("BarrilMetal", Vector3.new(2.6, 1.75, 1.75), pos + Vector3.new(0, 1.3, 0), col, Enum.Material.Metal, Enum.PartType.Cylinder, padre, CFrame.Angles(0, 0, math.rad(90)), true)
+	nuevaForma("AroBarril", Vector3.new(0.24, 1.85, 1.85), pos + Vector3.new(0, 1.3, 0), COBRE, Enum.Material.Metal, Enum.PartType.Cylinder, padre, CFrame.Angles(0, 0, math.rad(90)), false)
+end
+
+local function crearPuestoMercado3D(padre: Instance, pos: Vector3, rotY: number, colorToldo: Color3)
+	local cf = CFrame.new(pos) * CFrame.Angles(0, math.rad(rotY), 0)
+	local m = Instance.new("Model")
+	m.Name = "PuestoMercado3D"
+	m.Parent = padre
+	-- 4 postes cilindricos 3D + toldo inclinado de lona + mostrador de piedra + mercancia 3D
+	for _, off in { Vector3.new(-3.8, 3.6, -2.0), Vector3.new(3.8, 3.6, -2.0), Vector3.new(-3.8, 3.2, 2.0), Vector3.new(3.8, 3.2, 2.0) } do
+		nuevaForma("PostePuesto", Vector3.new(7.0, 0.34, 0.34), (cf * CFrame.new(off)).Position, OSCURO, Enum.Material.Metal, Enum.PartType.Cylinder, m, cf.Rotation * CFrame.Angles(0, 0, math.rad(90)), false)
+	end
+	nuevaForma("ToldoLona3D", Vector3.new(8.6, 0.25, 5.2), (cf * CFrame.new(0, 6.7, 0)).Position, colorToldo, Enum.Material.Fabric, Enum.PartType.Block, m, cf.Rotation * CFrame.Angles(math.rad(8), 0, 0), false)
+	nuevaForma("MostradorPiedra", Vector3.new(7.4, 2.2, 1.8), (cf * CFrame.new(0, 1.1, -0.6)).Position, HORMIGON_ARENA, Enum.Material.Limestone, Enum.PartType.Block, m, cf.Rotation, true)
+	crearCajaCarga3D(m, (cf * CFrame.new(-2.2, 2.2, -0.6)).Position, rotY + 12, 0.55, ESPECIA)
+	crearBarril3D(m, (cf * CFrame.new(4.6, 0, -0.8)).Position, colorToldo:Lerp(OSCURO, 0.45))
+end
+
+local function crearEstandarte3D(padre: Instance, pos: Vector3, rotY: number, colorTela: Color3, colorAcento: Color3)
+	local cf = CFrame.new(pos) * CFrame.Angles(0, math.rad(rotY), 0)
+	nuevaForma("MastilFaccion", Vector3.new(11.5, 0.34, 0.34), (cf * CFrame.new(0, 5.75, 0)).Position, OSCURO, Enum.Material.Metal, Enum.PartType.Cylinder, padre, cf.Rotation * CFrame.Angles(0, 0, math.rad(90)), false)
+	nuevaForma("CrucetaMastil", Vector3.new(2.8, 0.24, 0.24), (cf * CFrame.new(0, 10.6, 0)).Position, colorAcento, Enum.Material.Metal, Enum.PartType.Block, padre, cf.Rotation, false)
+	nuevaForma("Pendon3D", Vector3.new(2.2, 6.4, 0.14), (cf * CFrame.new(0, 7.2, 0.22)).Position, colorTela, Enum.Material.Fabric, Enum.PartType.Block, padre, cf.Rotation, false)
+end
+
+local function crearRocaProp3D(padre: Instance, pos: Vector3, tam: Vector3, rotY: number)
+	nuevaForma("RocaArenisca3D", tam, pos + Vector3.new(0, tam.Y * 0.35, 0), HORMIGON_ARENA:Lerp(PIEDRA_SOMBRA, 0.25), Enum.Material.Limestone, Enum.PartType.Ball, padre, CFrame.Angles(math.rad(12), math.rad(rotY), math.rad(8)), tam.X >= 3.5)
+end
+
+local function crearRestosMetal3D(padre: Instance, pos: Vector3, rotY: number)
+	local cf = CFrame.new(pos) * CFrame.Angles(0, math.rad(rotY), 0)
+	nuevaForma("RestoCasco", Vector3.new(5.2, 1.4, 1.4), (cf * CFrame.new(0, 0.6, 0)).Position, PIEDRA_OSCURA, Enum.Material.Metal, Enum.PartType.Cylinder, padre, cf.Rotation * CFrame.Angles(math.rad(14), math.rad(22), math.rad(18)), false)
+	nuevaForma("PlanchaResto", Vector3.new(3.4, 0.22, 2.2), (cf * CFrame.new(1.8, 0.2, 1.2)).Position, OSCURO, Enum.Material.Metal, Enum.PartType.Block, padre, cf.Rotation * CFrame.Angles(math.rad(8), math.rad(35), 0), false)
+end
+
+local function crearCaminoLosas3D(padre: Instance, desde: Vector3, hasta: Vector3, ancho: number)
+	local delta = hasta - desde
+	local largo = Vector3.new(delta.X, 0, delta.Z).Magnitude
+	local pasos = math.max(3, math.floor(largo / 5.5))
+	local dir = Vector3.new(delta.X, 0, delta.Z).Unit
+	local rot = CFrame.lookAt(Vector3.zero, dir).Rotation
+	for i = 0, pasos do
+		local t = i / pasos
+		local p = desde:Lerp(hasta, t)
+		nuevaForma("LosaCamino3D", Vector3.new(ancho, 0.16, 4.4), Vector3.new(p.X, desde.Y + 0.08, p.Z), PIEDRA_SOMBRA:Lerp(CALIZA, 0.35), Enum.Material.Slate, Enum.PartType.Block, padre, rot, false)
+	end
+end
+
 -- 1) ARRAKEEN: Plaza elevada de pavimento de piedra, Palacio monumental brutalista con interior, Bases Atreides/Harkonnen y Puerto Espacial con naves.
 function ArrakisAsentamientos.construirArrakeen(carpeta: Instance, centro: Vector3, puntos: { [string]: CFrame }, spawnsFaccion: { [string]: CFrame }, destinosOrni: { [string]: CFrame })
 	local grupo = Instance.new("Folder")
@@ -427,6 +489,32 @@ function ArrakisAsentamientos.construirArrakeen(carpeta: Instance, centro: Vecto
 		"PistolaMaula",
 		"Martilleador",
 	})
+
+	-- PROPS 3D REALES DE ARRAKEEN (>30 elementos visibles desde el spawn: mercado, cajas, barriles, estandartes, caminos y faroles)
+	local propsArrakeen = Instance.new("Folder")
+	propsArrakeen.Name = "PropsArrakeen3D"
+	propsArrakeen.Parent = grupo
+	crearPuestoMercado3D(propsArrakeen, centro + Vector3.new(25, 0.95, 12), -75, ATREIDES_VERDE)
+	crearPuestoMercado3D(propsArrakeen, centro + Vector3.new(25, 0.95, -6), -90, TELA_REFUGIO)
+	crearPuestoMercado3D(propsArrakeen, centro + Vector3.new(-26, 0.95, -6), 85, TELA_REFUGIO)
+	crearEstandarte3D(propsArrakeen, centro + Vector3.new(-10, 0.95, 16), 0, ATREIDES_VERDE, COBRE)
+	crearEstandarte3D(propsArrakeen, centro + Vector3.new(10, 0.95, 16), 0, ATREIDES_VERDE, COBRE)
+	crearEstandarte3D(propsArrakeen, centro + Vector3.new(-10, 0.95, -26), 0, ATREIDES_VERDE, COBRE)
+	crearEstandarte3D(propsArrakeen, centro + Vector3.new(10, 0.95, -26), 0, ATREIDES_VERDE, COBRE)
+	for _, off in { Vector3.new(-18, 0.95, 10), Vector3.new(-15.5, 0.95, 12.2), Vector3.new(15, 0.95, 14), Vector3.new(26, 0.95, 18), Vector3.new(54, 2.4, -26), Vector3.new(58, 2.4, -8) } do
+		crearCajaCarga3D(propsArrakeen, centro + off, off.X * 7, 1.0)
+	end
+	for _, off in { Vector3.new(-21, 0.95, 7), Vector3.new(-21, 0.95, 9.2), Vector3.new(18, 0.95, 16), Vector3.new(20.2, 0.95, 16), Vector3.new(52, 2.4, -24), Vector3.new(54, 2.4, -24) } do
+		crearBarril3D(propsArrakeen, centro + off)
+	end
+	for _, datoR in { { -32, 0.2, 24, 5.5, 3.2, 4.8 }, { 34, 0.2, 24, 6.0, 3.6, 5.2 }, { -36, 0.2, -16, 5.0, 3.0, 4.4 }, { 36, 0.2, -14, 4.8, 2.8, 4.2 } } do
+		crearRocaProp3D(propsArrakeen, centro + Vector3.new(datoR[1], datoR[2], datoR[3]), Vector3.new(datoR[4], datoR[5], datoR[6]), datoR[1] * 5)
+	end
+	crearRestosMetal3D(propsArrakeen, centro + Vector3.new(44, 0.2, 16), 35)
+	crearCaminoLosas3D(propsArrakeen, centro + Vector3.new(14, 0.95, -18), centro + Vector3.new(36, 0.95, -18), 6.5)
+	crearCaminoLosas3D(propsArrakeen, centro + Vector3.new(-16, 0.95, 18), centro + Vector3.new(-46, 0.25, 28), 5.5)
+	ArrakisAsentamientos.crearLuz(propsArrakeen, "FarolPlazaSO", centro + Vector3.new(-14, 4.2, 16), LUZ_CALIDA, 1.5, 30)
+	ArrakisAsentamientos.crearLuz(propsArrakeen, "FarolPlazaSE", centro + Vector3.new(14, 4.2, 16), LUZ_CALIDA, 1.5, 30)
 
 	local spawn = Instance.new("SpawnLocation")
 	spawn.Name = "SpawnArrakeen"
@@ -507,6 +595,23 @@ function ArrakisAsentamientos.construirSietch(carpeta: Instance, centro: Vector3
 		"Martilleador",
 	})
 
+	-- PROPS 3D REALES DE SIETCH TABR (cajas, barriles de agua, rocas de cueva, estandartes Fremen y alfombras)
+	local propsSietch = Instance.new("Folder")
+	propsSietch.Name = "PropsSietch3D"
+	propsSietch.Parent = grupo
+	crearEstandarte3D(propsSietch, centro + Vector3.new(-7, 0.6, -34), 0, TELA_REFUGIO, LUZ_AZUL)
+	crearEstandarte3D(propsSietch, centro + Vector3.new(7, 0.6, -34), 0, TELA_REFUGIO, LUZ_AZUL)
+	for _, off in { Vector3.new(-8, 0.6, 13), Vector3.new(-10.5, 0.6, 11), Vector3.new(7, 0.6, 14), Vector3.new(-5.5, 0.6, -12), Vector3.new(5.5, 0.6, -16) } do
+		crearCajaCarga3D(propsSietch, centro + off, off.Z * 9, 0.85, TELA_REFUGIO)
+	end
+	for _, off in { Vector3.new(8.5, 0.6, -5), Vector3.new(8.5, 0.6, -3), Vector3.new(8.5, 0.6, 11.5), Vector3.new(-9, 0.6, 8), Vector3.new(-9, 0.6, 6) } do
+		crearBarril3D(propsSietch, centro + off, AGUA:Lerp(OSCURO, 0.5))
+	end
+	for _, off in { Vector3.new(-13, 0.6, -4), Vector3.new(13, 0.6, -14), Vector3.new(-11, 0.6, -26), Vector3.new(11, 0.6, -28) } do
+		crearRocaProp3D(propsSietch, centro + off, Vector3.new(3.6, 2.4, 3.2), off.X * 11)
+	end
+	crearCaminoLosas3D(propsSietch, centro + Vector3.new(0, 0.6, -44), centro + Vector3.new(0, 0.6, -10), 6.0)
+
 	local puntoSietch = CFrame.lookAt(centro + Vector3.new(0, 4.0, -22), centro + Vector3.new(0, 4.0, 8))
 	puntos.SietchTabr = puntoSietch
 	spawnsFaccion.Fremen = puntoSietch
@@ -552,9 +657,9 @@ function ArrakisAsentamientos.construirCampoEspecia(carpeta: Instance, centro: V
 		local x = ((i * 37) % 86) - 43
 		local z = ((i * 53) % 70) - 35
 		local altura = 1.6 + (i % 4) * 0.55
-		nuevaForma(
+		local cristal = nuevaForma(
 			"CristalEspecia" .. i,
-			Vector3.new(0.65, altura, 0.65),
+			Vector3.new(0.75, altura, 0.75),
 			centro + Vector3.new(x, altura / 2, z),
 			ESPECIA,
 			Enum.Material.Neon,
@@ -562,7 +667,52 @@ function ArrakisAsentamientos.construirCampoEspecia(carpeta: Instance, centro: V
 			grupo,
 			CFrame.Angles(math.rad((i % 5) * 4 - 8), math.rad(i * 33), math.rad((i % 3) * 5 - 5))
 		)
+		-- Cosechable en modo normal con tecla E (contador de especia + regeneracion a los 15 s)
+		local promptCosecha = Instance.new("ProximityPrompt")
+		promptCosecha.Name = "CosecharEspecia"
+		promptCosecha.ActionText = "Cosechar"
+		promptCosecha.ObjectText = "Cristal de Melange"
+		promptCosecha.KeyboardKeyCode = Enum.KeyCode.E
+		promptCosecha.HoldDuration = 0.25
+		promptCosecha.MaxActivationDistance = 11
+		promptCosecha.RequiresLineOfSight = false
+		promptCosecha.Parent = cristal
+		promptCosecha.Triggered:Connect(function(jugador)
+			if cristal.Transparency > 0.5 then
+				return
+			end
+			local total = (tonumber(jugador:GetAttribute("EspeciaCosechada")) or 0) + 1
+			jugador:SetAttribute("EspeciaCosechada", total)
+			cristal.Transparency = 0.85
+			promptCosecha.Enabled = false
+			local remotes = Shared:FindFirstChild("Remotes")
+			local notif = remotes and remotes:FindFirstChild("NotificacionDune") :: RemoteEvent?
+			if notif then
+				notif:FireClient(jugador, {
+					tipo = "objeto",
+					titulo = "Especia Melange cosechada",
+					texto = "Has recolectado melange pura (Total: " .. tostring(total) .. ").",
+				})
+			end
+			task.delay(15, function()
+				if cristal.Parent then
+					cristal.Transparency = 0
+					promptCosecha.Enabled = true
+				end
+			end)
+		end)
 	end
+
+	-- Props 3D reales en Campos de Especia (cajas de extraccion, barriles, rocas, restos de cosechadora)
+	for _, off in { Vector3.new(-16, 0.1, 8), Vector3.new(-18, 0.1, 11), Vector3.new(-8, 0.1, 13), Vector3.new(4, 0.1, 10), Vector3.new(22, 0.1, -6) } do
+		crearCajaCarga3D(grupo, centro + off, off.X * 6, 1.0, ESPECIA:Lerp(OSCURO, 0.55))
+	end
+	for _, off in { Vector3.new(-22, 0.1, 14), Vector3.new(-20, 0.1, 16), Vector3.new(26, 0.1, -10) } do
+		crearBarril3D(grupo, centro + off)
+	end
+	crearRestosMetal3D(grupo, centro + Vector3.new(30, 0.1, 14), -40)
+	crearRocaProp3D(grupo, centro + Vector3.new(-30, 0.1, -18), Vector3.new(6.2, 3.8, 5.4), 25)
+	crearRocaProp3D(grupo, centro + Vector3.new(34, 0.1, 22), Vector3.new(5.8, 3.2, 5.0), -18)
 
 	local cosechadoraPos = centro + Vector3.new(12, 0, -24)
 	ArrakisNaves.crearCosechadoraInterior(grupo, "CosechadoraEspecia", cosechadoraPos)
@@ -619,6 +769,25 @@ function ArrakisAsentamientos.construirCarthag(carpeta: Instance, centro: Vector
 		"CantimploraDestiltraje",
 		"Martilleador",
 	})
+
+	-- PROPS 3D REALES DE CARTHAG (>25 elementos industriales Harkonnen: contenedores, barriles, restos, estandartes y caminos)
+	local propsCarthag = Instance.new("Folder")
+	propsCarthag.Name = "PropsCarthag3D"
+	propsCarthag.Parent = grupo
+	crearEstandarte3D(propsCarthag, centro + Vector3.new(-18, 0.8, 2), 0, Color3.fromRGB(54, 24, 22), LUZ_NARANJA)
+	crearEstandarte3D(propsCarthag, centro + Vector3.new(4, 0.8, 2), 0, Color3.fromRGB(54, 24, 22), LUZ_NARANJA)
+	crearEstandarte3D(propsCarthag, centro + Vector3.new(-16, 0.8, 28), 0, Color3.fromRGB(54, 24, 22), LUZ_NARANJA)
+	crearEstandarte3D(propsCarthag, centro + Vector3.new(8, 0.8, 28), 0, Color3.fromRGB(54, 24, 22), LUZ_NARANJA)
+	crearPuestoMercado3D(propsCarthag, centro + Vector3.new(12, 0.8, 24), 170, Color3.fromRGB(48, 26, 24))
+	for _, off in { Vector3.new(-26, 0.8, 8), Vector3.new(-26, 0.8, 12), Vector3.new(-14, 0.8, 24), Vector3.new(6, 0.8, 14), Vector3.new(16, 0.8, -4), Vector3.new(-24, 0.8, -6) } do
+		crearCajaCarga3D(propsCarthag, centro + off, off.Z * 5, 1.1, OSCURO)
+	end
+	for _, off in { Vector3.new(-29, 0.8, 14), Vector3.new(-29, 0.8, 16.2), Vector3.new(10, 0.8, 18), Vector3.new(12.2, 0.8, 18), Vector3.new(-6, 0.8, 8), Vector3.new(18, 0.8, 14) } do
+		crearBarril3D(propsCarthag, centro + off, Color3.fromRGB(42, 38, 40))
+	end
+	crearRestosMetal3D(propsCarthag, centro + Vector3.new(-32, 0.8, 26), 15)
+	crearRestosMetal3D(propsCarthag, centro + Vector3.new(28, 0.8, 26), -55)
+	crearCaminoLosas3D(propsCarthag, centro + Vector3.new(-10, 0.8, 2), centro + Vector3.new(-18, 0.8, 30), 6.0)
 
 	local puntoCarthag = CFrame.lookAt(centro + Vector3.new(-8, 4.2, 22), fundicionPos + Vector3.new(0, 4.2, 0))
 	puntos.InstalacionesHarkonnen = puntoCarthag
@@ -686,6 +855,17 @@ function ArrakisAsentamientos.construirZonaAterrizaje(carpeta: Instance, centro:
 	ArrakisNaves.crearOrnitoptero(grupo, "OrnitopteroCentral", centro + Vector3.new(10, 1.6, -6), -45, "ZonaAterrizaje", "Atreides")
 	ArrakisNaves.crearNaveVtolPBR(grupo, "LanzaderaVTOL", centro + Vector3.new(-14, 1.6, 12), 135, "ZonaAterrizaje")
 	ArrakisNaves.crearFragataTransporte(grupo, "CargueroEspecia", centro + Vector3.new(54, 0, 26), -135, "Carguero")
+
+	-- Props 3D reales en Zona de Aterrizaje Central (cajas de carga, barriles de combustible, estandartes y rocas)
+	for _, off in { Vector3.new(-22, 1.6, -4), Vector3.new(-20, 1.6, -1), Vector3.new(20, 1.6, 8), Vector3.new(18, 1.6, 11), Vector3.new(2, 1.6, 20) } do
+		crearCajaCarga3D(grupo, centro + off, off.X * 7, 1.0)
+	end
+	for _, off in { Vector3.new(-23, 1.6, 3), Vector3.new(-23, 1.6, 5.2), Vector3.new(22, 1.6, 5), Vector3.new(22, 1.6, 2.8) } do
+		crearBarril3D(grupo, centro + off)
+	end
+	crearEstandarte3D(grupo, centro + Vector3.new(-6, 1.6, 24), 0, ATREIDES_VERDE, COBRE)
+	crearEstandarte3D(grupo, centro + Vector3.new(6, 1.6, 24), 0, ATREIDES_VERDE, COBRE)
+	crearRestosMetal3D(grupo, centro + Vector3.new(34, 0.1, -24), 20)
 
 	local puntoZona = CFrame.lookAt(centro + Vector3.new(-12, 4.5, 14), centro + Vector3.new(8, 4.5, -2))
 	puntos.ZonaAterrizaje = puntoZona

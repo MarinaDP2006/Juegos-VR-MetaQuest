@@ -192,6 +192,69 @@ local function construirBalizasRuta(carpeta: Instance)
 	end
 end
 
+-- Scatter organico 3D de rocas de arenisca y arbustos secos del desierto entre asentamientos (<= 240 piezas totales, cero planos).
+local function construirScatterDesierto(carpeta: Instance)
+	local grupo = Instance.new("Folder")
+	grupo.Name = "ScatterDesierto3D"
+	grupo.Parent = carpeta
+
+	local rng = Random.new(20261214)
+	local piezas = 0
+	local MAX_PIEZAS = 240
+
+	for _ = 1, 140 do
+		if piezas >= MAX_PIEZAS then
+			break
+		end
+		local x = rng:NextNumber(-580, 580)
+		local z = rng:NextNumber(-580, 580)
+		-- Solo fuera de las mesetas planas de los asentamientos
+		if factorPlanicie(x, z) > 0.35 then
+			local y = alturaTerrenoEn(x, z)
+			if y > -1 and y < 38 then
+				if rng:NextNumber() < 0.62 then
+					-- Roca de arenisca 3D semienterrada con volumen real
+					local sx = rng:NextNumber(2.8, 7.2)
+					local sy = rng:NextNumber(1.6, 4.2)
+					local sz = rng:NextNumber(2.6, 6.8)
+					local roca = Instance.new("Part")
+					roca.Name = "RocaDesierto3D"
+					roca.Shape = Enum.PartType.Ball
+					roca.Size = Vector3.new(sx, sy, sz)
+					roca.Color = Color3.fromRGB(148 + rng:NextInteger(-14, 14), 114 + rng:NextInteger(-10, 10), 78 + rng:NextInteger(-8, 8))
+					roca.Material = Enum.Material.Limestone
+					roca.Anchored = true
+					roca.CanCollide = (sx >= 5.0)
+					roca.CFrame = CFrame.new(x, y + sy * 0.25, z) * CFrame.Angles(rng:NextNumber(-0.3, 0.3), rng:NextNumber(0, math.pi * 2), rng:NextNumber(-0.3, 0.3))
+					roca.Parent = grupo
+					piezas += 1
+				else
+					-- Arbusto seco 3D del desierto (3 ramas cilindricas inclinadas con volumen)
+					for rama = 1, 3 do
+						if piezas >= MAX_PIEZAS then
+							break
+						end
+						local ang = rama * 2.1 + rng:NextNumber(-0.4, 0.4)
+						local alto = rng:NextNumber(1.4, 2.5)
+						local palo = Instance.new("Part")
+						palo.Name = "ArbustoSeco3D"
+						palo.Shape = Enum.PartType.Cylinder
+						palo.Size = Vector3.new(alto, 0.24, 0.24)
+						palo.Color = Color3.fromRGB(118, 92, 62)
+						palo.Material = Enum.Material.Wood
+						palo.Anchored = true
+						palo.CanCollide = false
+						palo.CFrame = CFrame.new(x + math.cos(ang) * 0.4, y + alto * 0.35, z + math.sin(ang) * 0.4)
+							* CFrame.Angles(0, ang, math.rad(55))
+						palo.Parent = grupo
+						piezas += 1
+					end
+				end
+			end
+		end
+	end
+end
+
 local function construirAmbiente()
 	Lighting.ClockTime = 15.1
 	Lighting.GeographicLatitude = 20
@@ -327,6 +390,7 @@ function ArrakisWorld.build()
 	ArrakisAsentamientos.construirRefugios(mundo, Config.LugaresInfo.Refugios.centro, ArrakisWorld.PUNTOS)
 	ArrakisAsentamientos.construirZonaAterrizaje(mundo, Config.LugaresInfo.ZonaAterrizaje.centro, ArrakisWorld.PUNTOS, ArrakisWorld.DESTINOS_ORNITOPTERO)
 	construirBalizasRuta(mundo)
+	construirScatterDesierto(mundo)
 
 	return mundo
 end

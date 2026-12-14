@@ -267,6 +267,7 @@ function ArrakisNaves.crearOrnitoptero(padre: Instance, nombre: string, centroBa
 	modelo:SetAttribute("TipoNave", "Ornitoptero")
 	modelo:SetAttribute("OrigenPista", origenId)
 	modelo:SetAttribute("VelocidadNave", 95)
+	modelo:SetAttribute("AlturaPatines", 2.8)
 	modelo:SetAttribute("SpawnCFrame", chasis.CFrame)
 	CollectionService:AddTag(modelo, "NavePilotable")
 
@@ -334,6 +335,7 @@ function ArrakisNaves.crearNaveVtolPBR(padre: Instance, nombre: string, centroBa
 	clon:SetAttribute("TipoNave", "VTOL")
 	clon:SetAttribute("OrigenPista", origenId)
 	clon:SetAttribute("VelocidadNave", 120)
+	clon:SetAttribute("AlturaPatines", 4.5)
 	clon:SetAttribute("SpawnCFrame", chasis.CFrame)
 	CollectionService:AddTag(clon, "NavePilotable")
 
@@ -354,7 +356,7 @@ function ArrakisNaves.crearFragataTransporte(padre: Instance, nombre: string, ce
 		else METAL_ATREIDES
 	local colorLuz = if estilo == "Harkonnen" then LUZ_NARANJA else LUZ_AZUL
 
-	-- Si tenemos la nave PBR de transporte en ServerStorage/Modelos, la colocamos como nave auxiliar en cubierta/flanco
+	-- Si tenemos la nave PBR de transporte en ServerStorage/Modelos, la hacemos 100 % PILOTABLE
 	local modelos = ServerStorage:FindFirstChild("Modelos")
 	local transPBR = modelos and modelos:FindFirstChild("NaveTransportePBR")
 	if transPBR and transPBR:IsA("Model") then
@@ -373,8 +375,51 @@ function ArrakisNaves.crearFragataTransporte(padre: Instance, nombre: string, ce
 		pcall(function()
 			clon:ScaleTo(0.14)
 		end)
-		clon:PivotTo(origen * CFrame.new(0, 7.5, 0))
+		local cfNave = origen * CFrame.new(0, 7.5, 0)
+		clon:PivotTo(cfNave)
 		clon.Parent = modelo
+
+		-- Chasis fisico invisible + VehicleSeat + Prompt [F] Pilotar transporte pesado
+		local chasis = crearParte(modelo, origen, "ChasisTransporte", Vector3.new(8, 3, 18), Vector3.new(0, 7.5, 0), OSCURO, Enum.Material.Metal, nil, false, true)
+		chasis.Transparency = 1
+		chasis.CastShadow = false
+		modelo.PrimaryPart = chasis
+
+		local seat = Instance.new("VehicleSeat")
+		seat.Name = "AsientoPiloto"
+		seat.Size = Vector3.new(2.4, 0.5, 2.4)
+		seat.CFrame = origen * CFrame.new(0, 7.2, -5)
+		seat.Transparency = 1
+		seat.Anchored = true
+		seat.CanCollide = false
+		seat.HeadsUpDisplay = false
+		seat.MaxSpeed = 0
+		seat.Torque = 0
+		seat.Parent = modelo
+
+		for _, d in modelo:GetDescendants() do
+			if d:IsA("BasePart") and d ~= chasis then
+				d.Anchored = true
+				d.Massless = true
+				soldar(chasis, d)
+			end
+		end
+
+		local promptPilotar = Instance.new("ProximityPrompt")
+		promptPilotar.Name = "PilotarNave"
+		promptPilotar.ActionText = "Pilotar " .. nombre
+		promptPilotar.ObjectText = "Transporte Pesado (WASD + E/Q + Shift + Espacio)"
+		promptPilotar.KeyboardKeyCode = Enum.KeyCode.F
+		promptPilotar.HoldDuration = 0
+		promptPilotar.MaxActivationDistance = 24
+		promptPilotar.RequiresLineOfSight = false
+		promptPilotar.Parent = chasis
+
+		modelo:SetAttribute("TipoNave", "Transporte")
+		modelo:SetAttribute("VelocidadNave", 85)
+		modelo:SetAttribute("AlturaPatines", 7.5)
+		modelo:SetAttribute("SpawnCFrame", chasis.CFrame)
+		CollectionService:AddTag(modelo, "NavePilotable")
 		return modelo
 	end
 
@@ -441,22 +486,107 @@ function ArrakisNaves.crearCosechadoraInterior(padre: Instance, nombre: string, 
 	crearCapsulaZ(modelo, origen, "Superestructura", 10, 4.6, Vector3.new(0, 14.6, -3), Color3.fromRGB(71, 79, 79), Enum.Material.Metal)
 	crearLuzLocal(modelo, origen, "BalizaCosechadora", Vector3.new(0, 17.2, -3), LUZ_NARANJA, 2.0, 44)
 
+	-- Asiento de conductor interior para poder conducir la Cosechadora gigante por la arena
+	local chasis = crearParte(modelo, origen, "ChasisCosechadora", Vector3.new(16, 2, 24), Vector3.new(0, 3.0, 0), OSCURO, Enum.Material.Metal, nil, false, true)
+	chasis.Transparency = 1
+	chasis.CastShadow = false
+	modelo.PrimaryPart = chasis
+
+	local seat = Instance.new("VehicleSeat")
+	seat.Name = "AsientoPiloto"
+	seat.Size = Vector3.new(2.4, 0.6, 2.4)
+	seat.CFrame = origen * CFrame.new(0, 3.6, -7.2)
+	seat.Color = COBRE
+	seat.Material = Enum.Material.Fabric
+	seat.Anchored = true
+	seat.CanCollide = false
+	seat.HeadsUpDisplay = false
+	seat.MaxSpeed = 0
+	seat.Torque = 0
+	seat.Parent = modelo
+
+	for _, d in modelo:GetDescendants() do
+		if d:IsA("BasePart") and d ~= chasis then
+			d.Anchored = true
+			d.Massless = true
+			soldar(chasis, d)
+		end
+	end
+
+	local promptConducir = Instance.new("ProximityPrompt")
+	promptConducir.Name = "PilotarNave"
+	promptConducir.ActionText = "Conducir Cosechadora"
+	promptConducir.ObjectText = "Cosechadora de Especia (WASD + Shift + Espacio)"
+	promptConducir.KeyboardKeyCode = Enum.KeyCode.F
+	promptConducir.HoldDuration = 0
+	promptConducir.MaxActivationDistance = 14
+	promptConducir.RequiresLineOfSight = false
+	promptConducir.Parent = seat
+
+	modelo:SetAttribute("TipoNave", "Cosechadora")
+	modelo:SetAttribute("VelocidadNave", 34)
+	modelo:SetAttribute("AlturaPatines", 3.0)
+	modelo:SetAttribute("SoloTerrestre", true)
+	modelo:SetAttribute("SpawnCFrame", chasis.CFrame)
+	CollectionService:AddTag(modelo, "NavePilotable")
+
 	return modelo
 end
 
--- 5) CARRYALL AEREO SOBRE LOS CAMPOS DE ESPECIA.
+-- 5) CARRYALL AEREO PILOTABLE SOBRE LOS CAMPOS DE ESPECIA.
 function ArrakisNaves.crearCarryall(padre: Instance, nombre: string, centroBase: Vector3, orientacionY: number): Model
 	local modelo = Instance.new("Model")
 	modelo.Name = nombre
 	modelo.Parent = padre
 
 	local origen = CFrame.new(centroBase) * CFrame.Angles(0, math.rad(orientacionY), 0)
+	local chasis = crearParte(modelo, origen, "ChasisCarryall", Vector3.new(8, 4, 20), Vector3.new(0, 22, 0), METAL_CARGUERO, Enum.Material.Metal, nil, false, true)
+	chasis.Transparency = 1
+	chasis.CastShadow = false
+	modelo.PrimaryPart = chasis
+
 	crearCapsulaZ(modelo, origen, "CuerpoCarryall", 25, 6.0, Vector3.new(0, 22, 0), METAL_CARGUERO, Enum.Material.Metal)
 	crearParte(modelo, origen, "AlaIzqCarryall", Vector3.new(28, 1.2, 9.0), Vector3.new(-17, 23, -1), Color3.fromRGB(96, 86, 72), Enum.Material.Metal, CFrame.Angles(0, 0, math.rad(-5)))
 	crearParte(modelo, origen, "AlaDerCarryall", Vector3.new(28, 1.2, 9.0), Vector3.new(17, 23, -1), Color3.fromRGB(96, 86, 72), Enum.Material.Metal, CFrame.Angles(0, 0, math.rad(5)))
 	crearCilindro(modelo, origen, "GarraIzq", 6.4, 1.2, Vector3.new(-4.2, 17.2, 0), OSCURO, Enum.Material.Metal, "Y", CFrame.Angles(0, 0, math.rad(-10)))
 	crearCilindro(modelo, origen, "GarraDer", 6.4, 1.2, Vector3.new(4.2, 17.2, 0), OSCURO, Enum.Material.Metal, "Y", CFrame.Angles(0, 0, math.rad(10)))
 	crearLuzLocal(modelo, origen, "FocoCarryall", Vector3.new(0, 19.2, -6), LUZ_CALIDA, 1.8, 52)
+
+	local seat = Instance.new("VehicleSeat")
+	seat.Name = "AsientoPiloto"
+	seat.Size = Vector3.new(2.4, 0.5, 2.4)
+	seat.CFrame = origen * CFrame.new(0, 22, -7)
+	seat.Transparency = 1
+	seat.Anchored = true
+	seat.CanCollide = false
+	seat.HeadsUpDisplay = false
+	seat.MaxSpeed = 0
+	seat.Torque = 0
+	seat.Parent = modelo
+
+	for _, d in modelo:GetDescendants() do
+		if d:IsA("BasePart") and d ~= chasis then
+			d.Anchored = true
+			d.Massless = true
+			soldar(chasis, d)
+		end
+	end
+
+	local promptCarry = Instance.new("ProximityPrompt")
+	promptCarry.Name = "PilotarNave"
+	promptCarry.ActionText = "Pilotar Carryall"
+	promptCarry.ObjectText = "Carryall Aereo (WASD + E/Q + Shift + Espacio)"
+	promptCarry.KeyboardKeyCode = Enum.KeyCode.F
+	promptCarry.HoldDuration = 0
+	promptCarry.MaxActivationDistance = 30
+	promptCarry.RequiresLineOfSight = false
+	promptCarry.Parent = chasis
+
+	modelo:SetAttribute("TipoNave", "Carryall")
+	modelo:SetAttribute("VelocidadNave", 90)
+	modelo:SetAttribute("AlturaPatines", 6.0)
+	modelo:SetAttribute("SpawnCFrame", chasis.CFrame)
+	CollectionService:AddTag(modelo, "NavePilotable")
 
 	return modelo
 end

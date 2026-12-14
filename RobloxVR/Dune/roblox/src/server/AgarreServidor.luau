@@ -50,6 +50,82 @@ local INFO_TOOL = {
 	},
 }
 
+local function crearChispasImpacto(posicion: Vector3, colorChispa: Color3)
+	local ancla = Instance.new("Part")
+	ancla.Name = "ChispasCombate3D"
+	ancla.Size = Vector3.new(0.4, 0.4, 0.4)
+	ancla.Transparency = 1
+	ancla.Anchored = true
+	ancla.CanCollide = false
+	ancla.CanQuery = false
+	ancla.CanTouch = false
+	ancla.Position = posicion
+	ancla.Parent = workspace
+
+	local chispas = Instance.new("ParticleEmitter")
+	chispas.Color = ColorSequence.new(colorChispa, Color3.fromRGB(255, 240, 185))
+	chispas.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.45),
+		NumberSequenceKeypoint.new(1, 0.05),
+	})
+	chispas.LightEmission = 1
+	chispas.Lifetime = NumberRange.new(0.22, 0.48)
+	chispas.Speed = NumberRange.new(12, 28)
+	chispas.SpreadAngle = Vector2.new(180, 180)
+	chispas.Acceleration = Vector3.new(0, -32, 0)
+	chispas.Rate = 0
+	chispas.Parent = ancla
+	chispas:Emit(24)
+
+	local luz = Instance.new("PointLight")
+	luz.Color = colorChispa
+	luz.Brightness = 3.2
+	luz.Range = 12
+	luz.Parent = ancla
+
+	Debris:AddItem(ancla, 0.65)
+end
+
+-- Combate cuerpo a cuerpo 3D con Crysknife / Espada Atreides: dana a NPCs o jugadores frente al jugador con chispas Holtzman.
+local function golpeCuerpoACuerpo(jugador: Player, dano: number, alcance: number, colorChispa: Color3): string?
+	local personaje = jugador.Character
+	local raiz = personaje and personaje:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not raiz then
+		return nil
+	end
+	local frente = raiz.CFrame.LookVector
+	local golpeado: string? = nil
+
+	local function intentarGolpear(modelo: Model, nombreMostrar: string)
+		if modelo == personaje then
+			return
+		end
+		local hum = modelo:FindFirstChildOfClass("Humanoid") or modelo:FindFirstChildWhichIsA("Humanoid", true)
+		local rObj = (modelo:FindFirstChild("HumanoidRootPart", true) or modelo.PrimaryPart) :: BasePart?
+		if not (hum and hum.Health > 0 and rObj) then
+			return
+		end
+		local delta = rObj.Position - raiz.Position
+		if delta.Magnitude <= alcance and delta.Unit:Dot(frente) > 0.2 then
+			hum:TakeDamage(dano)
+			crearChispasImpacto(rObj.Position + Vector3.new(0, 0.8, 0), colorChispa)
+			golpeado = nombreMostrar .. " (-" .. tostring(dano) .. " HP)"
+		end
+	end
+
+	for _, npc in CollectionService:GetTagged("NPCCombate") do
+		if npc:IsA("Model") then
+			intentarGolpear(npc, tostring(npc:GetAttribute("NombreNPC") or npc.Name))
+		end
+	end
+	for _, otro in Players:GetPlayers() do
+		if otro ~= jugador and otro.Character then
+			intentarGolpear(otro.Character, otro.Name)
+		end
+	end
+	return golpeado
+end
+
 local function dispararDardoMaula(jugador: Player, handle: BasePart)
 	local personaje = jugador.Character
 	local raiz = personaje and personaje:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -57,6 +133,7 @@ local function dispararDardoMaula(jugador: Player, handle: BasePart)
 		return
 	end
 	local dir = raiz.CFrame.LookVector
+	local origen = handle.Position + dir * 1.6
 	local dardo = Instance.new("Part")
 	dardo.Name = "DardoMaula"
 	dardo.Size = Vector3.new(0.16, 0.16, 1.4)
@@ -64,9 +141,27 @@ local function dispararDardoMaula(jugador: Player, handle: BasePart)
 	dardo.Material = Enum.Material.Neon
 	dardo.CanCollide = false
 	dardo.Anchored = false
-	dardo.CFrame = CFrame.lookAt(handle.Position + dir * 1.6, handle.Position + dir * 20)
+	dardo.CFrame = CFrame.lookAt(origen, origen + dir * 20)
 	dardo.Parent = workspace
 	dardo.AssemblyLinearVelocity = dir * 140
+
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { personaje, dardo }
+	local hit = workspace:Raycast(origen, dir * 110, params)
+	if hit and hit.Instance then
+		local modeloHit = hit.Instance:FindFirstAncestorOfClass("Model")
+		local hum = modeloHit and (modeloHit:FindFirstChildOfClass("Humanoid") or modeloHit:FindFirstChildWhichIsA("Humanoid", true))
+		if hum and hum.Health > 0 then
+			local distancia = (hit.Position - origen).Magnitude
+			task.delay(math.clamp(distancia / 140, 0.03, 0.8), function()
+				if hum.Parent and hum.Health > 0 then
+					hum:TakeDamage(22)
+					crearChispasImpacto(hit.Position, Color3.fromRGB(255, 178, 72))
+				end
+			end)
+		end
+	end
 
 	Debris:AddItem(dardo, 1.4)
 end
@@ -218,11 +313,14 @@ local function crearToolObjeto(tipoObjeto: string, notificacionRemote: RemoteEve
 		elseif tipoObjeto == "PistolaMaula" then
 			dispararDardoMaula(jugador, handle)
 		elseif tipoObjeto == "Crysknife" or tipoObjeto == "EspadaAtreides" then
-			efectoEstocada(handle, if tipoObjeto == "Crysknife" then Color3.fromRGB(236, 228, 204) else Color3.fromRGB(224, 186, 104))
+			local colorChispa = if tipoObjeto == "Crysknife" then Color3.fromRGB(112, 206, 255) else Color3.fromRGB(255, 198, 92)
+			local dano = if tipoObjeto == "Crysknife" then 30 else 35
+			efectoEstocada(handle, colorChispa)
+			local impacto = golpeCuerpoACuerpo(jugador, dano, 8.5, colorChispa)
 			notificacionRemote:FireClient(jugador, {
 				tipo = "objeto",
 				titulo = info.nombre,
-				texto = info.mensajeUso,
+				texto = if impacto then ("Impacto cuerpo a cuerpo: " .. impacto) else info.mensajeUso,
 			})
 		elseif tipoObjeto == "CantimploraDestiltraje" then
 			local hum = personaje and personaje:FindFirstChildOfClass("Humanoid")

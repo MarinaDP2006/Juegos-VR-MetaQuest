@@ -402,14 +402,13 @@ end
 -- Inicia una persecucion letal real de Shai-Hulud contra un jugador que corre en arena abierta.
 function GusanoServidor.perseguirJugador(jugador: Player)
 	if gusanoActual then
-		-- Si ya esta persiguiendo a este mismo jugador, no reiniciar
 		if gusanoActual.modo == "perseguir" and gusanoActual.objetivo == jugador then
 			return
 		end
-		-- Si un Fremen lo esta montando, no interrumpir la monta
 		if gusanoActual.modo == "montar" then
 			return
 		end
+		-- Si estaba en patrulla ambiental, se sustituye inmediatamente por persecucion activa
 	end
 
 	local personaje = jugador.Character
@@ -666,11 +665,33 @@ function GusanoServidor.start(remotes: Folder, detectarArenaAbierta: (Vector3) -
 					g.inicio = os.clock()
 				end
 			end
+		elseif g.modo == "patrulla" then
+			-- Patrulla viva de Shai-Hulud en el Mar de Dunas y bordes de Campos de Especia: alterna bajo arena (loma 3D) y arcos emergiendo
+			local centroPatrulla = Vector3.new(390, 0, 170)
+			local radioX, radioZ = 185, 225
+			local angulo = transcurrido * 0.14
+			local nuevaX = centroPatrulla.X + math.cos(angulo) * radioX
+			local nuevaZ = centroPatrulla.Z + math.sin(angulo) * radioZ
+			local dx = -math.sin(angulo) * radioX
+			local dz = math.cos(angulo) * radioZ
+			g.yaw = math.atan2(-dx, -dz)
+			local superficieY = alturaArenaAprox(nuevaX, nuevaZ)
+			-- Ciclo cada ~22 s: 12 s bajo arena empujando la loma 3D, 10 s emergiendo en gran arco sobre las dunas
+			local ondaEmerger = math.sin(transcurrido * 0.28)
+			local yRel = if ondaEmerger > 0.15 then (ondaEmerger * 22) else (-6 + ondaEmerger * 6)
+			g.posicionCabeza = Vector3.new(nuevaX, superficieY + yRel, nuevaZ)
 		elseif g.modo == "sumergir" then
 			local avance = Vector3.new(-math.sin(g.yaw), -0.9, -math.cos(g.yaw)) * (36 * paso)
 			g.posicionCabeza += avance
 			if transcurrido > 3.6 then
 				limpiarGusano()
+				-- Tras 8 s sumergido, vuelve a patrullar el Mar de Dunas para que el desierto siga siempre vivo
+				task.delay(8, function()
+					if not gusanoActual then
+						local posP = Vector3.new(575, alturaArenaAprox(575, 170) - 6, 170)
+						crearEstadoGusano(posP, 0, "patrulla", nil, nil)
+					end
+				end)
 				return
 			end
 		end
@@ -687,6 +708,14 @@ function GusanoServidor.start(remotes: Folder, detectarArenaAbierta: (Vector3) -
 
 		actualizarSegmentos(g)
 		actualizarBocaYArena(g, paso)
+	end)
+
+	-- Inicia la patrulla viva de Shai-Hulud en el Mar de Dunas a los 5 s de arrancar el servidor
+	task.delay(5, function()
+		if not gusanoActual then
+			local posP = Vector3.new(575, alturaArenaAprox(575, 170) - 6, 170)
+			crearEstadoGusano(posP, 0, "patrulla", nil, nil)
+		end
 	end)
 end
 
