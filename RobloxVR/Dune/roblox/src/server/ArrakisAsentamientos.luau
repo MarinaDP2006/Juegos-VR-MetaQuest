@@ -468,9 +468,11 @@ function ArrakisAsentamientos.construirSietch(carpeta: Instance, centro: Vector3
 		TerrenoRocas.tallarSala(centro + Vector3.new(c[1], c[2], c[3]), c[4], 30 + i)
 	end
 
-	-- Suelo de la cueva de terreno (losas de piedra), plano para andar comodo en VR
-	TerrenoRocas.suelo(centro + Vector3.new(0, 0, -29), 16, 44, centro.Y + 0.6, Enum.Material.Slate)
-	TerrenoRocas.suelo(centro + Vector3.new(0, 0, 6), 40, 34, centro.Y + 0.6, Enum.Material.Slate)
+	-- Suelo de la cueva bajo losas limpias para que los voxels de terreno nunca entierren los pies de Stilgar ni la mesa
+	TerrenoRocas.suelo(centro + Vector3.new(0, 0, -29), 16, 44, centro.Y - 1.2, Enum.Material.Slate)
+	TerrenoRocas.suelo(centro + Vector3.new(0, 0, 6), 40, 34, centro.Y - 1.2, Enum.Material.Slate)
+	nuevaForma("SueloPasilloSietch", Vector3.new(15, 0.8, 42), centro + Vector3.new(0, 0.2, -26), PIEDRA_SOMBRA, Enum.Material.Slate, Enum.PartType.Block, grupo)
+	nuevaForma("SueloSalaSietch", Vector3.new(36, 0.8, 32), centro + Vector3.new(0, 0.2, 6), PIEDRA_SOMBRA, Enum.Material.Slate, Enum.PartType.Block, grupo)
 
 	-- Portico brutalista excavado en la roca
 	nuevaCuna("PilonSietchIzq", Vector3.new(4, 14, 6), CFrame.new(centro + Vector3.new(-9, 7, -40)) * CFrame.Angles(0, math.rad(180), 0), HORMIGON_ARENA, Enum.Material.Limestone, grupo)
@@ -664,7 +666,7 @@ function ArrakisAsentamientos.construirZonaAterrizaje(carpeta: Instance, centro:
 	grupo.Name = "ZonaAterrizaje"
 	grupo.Parent = carpeta
 
-	nuevaForma("AnilloAterrizaje", Vector3.new(0.8, 64, 64), centro + Vector3.new(0, 0.4, 0), COBRE, Enum.Material.CorrodedMetal, Enum.PartType.Cylinder, grupo, CFrame.Angles(0, 0, math.rad(90)))
+	nuevaForma("AnilloAterrizaje", Vector3.new(0.8, 64, 64), centro + Vector3.new(0, 0.4, 0), COBRE, Enum.Material.Metal, Enum.PartType.Cylinder, grupo, CFrame.Angles(0, 0, math.rad(90)))
 	nuevaForma("PlataformaAterrizaje", Vector3.new(1.6, 56, 56), centro + Vector3.new(0, 0.8, 0), PIEDRA_OSCURA, Enum.Material.Basalt, Enum.PartType.Cylinder, grupo, CFrame.Angles(0, 0, math.rad(90)))
 
 	ArrakisAsentamientos.crearRampa(grupo, "RampaNorte", centro + Vector3.new(0, 0, -37), centro + Vector3.new(0, 1.6, -27), 10, HORMIGON_ARENA, Enum.Material.Limestone)

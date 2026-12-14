@@ -294,11 +294,14 @@ function ArrakisWorld.build()
 	end
 
 	Terrain:Clear()
+	-- Terrain.Decoration no es scriptable en runtime: va en su propio pcall para no cancelar SetMaterialColor!
 	pcall(function()
 		Terrain.Decoration = false
+	end)
+	pcall(function()
 		Terrain:SetMaterialColor(Enum.Material.Sand, Color3.fromRGB(204, 158, 98))
-		Terrain:SetMaterialColor(Enum.Material.Sandstone, Color3.fromRGB(148, 108, 70))
-		Terrain:SetMaterialColor(Enum.Material.Slate, Color3.fromRGB(128, 96, 66)) -- estratos de roca calidos
+		Terrain:SetMaterialColor(Enum.Material.Sandstone, Color3.fromRGB(158, 114, 72))
+		Terrain:SetMaterialColor(Enum.Material.Slate, Color3.fromRGB(118, 86, 58)) -- estratos de roca calidos (sin tono turquesa)
 		Terrain:SetMaterialColor(Enum.Material.Basalt, Color3.fromRGB(48, 44, 42))
 		Terrain.WaterColor = Color3.fromRGB(42, 132, 156)
 		Terrain.WaterTransparency = 0.22

@@ -123,7 +123,7 @@ function VestuarioServidor.aplicarTraje(jugador: Player)
 	limpiarAccesoriosTraje(personaje)
 	quitarRopaAvatar(personaje)
 
-	-- Aplicar paleta de colores del traje a torso, brazos y piernas (respetando cabeza y pelo del avatar)
+	-- Aplicar paleta de colores del traje a torso, brazos y piernas (tanto en BodyColors como en MeshParts Rthro, respetando cabeza y manos)
 	local bodyColors = personaje:FindFirstChildOfClass("BodyColors")
 	if bodyColors then
 		bodyColors.TorsoColor3 = traje.torso
@@ -131,6 +131,32 @@ function VestuarioServidor.aplicarTraje(jugador: Player)
 		bodyColors.RightArmColor3 = traje.torso
 		bodyColors.LeftLegColor3 = traje.piernas
 		bodyColors.RightLegColor3 = traje.piernas
+	end
+	for _, parte in personaje:GetChildren() do
+		if parte:IsA("BasePart") and not parte:GetAttribute("PiezaTrajeDune") then
+			local n = parte.Name
+			if n:find("Torso") or n:find("Arm") then
+				parte.Color = traje.torso
+				parte.Material = Enum.Material.Fabric
+				if parte:IsA("MeshPart") then
+					parte.TextureID = ""
+				end
+				local sa = parte:FindFirstChildOfClass("SurfaceAppearance")
+				if sa then
+					sa:Destroy()
+				end
+			elseif n:find("Leg") or n:find("Foot") then
+				parte.Color = traje.piernas
+				parte.Material = Enum.Material.Fabric
+				if parte:IsA("MeshPart") then
+					parte.TextureID = ""
+				end
+				local sa = parte:FindFirstChildOfClass("SurfaceAppearance")
+				if sa then
+					sa:Destroy()
+				end
+			end
+		end
 	end
 
 	-- R15 usa UpperTorso; R6 solo tiene Torso. Las medidas salen del tamano real de la pieza, asi vale para cualquier escala.

@@ -257,7 +257,7 @@ function ArrakisNaves.crearOrnitoptero(padre: Instance, nombre: string, centroBa
 	local promptPilotar = Instance.new("ProximityPrompt")
 	promptPilotar.Name = "PilotarNave"
 	promptPilotar.ActionText = "Pilotar ornitoptero"
-	promptPilotar.ObjectText = nombre .. " (WASD + Espacio/Q)"
+	promptPilotar.ObjectText = nombre .. " (WASD + E/Q + Shift + Espacio)"
 	promptPilotar.KeyboardKeyCode = Enum.KeyCode.F
 	promptPilotar.HoldDuration = 0
 	promptPilotar.MaxActivationDistance = 14
@@ -324,7 +324,7 @@ function ArrakisNaves.crearNaveVtolPBR(padre: Instance, nombre: string, centroBa
 	local promptPilotar = Instance.new("ProximityPrompt")
 	promptPilotar.Name = "PilotarNave"
 	promptPilotar.ActionText = "Pilotar nave VTOL"
-	promptPilotar.ObjectText = "Lanzadera VTOL (WASD + Espacio/Q)"
+	promptPilotar.ObjectText = "Lanzadera VTOL (WASD + E/Q + Shift + Espacio)"
 	promptPilotar.KeyboardKeyCode = Enum.KeyCode.F
 	promptPilotar.HoldDuration = 0
 	promptPilotar.MaxActivationDistance = 18
