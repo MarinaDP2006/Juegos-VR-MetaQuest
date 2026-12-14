@@ -209,60 +209,22 @@ function CombateServidor.crearChispas3D(posicion: Vector3, tipo: string, normal:
 	Debris:AddItem(ancla, 0.75)
 end
 
--- Crea o actualiza la envolvente 3D del Escudo Holtzman sobre el personaje.
+-- Configura el Escudo Holtzman pegado al contorno exacto del cuerpo (cero burbuja ovalada flotante; solo brilla al recibir impacto).
 function CombateServidor.configurarEscudo(modelo: Model, activo: boolean)
 	modelo:SetAttribute("EscudoHoltzmanActivo", activo)
-	local raiz = obtenerRaiz(modelo) or (modelo:FindFirstChild("UpperTorso", true) :: BasePart?)
-	if not raiz then
-		return
+
+	-- Eliminar cualquier burbuja ovalada antigua si existiera
+	local viejaEsfera = modelo:FindFirstChild("EscudoHoltzman3D")
+	if viejaEsfera then
+		viejaEsfera:Destroy()
 	end
 
-	local esfera = modelo:FindFirstChild("EscudoHoltzman3D") :: Part?
 	local brillo = modelo:FindFirstChild("BrilloEscudoHoltzman") :: Highlight?
-
 	if not activo then
-		if esfera then
-			esfera.Transparency = 1
-		end
 		if brillo then
 			brillo.Enabled = false
 		end
 		return
-	end
-
-	if not esfera then
-		local _, boxSize = modelo:GetBoundingBox()
-		local diametroXZ = math.clamp(math.max(boxSize.X, boxSize.Z) + 1.45, 3.6, 5.2)
-		local altoY = math.clamp(boxSize.Y + 0.9, 5.2, 7.2)
-
-		local p = Instance.new("Part")
-		p.Name = "EscudoHoltzman3D"
-		p.Shape = Enum.PartType.Block
-		p.Size = Vector3.new(diametroXZ, altoY, diametroXZ)
-		p.Color = COLOR_ESCUDO_REPOSO
-		p.Material = Enum.Material.ForceField
-		p.Transparency = 0.88
-		p.Anchored = false
-		p.CanCollide = false
-		p.CanQuery = false
-		p.CanTouch = false
-		p.Massless = true
-		p.CastShadow = false
-		p.CFrame = raiz.CFrame
-		p.Parent = modelo
-
-		local mallaEscudo = Instance.new("SpecialMesh")
-		mallaEscudo.MeshType = Enum.MeshType.Sphere
-		mallaEscudo.Parent = p
-
-		local w = Instance.new("WeldConstraint")
-		w.Part0 = raiz
-		w.Part1 = p
-		w.Parent = p
-		esfera = p
-	else
-		esfera.Color = COLOR_ESCUDO_REPOSO
-		esfera.Transparency = 0.88
 	end
 
 	if not brillo then
@@ -272,65 +234,44 @@ function CombateServidor.configurarEscudo(modelo: Model, activo: boolean)
 		h.DepthMode = Enum.HighlightDepthMode.Occluded
 		h.FillColor = COLOR_ESCUDO_REPOSO
 		h.OutlineColor = Color3.fromRGB(130, 205, 255)
-		h.FillTransparency = 0.96
-		h.OutlineTransparency = 0.72
+		h.FillTransparency = 1
+		h.OutlineTransparency = 1
 		h.Enabled = false
 		h.Parent = modelo
 		brillo = h
-	end
-
-	-- Solo dejamos el Highlight encendido en reposo para jugadores (evita superar el limite de Highlights con 28 NPCs).
-	local esJugador = Players:GetPlayerFromCharacter(modelo) ~= nil
-	if brillo then
-		brillo.FillColor = COLOR_ESCUDO_REPOSO
-		brillo.OutlineColor = Color3.fromRGB(130, 205, 255)
-		brillo.FillTransparency = 0.96
-		brillo.OutlineTransparency = 0.72
-		brillo.Enabled = esJugador
+	else
+		brillo.Enabled = false
 	end
 end
 
--- Pulso visual del escudo Holtzman: azul electrico al rechazar golpe rapido; rojo intenso al ser penetrado lento.
+-- Pulso visual del escudo Holtzman pegado al cuerpo: rojo-naranja intenso al penetrar lento; destello azul breve al rechazar golpe rapido.
 function CombateServidor.pulsoEscudo(modelo: Model, penetrado: boolean, puntoImpacto: Vector3, normal: Vector3?)
 	if modelo:GetAttribute("EscudoHoltzmanActivo") ~= true then
 		return
 	end
-	local esfera = modelo:FindFirstChild("EscudoHoltzman3D") :: Part?
 	local brillo = modelo:FindFirstChild("BrilloEscudoHoltzman") :: Highlight?
 	local colorPulso = if penetrado then COLOR_ESCUDO_ROJO else COLOR_ESCUDO_AZUL
-	local duracion = if penetrado then 0.55 else 0.38
-	local esJugador = Players:GetPlayerFromCharacter(modelo) ~= nil
-
-	if esfera then
-		esfera.Color = colorPulso
-		esfera.Transparency = if penetrado then 0.32 else 0.40
-		TweenService:Create(esfera, TweenInfo.new(duracion, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-			Color = COLOR_ESCUDO_REPOSO,
-			Transparency = 0.88,
-		}):Play()
-	end
+	local duracion = if penetrado then 0.55 else 0.26
 
 	if brillo then
+		local token = (tonumber(brillo:GetAttribute("PulsoToken")) or 0) + 1
+		brillo:SetAttribute("PulsoToken", token)
 		brillo.Enabled = true
 		brillo.FillColor = colorPulso
-		brillo.OutlineColor = if penetrado then Color3.fromRGB(255, 138, 74) else Color3.fromRGB(175, 232, 255)
-		brillo.FillTransparency = if penetrado then 0.28 else 0.45
-		brillo.OutlineTransparency = if penetrado then 0 else 0.05
+		brillo.OutlineColor = if penetrado then Color3.fromRGB(255, 148, 72) else Color3.fromRGB(175, 232, 255)
+		brillo.FillTransparency = if penetrado then 0.28 else 0.62
+		brillo.OutlineTransparency = if penetrado then 0 else 0.18
 
-		local tw = TweenService:Create(brillo, TweenInfo.new(duracion, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-			FillColor = COLOR_ESCUDO_REPOSO,
-			OutlineColor = Color3.fromRGB(130, 205, 255),
-			FillTransparency = 0.96,
-			OutlineTransparency = 0.72,
-		})
-		tw:Play()
-		if not esJugador then
-			task.delay(duracion + 0.02, function()
-				if brillo.Parent and brillo.FillTransparency >= 0.9 then
-					brillo.Enabled = false
-				end
-			end)
-		end
+		TweenService:Create(brillo, TweenInfo.new(duracion, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			FillTransparency = 1,
+			OutlineTransparency = 1,
+		}):Play()
+
+		task.delay(duracion + 0.02, function()
+			if brillo.Parent and brillo:GetAttribute("PulsoToken") == token then
+				brillo.Enabled = false
+			end
+		end)
 	end
 
 	CombateServidor.crearChispas3D(puntoImpacto, if penetrado then "penetracion_escudo" else "escudo_azul", normal)

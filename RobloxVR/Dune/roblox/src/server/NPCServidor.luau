@@ -741,6 +741,244 @@ local LISTA_AMBIENTALES: { DefinicionNPC } = {
 			{ offset = Vector3.new(56, 1.0, 44), espera = 4.5, mirar = Vector3.new(20, 1.0, 30), accion = "vigilar" },
 		},
 	},
+
+	-- POBLACION ADICIONAL EN ARRAKEEN, SIETCH TABR Y CARTHAG (+10 NPC vivos en mercados, puertas y salas)
+	{
+		id = "MercaderArrakeen1",
+		nombre = "Mercader de Especia",
+		titulo = "Mercado de Arrakeen",
+		faccion = "Atreides",
+		lugar = "Arrakeen",
+		desplazamiento = Vector3.new(21, 1.0, 12),
+		mirarHacia = Vector3.new(0, 1.0, 12),
+		plantilla = "PersonajeHombreRthro",
+		arma = "PistolaMaula",
+		colorPiel = Color3.fromRGB(198, 154, 118),
+		colorTorso = Color3.fromRGB(96, 82, 62),
+		colorPiernas = Color3.fromRGB(54, 46, 36),
+		colorCapa = Color3.fromRGB(128, 96, 60),
+		colorAcento = Color3.fromRGB(224, 186, 104),
+		ojosIbad = false,
+		esAmbiental = true,
+		velocidad = 8.5,
+		rutina = {
+			{ offset = Vector3.new(21, 1.0, 12), espera = 5.5, mirar = Vector3.new(0, 1.0, 12), accion = "revisar" },
+			{ offset = Vector3.new(21, 1.0, -5), espera = 5.5, mirar = Vector3.new(0, 1.0, -5), accion = "revisar" },
+			{ offset = Vector3.new(12, 1.0, 6), espera = 4.0, mirar = Vector3.new(25, 1.0, 6), accion = "cosechar" },
+		},
+	},
+	{
+		id = "MercaderArrakeen2",
+		nombre = "Aguadora del Zoco",
+		titulo = "Mercado de Arrakeen",
+		faccion = "Fremen",
+		lugar = "Arrakeen",
+		desplazamiento = Vector3.new(-22, 1.0, -5),
+		mirarHacia = Vector3.new(0, 1.0, -5),
+		plantilla = "PersonajeMujerR15",
+		arma = "Crysknife",
+		colorPiel = Color3.fromRGB(182, 138, 102),
+		colorTorso = Color3.fromRGB(92, 74, 54),
+		colorPiernas = Color3.fromRGB(54, 44, 34),
+		colorCapa = Color3.fromRGB(142, 112, 76),
+		colorAcento = Color3.fromRGB(84, 186, 255),
+		ojosIbad = true,
+		esAmbiental = true,
+		velocidad = 8.5,
+		rutina = {
+			{ offset = Vector3.new(-22, 1.0, -5), espera = 6.0, mirar = Vector3.new(0, 1.0, -5), accion = "agua" },
+			{ offset = Vector3.new(-16, 1.0, 6), espera = 5.0, mirar = Vector3.new(-26, 1.0, -6), accion = "revisar" },
+		},
+	},
+	{
+		id = "GuardiaPalacioIzq",
+		nombre = "Escolta de la Residencia",
+		titulo = "Palacio de Arrakeen",
+		faccion = "Atreides",
+		lugar = "Arrakeen",
+		desplazamiento = Vector3.new(-8, 1.0, -32),
+		mirarHacia = Vector3.new(0, 1.0, 10),
+		plantilla = "SoldadoRthro",
+		arma = "EspadaAtreides",
+		combatiente = true,
+		colorPiel = Color3.fromRGB(208, 168, 138),
+		colorTorso = Color3.fromRGB(48, 72, 56),
+		colorPiernas = Color3.fromRGB(32, 36, 34),
+		colorCapa = Color3.fromRGB(38, 58, 46),
+		colorAcento = Color3.fromRGB(224, 186, 104),
+		ojosIbad = false,
+		esAmbiental = true,
+		velocidad = 9.5,
+		rutina = {
+			{ offset = Vector3.new(-8, 1.0, -32), espera = 5.5, mirar = Vector3.new(0, 1.0, 10), accion = "vigilar" },
+			{ offset = Vector3.new(-8, 1.0, -14), espera = 4.5, mirar = Vector3.new(0, 1.0, 14), accion = "vigilar" },
+		},
+	},
+	{
+		id = "GuardiaPalacioDer",
+		nombre = "Escolta de la Residencia",
+		titulo = "Palacio de Arrakeen",
+		faccion = "Atreides",
+		lugar = "Arrakeen",
+		desplazamiento = Vector3.new(8, 1.0, -32),
+		mirarHacia = Vector3.new(0, 1.0, 10),
+		plantilla = "SoldadoRthro",
+		arma = "EspadaAtreides",
+		combatiente = true,
+		colorPiel = Color3.fromRGB(204, 162, 132),
+		colorTorso = Color3.fromRGB(48, 72, 56),
+		colorPiernas = Color3.fromRGB(32, 36, 34),
+		colorCapa = Color3.fromRGB(38, 58, 46),
+		colorAcento = Color3.fromRGB(224, 186, 104),
+		ojosIbad = false,
+		esAmbiental = true,
+		velocidad = 9.5,
+		rutina = {
+			{ offset = Vector3.new(8, 1.0, -32), espera = 5.5, mirar = Vector3.new(0, 1.0, 10), accion = "vigilar" },
+			{ offset = Vector3.new(8, 1.0, -14), espera = 4.5, mirar = Vector3.new(0, 1.0, 14), accion = "vigilar" },
+		},
+	},
+	{
+		id = "FremenSalaComun",
+		nombre = "Narrador de la Tribu",
+		titulo = "Sala Comun del Sietch",
+		faccion = "Fremen",
+		lugar = "SietchTabr",
+		desplazamiento = Vector3.new(-4, 0.7, 2),
+		mirarHacia = Vector3.new(4, 0.7, 4),
+		plantilla = "PersonajeHombreRthro",
+		arma = "Crysknife",
+		colorPiel = Color3.fromRGB(174, 130, 96),
+		colorTorso = Color3.fromRGB(82, 68, 54),
+		colorPiernas = Color3.fromRGB(50, 42, 34),
+		colorCapa = Color3.fromRGB(134, 104, 72),
+		colorAcento = Color3.fromRGB(84, 186, 255),
+		ojosIbad = true,
+		esAmbiental = true,
+		velocidad = 8.0,
+		rutina = {
+			{ offset = Vector3.new(-4, 0.7, 2), espera = 6.0, mirar = Vector3.new(4, 0.7, 4), accion = "revisar" },
+			{ offset = Vector3.new(3, 0.7, 9), espera = 5.0, mirar = Vector3.new(0, 0.7, 15), accion = "agua" },
+		},
+	},
+	{
+		id = "TejedoraSietch",
+		nombre = "Tejedora Fremen",
+		titulo = "Sietch Tabr",
+		faccion = "Fremen",
+		lugar = "SietchTabr",
+		desplazamiento = Vector3.new(-6, 0.7, 8),
+		mirarHacia = Vector3.new(0, 0.7, 12),
+		plantilla = "PersonajeMujerR15",
+		arma = "Crysknife",
+		colorPiel = Color3.fromRGB(180, 134, 98),
+		colorTorso = Color3.fromRGB(92, 74, 54),
+		colorPiernas = Color3.fromRGB(54, 44, 34),
+		colorCapa = Color3.fromRGB(154, 122, 82),
+		colorAcento = Color3.fromRGB(84, 186, 255),
+		ojosIbad = true,
+		esAmbiental = true,
+		velocidad = 8.5,
+		rutina = {
+			{ offset = Vector3.new(-6, 0.7, 8), espera = 6.0, mirar = Vector3.new(-7.5, 0.7, 4), accion = "cosechar" },
+			{ offset = Vector3.new(1, 0.7, 12), espera = 5.0, mirar = Vector3.new(0, 0.7, 15), accion = "revisar" },
+		},
+	},
+	{
+		id = "ExploradorEntradaSietch",
+		nombre = "Vigia del Desfiladero",
+		titulo = "Portico de Sietch Tabr",
+		faccion = "Fremen",
+		lugar = "SietchTabr",
+		desplazamiento = Vector3.new(-2, 0.7, -42),
+		mirarHacia = Vector3.new(0, 0.7, -65),
+		plantilla = "PersonajeHombreRthro",
+		arma = "Crysknife",
+		combatiente = true,
+		colorPiel = Color3.fromRGB(170, 126, 92),
+		colorTorso = Color3.fromRGB(70, 58, 46),
+		colorPiernas = Color3.fromRGB(44, 36, 30),
+		colorCapa = Color3.fromRGB(142, 112, 76),
+		colorAcento = Color3.fromRGB(84, 186, 255),
+		ojosIbad = true,
+		esAmbiental = true,
+		velocidad = 9.5,
+		rutina = {
+			{ offset = Vector3.new(-2, 0.7, -42), espera = 5.0, mirar = Vector3.new(0, 0.7, -65), accion = "vigilar" },
+			{ offset = Vector3.new(2, 0.7, -28), espera = 4.5, mirar = Vector3.new(0, 0.7, -42), accion = "vigilar" },
+		},
+	},
+	{
+		id = "TecnicoForjaCarthag",
+		nombre = "Capataz de Fundicion",
+		titulo = "Carthag Industrial",
+		faccion = "Harkonnen",
+		lugar = "InstalacionesHarkonnen",
+		desplazamiento = Vector3.new(-14, 0.9, -4),
+		mirarHacia = Vector3.new(-10, 0.9, -18),
+		plantilla = "PersonajeHombreRthro",
+		arma = "PistolaMaula",
+		colorPiel = Color3.fromRGB(224, 218, 216),
+		colorTorso = Color3.fromRGB(42, 38, 40),
+		colorPiernas = Color3.fromRGB(26, 24, 26),
+		colorCapa = Color3.fromRGB(48, 24, 22),
+		colorAcento = Color3.fromRGB(238, 126, 52),
+		ojosIbad = false,
+		esAmbiental = true,
+		velocidad = 8.5,
+		rutina = {
+			{ offset = Vector3.new(-14, 0.9, -4), espera = 5.5, mirar = Vector3.new(-10, 0.9, -18), accion = "forja" },
+			{ offset = Vector3.new(-4, 0.9, -4), espera = 5.5, mirar = Vector3.new(-10, 0.9, -18), accion = "revisar" },
+		},
+	},
+	{
+		id = "CentinelaEntradaCarthag",
+		nombre = "Centinela de Carthag",
+		titulo = "Puerta de la Forja",
+		faccion = "Harkonnen",
+		lugar = "InstalacionesHarkonnen",
+		desplazamiento = Vector3.new(-14, 0.9, 12),
+		mirarHacia = Vector3.new(0, 0.9, 28),
+		plantilla = "SoldadoRthro",
+		arma = "EspadaHarkonnen",
+		combatiente = true,
+		colorPiel = Color3.fromRGB(224, 220, 218),
+		colorTorso = Color3.fromRGB(30, 28, 30),
+		colorPiernas = Color3.fromRGB(20, 18, 20),
+		colorCapa = Color3.fromRGB(58, 24, 22),
+		colorAcento = Color3.fromRGB(238, 126, 52),
+		ojosIbad = false,
+		esAmbiental = true,
+		velocidad = 9.5,
+		rutina = {
+			{ offset = Vector3.new(-14, 0.9, 12), espera = 5.0, mirar = Vector3.new(0, 0.9, 28), accion = "vigilar" },
+			{ offset = Vector3.new(-4, 0.9, 12), espera = 5.0, mirar = Vector3.new(-10, 0.9, 28), accion = "vigilar" },
+		},
+	},
+	{
+		id = "SoldadoPatioCarthag",
+		nombre = "Tropas de Asalto Harkonnen",
+		titulo = "Fortaleza de Carthag",
+		faccion = "Harkonnen",
+		lugar = "InstalacionesHarkonnen",
+		desplazamiento = Vector3.new(8, 0.9, 20),
+		mirarHacia = Vector3.new(28, 0.9, 4),
+		plantilla = "SoldadoRthro",
+		arma = "EspadaHarkonnen",
+		combatiente = true,
+		colorPiel = Color3.fromRGB(226, 222, 220),
+		colorTorso = Color3.fromRGB(28, 26, 28),
+		colorPiernas = Color3.fromRGB(18, 18, 20),
+		colorCapa = Color3.fromRGB(64, 26, 22),
+		colorAcento = Color3.fromRGB(255, 148, 62),
+		ojosIbad = false,
+		esAmbiental = true,
+		velocidad = 10.0,
+		rutina = {
+			{ offset = Vector3.new(8, 0.9, 20), espera = 4.5, mirar = Vector3.new(28, 0.9, 4), accion = "vigilar" },
+			{ offset = Vector3.new(22, 0.9, 12), espera = 4.5, mirar = Vector3.new(0, 0.9, 20), accion = "vigilar" },
+		},
+	},
 }
 
 type EstadoAnimNPC = {
@@ -813,6 +1051,84 @@ local function equiparArmaVisual(modelo: Model, tipoArma: string)
 	soldarANPC(p, mano, modelo)
 end
 
+local function parteRasgoCabeza(cabeza: BasePart, modelo: Model, nombre: string, tam: Vector3, offsetCF: CFrame, color: Color3, mat: Enum.Material)
+	local p = Instance.new("Part")
+	p.Name = nombre
+	p.Size = tam
+	p.Color = color
+	p.Material = mat
+	p.CastShadow = false
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	p:SetAttribute("PiezaRasgoNPC", true)
+	p.CFrame = cabeza.CFrame * offsetCF
+	local m = Instance.new("SpecialMesh")
+	m.MeshType = Enum.MeshType.Sphere
+	m.Parent = p
+	soldarANPC(p, cabeza, modelo)
+end
+
+-- Rasgos propios 3D (cabellera ondulada de Paul, barba de Gurney/Duncan/Stilgar, melena de Chani, calva de Rabban) para reconocer a cada personaje sin depender del rotulo.
+local function aplicarRasgosPersonaje(modelo: Model, def: DefinicionNPC)
+	local cabeza = modelo:FindFirstChild("Head", true) :: BasePart?
+	if not cabeza then
+		return
+	end
+	local hx, hy, hz = cabeza.Size.X, cabeza.Size.Y, cabeza.Size.Z
+	local faceAtt = cabeza:FindFirstChild("FaceFrontAttachment") :: Attachment?
+	local yCara = if faceAtt then faceAtt.Position.Y else 0
+	local zCara = if faceAtt then faceAtt.Position.Z else -(hz * 0.44)
+
+	local function barba(colorBarba: Color3, larga: boolean)
+		local altoB = if larga then hy * 0.36 else hy * 0.22
+		parteRasgoCabeza(cabeza, modelo, "BarbaMenton", Vector3.new(hx * 0.72, altoB, hz * 0.42), CFrame.new(0, yCara - hy * (if larga then 0.36 else 0.32), zCara + hz * 0.16), colorBarba, Enum.Material.Fabric)
+		for _, s in { -1, 1 } do
+			parteRasgoCabeza(cabeza, modelo, "BarbaMejilla" .. s, Vector3.new(hx * 0.22, hy * 0.32, hz * 0.38), CFrame.new(s * hx * 0.34, yCara - hy * 0.20, zCara + hz * 0.26), colorBarba, Enum.Material.Fabric)
+		end
+	end
+
+	local function peloCorto(colorPelo: Color3)
+		parteRasgoCabeza(cabeza, modelo, "PeloCorona", Vector3.new(hx * 1.06, hy * 0.36, hz * 0.96), CFrame.new(0, hy * 0.36, hz * 0.06), colorPelo, Enum.Material.Fabric)
+		parteRasgoCabeza(cabeza, modelo, "PeloNuca", Vector3.new(hx * 0.96, hy * 0.56, hz * 0.34), CFrame.new(0, hy * 0.08, hz * 0.38), colorPelo, Enum.Material.Fabric)
+		for _, s in { -1, 1 } do
+			parteRasgoCabeza(cabeza, modelo, "PeloSien" .. s, Vector3.new(hx * 0.22, hy * 0.44, hz * 0.56), CFrame.new(s * hx * 0.45, hy * 0.16, hz * 0.10), colorPelo, Enum.Material.Fabric)
+		end
+	end
+
+	if def.id == "PaulAtreides" then
+		local castano = Color3.fromRGB(36, 26, 20)
+		peloCorto(castano)
+		-- Rizos y flequillo ondulado caracteristico de Paul sobre la frente (sin tapar los ojos)
+		parteRasgoCabeza(cabeza, modelo, "PaulFlequillo1", Vector3.new(hx * 0.78, hy * 0.24, hz * 0.42), CFrame.new(-hx * 0.06, hy * 0.38, zCara + hz * 0.16) * CFrame.Angles(0, 0, math.rad(-10)), castano, Enum.Material.Fabric)
+		parteRasgoCabeza(cabeza, modelo, "PaulFlequillo2", Vector3.new(hx * 0.50, hy * 0.22, hz * 0.34), CFrame.new(hx * 0.22, hy * 0.34, zCara + hz * 0.18) * CFrame.Angles(0, 0, math.rad(14)), castano:Lerp(Color3.fromRGB(58, 42, 32), 0.3), Enum.Material.Fabric)
+		parteRasgoCabeza(cabeza, modelo, "PaulOndaNuca", Vector3.new(hx * 1.02, hy * 0.46, hz * 0.42), CFrame.new(0, -hy * 0.06, hz * 0.40), castano, Enum.Material.Fabric)
+	elseif def.id == "GurneyHalleck" then
+		local grisCastano = Color3.fromRGB(84, 72, 62)
+		peloCorto(grisCastano)
+		barba(grisCastano, false)
+	elseif def.id == "DuncanIdaho" then
+		local castanoOsc = Color3.fromRGB(44, 30, 22)
+		peloCorto(castanoOsc)
+		parteRasgoCabeza(cabeza, modelo, "DuncanMelena", Vector3.new(hx * 1.04, hy * 0.50, hz * 0.44), CFrame.new(0, 0, hz * 0.38), castanoOsc, Enum.Material.Fabric)
+		barba(castanoOsc, false)
+	elseif def.id == "Stilgar" then
+		barba(Color3.fromRGB(78, 72, 66), true)
+	elseif def.id == "Chani" then
+		local oscuroRizo = Color3.fromRGB(30, 22, 18)
+		for _, s in { -1, 1 } do
+			parteRasgoCabeza(cabeza, modelo, "ChaniRizo" .. s, Vector3.new(hx * 0.36, hy * 0.72, hz * 0.56), CFrame.new(s * hx * 0.42, -hy * 0.08, hz * 0.12), oscuroRizo, Enum.Material.Fabric)
+		end
+		parteRasgoCabeza(cabeza, modelo, "ChaniMelenaAtras", Vector3.new(hx * 0.92, hy * 0.80, hz * 0.44), CFrame.new(0, -hy * 0.10, hz * 0.38), oscuroRizo, Enum.Material.Fabric)
+	elseif def.id == "RabbanHarkonnen" then
+		-- Totalmente calvo y piel blanco-tiza Harkonnen
+		cabeza.Color = Color3.fromRGB(234, 230, 228)
+	elseif def.faccion ~= "Harkonnen" and def.plantilla ~= "PersonajeMujerR15" and not (def.faccion == "Fremen") then
+		peloCorto(Color3.fromRGB(40, 30, 24))
+	elseif def.faccion == "Fremen" and def.plantilla ~= "PersonajeMujerR15" and def.esAmbiental then
+		peloCorto(Color3.fromRGB(36, 28, 24))
+	end
+end
+
 local function vestirDetallesDune(modelo: Model, def: DefinicionNPC)
 	local torso = (modelo:FindFirstChild("UpperTorso", true) or modelo:FindFirstChild("Torso", true)) :: BasePart?
 	local cabeza = modelo:FindFirstChild("Head", true) :: BasePart?
@@ -829,6 +1145,7 @@ local function vestirDetallesDune(modelo: Model, def: DefinicionNPC)
 		})
 	end
 
+	aplicarRasgosPersonaje(modelo, def)
 	equiparArmaVisual(modelo, def.arma)
 end
 
@@ -851,7 +1168,24 @@ local function esPelo(acc: Accessory): boolean
 end
 
 -- Asegura que todas las piezas sueltas del rig (accesorios/armaduras internas) sigan soldadas y desancladas al moverse.
+local ESCALA_PERSONAJE = {
+	PaulAtreides = 1.06,
+	GurneyHalleck = 1.10,
+	DuncanIdaho = 1.10,
+	Stilgar = 1.06,
+	Chani = 1.04,
+	LietKynes = 1.04,
+	RabbanHarkonnen = 1.20,
+}
+
 local function prepararFisicaMovimiento(modelo: Model, def: DefinicionNPC, baseCF: CFrame): (Humanoid?, BasePart?, BasePart?)
+	local escala = ESCALA_PERSONAJE[def.id]
+	if escala then
+		pcall(function()
+			modelo:ScaleTo(escala)
+		end)
+	end
+
 	local hum = modelo:FindFirstChildOfClass("Humanoid") or modelo:FindFirstChildWhichIsA("Humanoid", true)
 	local raiz = (modelo:FindFirstChild("HumanoidRootPart", true) or modelo.PrimaryPart) :: BasePart?
 	local torso = (modelo:FindFirstChild("UpperTorso", true) or modelo:FindFirstChild("Torso", true) or raiz) :: BasePart?
@@ -861,8 +1195,8 @@ local function prepararFisicaMovimiento(modelo: Model, def: DefinicionNPC, baseC
 	end
 
 	modelo.PrimaryPart = raiz
-	hum.MaxHealth = 100
-	hum.Health = 100
+	hum.MaxHealth = if def.id == "RabbanHarkonnen" then 150 else 100
+	hum.Health = hum.MaxHealth
 	hum.WalkSpeed = def.velocidad or 10
 	hum.JumpPower = 42
 	hum.AutoRotate = true
@@ -890,7 +1224,7 @@ local function prepararFisicaMovimiento(modelo: Model, def: DefinicionNPC, baseC
 			d.Anchored = false
 			-- HumanoidRootPart sin colision (no empuja al jugador); el Humanoid usa su raycast interno para pisar el suelo
 			d.CanCollide = false
-			if d:GetAttribute("PiezaTrajeDune") or d.Name == "ArmaPersonal" or d.Name:sub(1, 7) == "OjoIbad" then
+			if d:GetAttribute("PiezaTrajeDune") or d:GetAttribute("PiezaRasgoNPC") or d.Name == "ArmaPersonal" or d.Name:sub(1, 7) == "OjoIbad" then
 				d.CanQuery = false
 				d.CanTouch = false
 				d.Massless = true
@@ -927,8 +1261,8 @@ local function clonarAvatarHumanoReal(def: DefinicionNPC, baseCF: CFrame): (Mode
 		local enAccesorio = accesorioPadre ~= nil
 		if desc:IsA("LuaSourceContainer") or desc:IsA("Light") then
 			desc:Destroy()
-		elseif desc:IsA("Accessory") and not esPelo(desc) then
-			-- Quita sombreros, pistolas y ropa en capas de plantilla (camisetas/pantalones/zapatos); conserva solo el pelo
+		elseif desc:IsA("Accessory") and ((not esPelo(desc)) or def.faccion == "Harkonnen" or desc:FindFirstChildWhichIsA("WrapLayer", true) ~= nil) then
+			-- Quita sombreros, pistolas, pelo WrapLayer roto y pelo en Harkonnen (Rabban/soldados calvos)
 			desc:Destroy()
 		elseif (desc:IsA("Shirt") or desc:IsA("Pants") or desc:IsA("ShirtGraphic") or desc:IsA("Clothing")) and tenible then
 			desc:Destroy()
@@ -940,27 +1274,17 @@ local function clonarAvatarHumanoReal(def: DefinicionNPC, baseCF: CFrame): (Mode
 			desc.Anchored = true
 			desc.CanCollide = false
 			if tenible and not enAccesorio then
-				local n = desc.Name
-				if n:find("Torso") or n:find("Arm") then
-					desc.Color = def.colorTorso
-					desc.Material = Enum.Material.Fabric
-					if desc:IsA("MeshPart") then
-						desc.TextureID = ""
-					end
-				elseif n:find("Leg") or n:find("Foot") then
-					desc.Color = def.colorPiernas
-					desc.Material = Enum.Material.Fabric
-					if desc:IsA("MeshPart") then
-						desc.TextureID = ""
-					end
-				elseif n:find("Hand") then
-					desc.Color = def.colorPiel
-					desc.Material = Enum.Material.SmoothPlastic
-				elseif n == "Head" then
-					local tieneTexturaFacial = desc:FindFirstChildOfClass("SurfaceAppearance") ~= nil
-						or (desc:IsA("MeshPart") and desc.TextureID ~= "")
-					if not tieneTexturaFacial then
+				if not TrajeDune.pintarExtremidad(desc, def.faccion, def.colorTorso, def.colorPiernas) then
+					local n = desc.Name
+					if n:find("Hand") then
 						desc.Color = def.colorPiel
+						desc.Material = Enum.Material.SmoothPlastic
+					elseif n == "Head" then
+						local tieneTexturaFacial = desc:FindFirstChildOfClass("SurfaceAppearance") ~= nil
+							or (desc:IsA("MeshPart") and desc.TextureID ~= "")
+						if not tieneTexturaFacial then
+							desc.Color = def.colorPiel
+						end
 					end
 				end
 			end

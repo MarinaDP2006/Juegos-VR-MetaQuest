@@ -1,5 +1,6 @@
--- Shai-Hulud colosal unico (nunca dos gusanos): cuerpo segmentado 3D con escamas, boca de 6 petalos y 36 dientes cristalinos.
--- Patrulla en el Mar de Dunas, persecucion letal en arena abierta, invocacion con Martilleador y monta Fremen.
+-- Shai-Hulud colosal unico (singleton estricto):
+-- Cuerpo segmentado con 5 placas acorazadas por anillo, boca HUECA de 3 petalos con 36 dientes marfil hacia dentro,
+-- chorro denso de arena al emerger, patrulla, persecucion y monta Fremen con 2 Ganchos y cuerdas 3D tensas.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -9,15 +10,25 @@ local Config = require(Shared:WaitForChild("Config"))
 
 local GusanoServidor = {}
 
-local NUM_SEGMENTOS = 26
-local ESPACIADO = 6.6
+local NUM_SEGMENTOS = 28
+local ESPACIADO = 5.2
+local ANGULOS_PLACAS = { math.rad(-100), math.rad(-50), 0, math.rad(50), math.rad(100) }
 
 local gusanoActual: {
 	modelo: Model,
 	segmentos: { Part },
+	anillos: { [number]: Part },
+	placasPorSeg: { [number]: { WedgePart } },
+	labioAnillo: { Part },
+	dientesAnillo: { Part },
 	boca: Part,
+	garganta: Part,
 	petalos: { Part },
+	dientesPorPetalo: { { Part } },
 	monticulo: BasePart,
+	chorroEmerger: BasePart,
+	ganchos: { Part },
+	cuerdas: { Part },
 	apertura: number,
 	modo: string, -- "perseguir" | "montar" | "emerge" | "sumergir" | "patrulla"
 	objetivo: Player?,
@@ -34,7 +45,19 @@ local notificacionRemote: RemoteEvent? = nil
 local estadoVueloRemote: RemoteEvent? = nil
 local detectarArenaAbiertaFn: ((Vector3) -> boolean)? = nil
 
--- Garantiza que jamas existan dos gusanos ni modelos residuales en workspace.
+local rayParamsTerrain = RaycastParams.new()
+rayParamsTerrain.FilterType = Enum.RaycastFilterType.Include
+rayParamsTerrain.FilterDescendantsInstances = { workspace.Terrain }
+
+local function alturaTerrenoReal(x: number, z: number): number
+	local hit = workspace:Raycast(Vector3.new(x, 120, z), Vector3.new(0, -180, 0), rayParamsTerrain)
+	if hit then
+		return hit.Position.Y
+	end
+	local onda = math.noise(x / 180, z / 180, 1.7) * 14 + math.noise(x / 68, z / 68, 4.2) * 4.5
+	return math.clamp(onda + 4, 1, 18)
+end
+
 local function limpiarTodosLosGusanosEnWorkspace()
 	for _, hijo in workspace:GetChildren() do
 		local nombre = string.lower(hijo.Name)
@@ -44,142 +67,104 @@ local function limpiarTodosLosGusanosEnWorkspace()
 	end
 end
 
-local function alturaArenaAprox(x: number, z: number): number
-	-- Aproxima la superficie de las dunas (0 a 18 studs) para que el gusano surque la arena con realismo
-	local onda = math.noise(x / 180, z / 180, 1.7) * 14 + math.noise(x / 68, z / 68, 4.2) * 4.5
-	return math.clamp(onda + 4, 1, 18)
+local function crearParteAnclada(modelo: Model, nombre: string, forma: Enum.PartType?, tam: Vector3, color: Color3, mat: Enum.Material, sombra: boolean): Part
+	local p = Instance.new("Part")
+	p.Name = nombre
+	if forma then
+		p.Shape = forma
+	end
+	p.Size = tam
+	p.Color = color
+	p.Material = mat
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = sombra
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	p.Parent = modelo
+	if not forma then
+		local m = Instance.new("SpecialMesh")
+		m.MeshType = Enum.MeshType.Sphere
+		m.Parent = p
+	end
+	return p
 end
 
-local function crearEmisorArena(padre: BasePart, tamano: number, tasa: number)
+local function crearEmisorArena(padre: BasePart, tamano: number, tasa: number, velMin: number?, velMax: number?): ParticleEmitter
 	local p = Instance.new("ParticleEmitter")
 	p.Name = "TormentaArenaGusano"
 	p.Color = ColorSequence.new(Color3.fromRGB(218, 178, 122), Color3.fromRGB(168, 128, 78))
 	p.Size = NumberSequence.new({
 		NumberSequenceKeypoint.new(0, tamano * 0.55),
-		NumberSequenceKeypoint.new(0.5, tamano * 1.35),
-		NumberSequenceKeypoint.new(1, tamano * 2.0),
+		NumberSequenceKeypoint.new(0.5, tamano * 1.4),
+		NumberSequenceKeypoint.new(1, tamano * 2.1),
 	})
 	p.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.35),
-		NumberSequenceKeypoint.new(0.6, 0.58),
+		NumberSequenceKeypoint.new(0, 0.30),
+		NumberSequenceKeypoint.new(0.6, 0.55),
 		NumberSequenceKeypoint.new(1, 1),
 	})
 	p.Lifetime = NumberRange.new(1.0, 2.0)
 	p.Rate = tasa
-	p.Speed = NumberRange.new(14, 34)
+	p.Speed = NumberRange.new(velMin or 14, velMax or 34)
 	p.SpreadAngle = Vector2.new(65, 65)
-	p.Acceleration = Vector3.new(0, -30, 0)
+	p.Acceleration = Vector3.new(0, -34, 0)
 	p.RotSpeed = NumberRange.new(-45, 45)
 	p.Parent = padre
+	return p
 end
 
--- Articula los 6 petalos esculpidos de las fauces (apertura 0 = cono cerrado, 1 = flor abierta).
-local function colocarPetalos(boca: BasePart, petalos: { Part }, apertura: number)
-	local radio = (boca.Size.Y / 2) * 0.78
-	local frente = boca.Size.X * 0.28
-	local theta = math.rad(-42 + 90 * apertura)
-	for _, petalo in petalos do
-		local ang = petalo:GetAttribute("Angulo") or 0
-		local esInterior = petalo:GetAttribute("EsInterior") == true
-		local radioPetalo = if esInterior then radio * 0.84 else radio
-		local thetaPetalo = if esInterior then theta - math.rad(7) else theta
-		-- En nuestro segmento el eje local +X apunta hacia delante
-		local bisagra = boca.CFrame * CFrame.new(frente, 0, 0) * CFrame.Angles(ang, 0, 0) * CFrame.new(0, radioPetalo, 0)
-		petalo.CFrame = bisagra * CFrame.Angles(0, 0, thetaPetalo) * CFrame.new(petalo.Size.X * 0.44, 0, 0)
+-- Coloca la boca hueca de 12 segmentos anulares + 12 dientes internos + 3 petalos abiertos con 24 dientes marfil hacia dentro.
+local function colocarBocaYPetalos(g: any)
+	local boca = g.boca :: Part
+	local cfBoca = boca.CFrame
+	local radioBorde = (boca.Size.Y / 2) * 0.84
+
+	-- Anillo hueco frontal (12 segmentos alrededor del tunel vacio) y 12 dientes de la corona interna
+	for k = 1, 12 do
+		local ang = math.rad((k - 1) * 30)
+		local segLabio = g.labioAnillo[k]
+		if segLabio then
+			segLabio.CFrame = cfBoca * CFrame.Angles(ang, 0, 0) * CFrame.new(2.2, radioBorde, 0)
+		end
+		local dienteAnillo = g.dientesAnillo[k]
+		if dienteAnillo then
+			local largoD = dienteAnillo.Size.Y
+			dienteAnillo.CFrame = cfBoca
+				* CFrame.Angles(ang + math.rad(15), 0, 0)
+				* CFrame.new(4.2, radioBorde - largoD * 0.36, 0)
+				* CFrame.Angles(0, 0, math.rad(-22))
+		end
 	end
-end
 
--- 36 dientes cristalinos en cuna (WedgePart) en 2 hileras concentricas por petalo, apuntando al interior de la garganta.
-local function ponerDientes(petalos: { Part })
-	for pIdx, petalo in petalos do
-		for k = 1, 6 do
-			local esFilaInterna = k > 3
-			local col = ((k - 1) % 3) + 1
-			local largo = if esFilaInterna then 3.2 else 2.5
-			local diente = Instance.new("WedgePart")
-			diente.Name = "Diente_" .. pIdx .. "_" .. k
-			diente.Size = Vector3.new(0.46, largo, 0.52)
-			diente.Color = Color3.fromRGB(238, 232, 214)
-			diente.Material = Enum.Material.Glass
-			diente.Transparency = 0.12
-			diente.Anchored = false
-			diente.CanCollide = false
-			diente.CanQuery = false
-			diente.CanTouch = false
-			diente.Massless = true
-			diente.CastShadow = false
+	-- Fondo negro mate de la garganta al fondo del tunel hueco (cero masa naranja)
+	g.garganta.CFrame = cfBoca * CFrame.new(-4.8, 0, 0)
 
-			local x = petalo.Size.X * (if esFilaInterna then -0.10 + col * 0.18 else -0.02 + col * 0.18)
-			local z = (col - 2) * (petalo.Size.Z * 0.24)
-			-- Rotado 180 en X para que la punta (+Y del WedgePart) apunte hacia -Y (interior de la boca)
-			diente.CFrame = petalo.CFrame
-				* CFrame.new(x, -(largo * 0.44), z)
-				* CFrame.Angles(math.rad(180), math.rad(90), math.rad(-14))
-			diente.Parent = petalo
+	-- 3 petalos tri-radiales articulados desde el borde frontal del anillo hueco + 24 dientes largos (8 por petalo)
+	local theta = math.rad(-26 + 76 * g.apertura)
+	for pIdx, petalo in g.petalos do
+		local ang = petalo:GetAttribute("Angulo") or 0
+		local bisagra = cfBoca * CFrame.new(5.8, 0, 0) * CFrame.Angles(ang, 0, 0) * CFrame.new(0, radioBorde * 0.94, 0)
+		local cfPetalo = bisagra * CFrame.Angles(0, 0, theta) * CFrame.new(petalo.Size.X * 0.44, 0, 0)
+		petalo.CFrame = cfPetalo
 
-			local w = Instance.new("WeldConstraint")
-			w.Part0 = petalo
-			w.Part1 = diente
-			w.Parent = diente
+		local lista = g.dientesPorPetalo[pIdx]
+		if lista then
+			for k, diente in lista do
+				local esFilaInterna = k > 4
+				local col = ((k - 1) % 4) + 1
+				local largo = diente.Size.Y
+				local x = petalo.Size.X * (if esFilaInterna then -0.18 + col * 0.14 else -0.04 + col * 0.14)
+				local z = (col - 2.5) * (petalo.Size.Z * 0.21)
+				diente.CFrame = cfPetalo * CFrame.new(x, -(largo * 0.42), z) * CFrame.Angles(0, 0, math.rad(-22))
+			end
 		end
 	end
 end
 
--- Monticulo 3D de arena desplazada cuando Shai-Hulud avanza bajo la superficie.
-local function crearMonticulo(modelo: Model, diametro: number): BasePart
-	local m = Instance.new("Part")
-	m.Name = "MonticuloArena"
-	m.Size = Vector3.new(diametro * 1.75, diametro * 0.52, diametro * 1.75)
-	m.Color = Color3.fromRGB(204, 158, 98)
-	m.Material = Enum.Material.Sand
-	m.Anchored = true
-	m.CanCollide = false
-	m.CanQuery = false
-	m.CanTouch = false
-	m.Transparency = 1
-	m.Parent = modelo
-	local malla = Instance.new("SpecialMesh")
-	malla.MeshType = Enum.MeshType.Sphere
-	malla.Parent = m
-
-	local ola = Instance.new("ParticleEmitter")
-	ola.Name = "OlaArena"
-	ola.EmissionDirection = Enum.NormalId.Top
-	ola.Color = ColorSequence.new(Color3.fromRGB(214, 172, 116), Color3.fromRGB(176, 134, 86))
-	ola.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 2.5), NumberSequenceKeypoint.new(1, 7.2) })
-	ola.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.35),
-		NumberSequenceKeypoint.new(0.7, 0.72),
-		NumberSequenceKeypoint.new(1, 1),
-	})
-	ola.Lifetime = NumberRange.new(1.0, 1.9)
-	ola.Speed = NumberRange.new(12, 26)
-	ola.SpreadAngle = Vector2.new(38, 38)
-	ola.Acceleration = Vector3.new(0, -30, 0)
-	ola.Rate = 0
-	ola.Parent = m
-	return m
-end
-
-local function soldarADiscoSegmento(seg: Part, pieza: BasePart, cfMundo: CFrame)
-	pieza.Anchored = false
-	pieza.CanCollide = false
-	pieza.CanQuery = false
-	pieza.CanTouch = false
-	pieza.Massless = true
-	pieza.CastShadow = false
-	pieza.TopSurface = Enum.SurfaceType.Smooth
-	pieza.BottomSurface = Enum.SurfaceType.Smooth
-	pieza.CFrame = cfMundo
-	pieza.Parent = seg
-	local w = Instance.new("WeldConstraint")
-	w.Part0 = seg
-	w.Part1 = pieza
-	w.Parent = pieza
-end
-
--- Construye el modelo unico organico 3D de Shai-Hulud (elipsoides solapados + escamas anulares + boca de 6 petalos y 36 dientes).
-local function construirShaiHulud(posInicial: Vector3): (Model, { Part }, Part, { Part }, BasePart)
+local function construirShaiHulud(posInicial: Vector3)
 	limpiarTodosLosGusanosEnWorkspace()
 
 	local modelo = Instance.new("Model")
@@ -187,135 +172,116 @@ local function construirShaiHulud(posInicial: Vector3): (Model, { Part }, Part, 
 	modelo.Parent = workspace
 
 	local segmentos: { Part } = {}
+	local anillos: { [number]: Part } = {}
+	local placasPorSeg: { [number]: { WedgePart } } = {}
+	local labioAnillo: { Part } = {}
+	local dientesAnillo: { Part } = {}
 	local tonos = {
-		Color3.fromRGB(148, 116, 82),
-		Color3.fromRGB(132, 102, 72),
-		Color3.fromRGB(158, 124, 88),
-		Color3.fromRGB(118, 90, 64),
+		Color3.fromRGB(142, 110, 78),
+		Color3.fromRGB(126, 98, 68),
+		Color3.fromRGB(152, 118, 84),
+		Color3.fromRGB(114, 88, 62),
 	}
 
 	local bocaPart: Part = nil :: any
+	local gargantaPart: Part = nil :: any
 	local petalos: { Part } = {}
+	local dientesPorPetalo: { { Part } } = {}
+	local diametroBoca = 29
 
 	for i = 1, NUM_SEGMENTOS do
 		local t = (i - 1) / (NUM_SEGMENTOS - 1)
-		local diametro = 29 * (1 - t * 0.70) -- 29 studs en cabeza hasta ~8.5 en la cola
-		local largoSegmento = if i == 1 then 13.8 else 13.4
+		local diametro = diametroBoca * (1 - t * 0.72)
+		local largoSegmento = if i == 1 then 12.4 else 12.0
 
-		local seg = Instance.new("Part")
-		seg.Name = "Segmento_" .. i
-		seg.Size = Vector3.new(largoSegmento, diametro * 0.96, diametro * 1.04)
-		seg.Color = tonos[((i - 1) % #tonos) + 1]
-		seg.Material = if i % 3 == 0 then Enum.Material.Basalt elseif i % 2 == 0 then Enum.Material.Limestone else Enum.Material.Slate
-		seg.Anchored = true
+		local mat = if i % 3 == 0 then Enum.Material.Basalt elseif i % 2 == 0 then Enum.Material.Limestone else Enum.Material.Slate
+		local seg = crearParteAnclada(
+			modelo,
+			"Segmento_" .. i,
+			nil,
+			Vector3.new(largoSegmento, diametro * 0.94, diametro * 1.04),
+			tonos[((i - 1) % #tonos) + 1],
+			mat,
+			i ~= 1
+		)
 		seg.CanCollide = (i >= 2 and i <= 6) -- Lomo solido para cabalgar al gusano
-		seg.CastShadow = true
-		seg.TopSurface = Enum.SurfaceType.Smooth
-		seg.BottomSurface = Enum.SurfaceType.Smooth
 		seg.CFrame = CFrame.new(posInicial - Vector3.new(0, 26, i * ESPACIADO))
-		seg.Parent = modelo
-
-		-- Cuerpo elipsoidal organico (cero tapas planas de cilindro)
-		local mallaSeg = Instance.new("SpecialMesh")
-		mallaSeg.MeshType = Enum.MeshType.Sphere
-		mallaSeg.Parent = seg
-
-		-- Anillos de escamas quitinosas 3D solapadas en cada segmento (textura real en 360 grados)
-		if i >= 2 and i <= NUM_SEGMENTOS - 2 then
-			local radio = diametro * 0.46
-			local desfase = if i % 2 == 0 then math.rad(30) else 0
-			for s = 1, 6 do
-				local ang = desfase + math.rad((s - 1) * 60)
-				local escama = Instance.new("Part")
-				escama.Name = "Escama_" .. i .. "_" .. s
-				escama.Size = Vector3.new(5.6, 1.35, radio * 0.98)
-				escama.Color = Color3.fromRGB(98, 76, 54):Lerp(seg.Color, 0.35)
-				escama.Material = if s % 2 == 0 then Enum.Material.Slate else Enum.Material.Limestone
-				local mallaEsc = Instance.new("SpecialMesh")
-				mallaEsc.MeshType = Enum.MeshType.Sphere
-				mallaEsc.Parent = escama
-
-				local cfEsc = seg.CFrame
-					* CFrame.Angles(ang, 0, 0)
-					* CFrame.new(0, radio, 0)
-					* CFrame.Angles(0, 0, math.rad(-12))
-				soldarADiscoSegmento(seg, escama, cfEsc)
-			end
-
-			-- Cresta dorsal de arena endurecida para silueta imponente
-			local crestaDorsal = Instance.new("Part")
-			crestaDorsal.Name = "CrestaDorsal_" .. i
-			crestaDorsal.Size = Vector3.new(6.8, 2.2, 2.4)
-			crestaDorsal.Color = Color3.fromRGB(168, 134, 96)
-			crestaDorsal.Material = Enum.Material.Limestone
-			local mallaCresta = Instance.new("SpecialMesh")
-			mallaCresta.MeshType = Enum.MeshType.Sphere
-			mallaCresta.Parent = crestaDorsal
-			soldarADiscoSegmento(seg, crestaDorsal, seg.CFrame * CFrame.new(0, radio * 1.04, 0))
-		end
 
 		if i == 1 then
+			-- Nucleo invisible del segmento 1 para que la boca real sea HUECA por delante
+			seg.Transparency = 1
 			bocaPart = seg
 
-			-- Garganta abisal oscura honda y resplandor interno sutil de especia al fondo
-			local garganta = Instance.new("Part")
-			garganta.Name = "GargantaAbisal"
-			garganta.Size = Vector3.new(5.2, diametro * 0.72, diametro * 0.72)
-			garganta.Color = Color3.fromRGB(22, 14, 10)
-			garganta.Material = Enum.Material.Basalt
-			local mallaG = Instance.new("SpecialMesh")
-			mallaG.MeshType = Enum.MeshType.Sphere
-			mallaG.Parent = garganta
-			soldarADiscoSegmento(seg, garganta, seg.CFrame * CFrame.new(largoSegmento * 0.22, 0, 0))
-
-			local nucleo = Instance.new("Part")
-			nucleo.Name = "BrilloGarganta"
-			nucleo.Size = Vector3.new(6.5, 9.5, 9.5)
-			nucleo.Color = Color3.fromRGB(142, 74, 28)
-			nucleo.Material = Enum.Material.Neon
-			nucleo.Transparency = 0.78
-			local mallaN = Instance.new("SpecialMesh")
-			mallaN.MeshType = Enum.MeshType.Sphere
-			mallaN.Parent = nucleo
-			soldarADiscoSegmento(seg, nucleo, seg.CFrame * CFrame.new(largoSegmento * 0.08, 0, 0))
-
-			local luzBoca = Instance.new("PointLight")
-			luzBoca.Color = Color3.fromRGB(238, 134, 48)
-			luzBoca.Brightness = 2.0
-			luzBoca.Range = 45
-			luzBoca.Parent = nucleo
-
-			-- Fauces en 6 petalos esculpidos (3 lobulos principales + 3 pliegues interiores alternados)
-			local radio = diametro / 2
-			for p = 1, 6 do
-				local esInterior = (p % 2 == 0)
-				local ang = math.rad(90 + (p - 1) * 60)
-				local petalo = Instance.new("Part")
-				petalo.Name = "Petalo_" .. p
-				petalo.Size = Vector3.new(
-					radio * (if esInterior then 0.96 else 1.12),
-					if esInterior then 1.8 else 2.2,
-					radio * (if esInterior then 0.92 else 1.18)
+			for k = 1, 12 do
+				local labio = crearParteAnclada(
+					modelo,
+					"LabioAnillo_" .. k,
+					nil,
+					Vector3.new(11.6, 5.2, 8.2),
+					Color3.fromRGB(122, 92, 66),
+					Enum.Material.Slate,
+					true
 				)
-				petalo.Color = if esInterior then Color3.fromRGB(112, 82, 60) else Color3.fromRGB(134, 102, 76)
-				petalo.Material = Enum.Material.Slate
-				petalo.Anchored = true
-				petalo.CanCollide = false
-				petalo.CanQuery = false
-				petalo.CanTouch = false
-				petalo:SetAttribute("Angulo", ang)
-				petalo:SetAttribute("EsInterior", esInterior)
-				petalo.Parent = modelo
+				table.insert(labioAnillo, labio)
 
-				local mallaP = Instance.new("SpecialMesh")
-				mallaP.MeshType = Enum.MeshType.Sphere
-				mallaP.Parent = petalo
-				table.insert(petalos, petalo)
+				local dInt = crearParteAnclada(
+					modelo,
+					"DienteAnillo_" .. k,
+					nil,
+					Vector3.new(0.42, 4.4, 0.42),
+					Color3.fromRGB(242, 236, 220),
+					Enum.Material.SmoothPlastic,
+					false
+				)
+				table.insert(dientesAnillo, dInt)
 			end
 
-			crearEmisorArena(seg, 11, 58)
+			-- Garganta abisal mate negro carbon al fondo del tunel hueco (cero luz naranja cegadora)
+			gargantaPart = crearParteAnclada(
+				modelo,
+				"GargantaAbisal",
+				nil,
+				Vector3.new(3.2, diametro * 0.72, diametro * 0.72),
+				Color3.fromRGB(10, 6, 5),
+				Enum.Material.Basalt,
+				false
+			)
 
-			-- Rugido grave del gusano: sonido 3D de proximidad (no toca la musica principal)
+			-- 3 petalos monumentales + 24 dientes marfil largos apuntando hacia dentro
+			local radio = diametro / 2
+			for p = 1, 3 do
+				local ang = math.rad(90 + (p - 1) * 120)
+				local petalo = crearParteAnclada(
+					modelo,
+					"Petalo_" .. p,
+					nil,
+					Vector3.new(radio * 1.18, 2.2, radio * 1.30),
+					Color3.fromRGB(130, 98, 72),
+					Enum.Material.Slate,
+					false
+				)
+				petalo:SetAttribute("Angulo", ang)
+				table.insert(petalos, petalo)
+
+				local dientes: { Part } = {}
+				for k = 1, 8 do
+					local largoD = if k > 4 then 5.0 else 3.8
+					local d = crearParteAnclada(
+						modelo,
+						"Diente_" .. p .. "_" .. k,
+						nil,
+						Vector3.new(0.42, largoD, 0.42),
+						Color3.fromRGB(242, 236, 220),
+						Enum.Material.SmoothPlastic,
+						false
+					)
+					table.insert(dientes, d)
+				end
+				dientesPorPetalo[p] = dientes
+			end
+
+			crearEmisorArena(seg, 12, 68, 18, 38)
+
 			local rugido = Instance.new("Sound")
 			rugido.Name = "RugidoShaiHulud"
 			rugido.SoundId = "rbxasset://sounds/impact_explosion_03.mp3"
@@ -327,26 +293,206 @@ local function construirShaiHulud(posInicial: Vector3): (Model, { Part }, Part, 
 			rugido.RollOffMaxDistance = 320
 			rugido.Parent = seg
 			rugido:Play()
-		elseif i == 4 or i == 10 or i == 17 then
-			crearEmisorArena(seg, 7, 26)
+		else
+			if i <= NUM_SEGMENTOS - 2 then
+				anillos[i] = crearParteAnclada(
+					modelo,
+					"Anillo_" .. i,
+					nil,
+					Vector3.new(2.4, diametro * 1.03, diametro * 1.09),
+					Color3.fromRGB(92, 70, 50):Lerp(seg.Color, 0.25),
+					Enum.Material.Slate,
+					false
+				)
+			end
+			if i <= 22 then
+				local listaPlacas: { WedgePart } = {}
+				for idxP = 1, #ANGULOS_PLACAS do
+					local wp = Instance.new("WedgePart")
+					wp.Name = "Placa_" .. i .. "_" .. idxP
+					wp.Size = Vector3.new(diametro * 0.34, 2.2, 6.2)
+					wp.Color = Color3.fromRGB(88, 68, 48):Lerp(seg.Color, 0.30)
+					wp.Material = if idxP % 2 == 0 then Enum.Material.Basalt else Enum.Material.Slate
+					wp.Anchored = true
+					wp.CanCollide = (i >= 2 and i <= 6 and idxP == 3)
+					wp.CanQuery = false
+					wp.CanTouch = false
+					wp.CastShadow = false
+					wp.TopSurface = Enum.SurfaceType.Smooth
+					wp.BottomSurface = Enum.SurfaceType.Smooth
+					wp.Parent = modelo
+					table.insert(listaPlacas, wp)
+				end
+				placasPorSeg[i] = listaPlacas
+			end
+			if i == 4 or i == 9 or i == 15 or i == 21 then
+				crearEmisorArena(seg, 8, 32)
+			end
 		end
 
 		table.insert(segmentos, seg)
 	end
 
-	colocarPetalos(bocaPart, petalos, 0)
-	ponerDientes(petalos)
-	local monticulo = crearMonticulo(modelo, bocaPart.Size.Y)
+	-- Monticulo de arena 3D desplazada y chorro dedicado donde el gusano rompe la superficie
+	local monticulo = crearParteAnclada(modelo, "MonticuloArena", nil, Vector3.new(48, 15, 48), Color3.fromRGB(204, 158, 98), Enum.Material.Sand, false)
+	monticulo.Transparency = 1
+	local ola = crearEmisorArena(monticulo, 5.5, 0, 12, 26)
+	ola.Name = "OlaArena"
+	ola.EmissionDirection = Enum.NormalId.Top
+
+	local chorroEmerger = crearParteAnclada(modelo, "ChorroEmerger", Enum.PartType.Block, Vector3.new(10, 2, 10), Color3.fromRGB(204, 158, 98), Enum.Material.Sand, false)
+	chorroEmerger.Transparency = 1
+	local emEmerger = crearEmisorArena(chorroEmerger, 7.5, 0, 24, 46)
+	emEmerger.Name = "ArenaEmerger"
+	emEmerger.EmissionDirection = Enum.NormalId.Top
+
+	-- 2 Ganchos de Montador 3D y 2 cuerdas tensas visibles solo durante la monta Fremen
+	local ganchos: { Part } = {}
+	local cuerdas: { Part } = {}
+	for i = 1, 2 do
+		local gPart = crearParteAnclada(modelo, "GanchoMonta_" .. i, Enum.PartType.Cylinder, Vector3.new(3.4, 0.34, 0.34), Color3.fromRGB(162, 130, 88), Enum.Material.Metal, false)
+		gPart.Transparency = 1
+		table.insert(ganchos, gPart)
+
+		local cPart = crearParteAnclada(modelo, "CuerdaGancho_" .. i, Enum.PartType.Cylinder, Vector3.new(4, 0.14, 0.14), Color3.fromRGB(168, 134, 88), Enum.Material.Fabric, false)
+		cPart.Transparency = 1
+		table.insert(cuerdas, cPart)
+	end
 
 	modelo.PrimaryPart = bocaPart
-	return modelo, segmentos, bocaPart, petalos, monticulo
+	return {
+		modelo = modelo,
+		segmentos = segmentos,
+		anillos = anillos,
+		placasPorSeg = placasPorSeg,
+		labioAnillo = labioAnillo,
+		dientesAnillo = dientesAnillo,
+		boca = bocaPart,
+		garganta = gargantaPart,
+		petalos = petalos,
+		dientesPorPetalo = dientesPorPetalo,
+		monticulo = monticulo,
+		chorroEmerger = chorroEmerger,
+		ganchos = ganchos,
+		cuerdas = cuerdas,
+	}
+end
+
+local function actualizarSegmentos(estado: any)
+	local hist = estado.historial
+	local segs = estado.segmentos
+
+	for i = 1, #segs do
+		local idx = math.min(#hist, 1 + (i - 1) * 3)
+		local pos = hist[idx] or estado.posicionCabeza
+		local posSiguiente = hist[math.max(1, idx - 3)] or (pos + Vector3.new(0, 0, -1))
+		local dir = posSiguiente - pos
+		if dir.Magnitude < 0.05 then
+			dir = Vector3.new(-math.sin(estado.yaw), 0, -math.cos(estado.yaw))
+		end
+		local cf = CFrame.lookAt(pos, pos + dir) * CFrame.Angles(0, math.rad(90), 0)
+		segs[i].CFrame = cf
+
+		local anillo = estado.anillos[i]
+		if anillo then
+			anillo.CFrame = cf * CFrame.new(1.5, 0, 0)
+		end
+
+		local placas = estado.placasPorSeg[i]
+		if placas then
+			local radio = (segs[i].Size.Y / 2) * 0.90
+			for pIdx, wp in placas do
+				local ang = ANGULOS_PLACAS[pIdx]
+				wp.CFrame = cf * CFrame.Angles(ang, 0, 0) * CFrame.new(1.2, radio, 0) * CFrame.Angles(0, math.rad(-90), 0)
+			end
+		end
+	end
+end
+
+local function actualizarBocaYArena(g: any, paso: number)
+	local objetivo = 0.72
+	if g.modo == "perseguir" then
+		local personaje = g.objetivo and g.objetivo.Character
+		local raiz = personaje and personaje:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if raiz then
+			local d = (raiz.Position - g.posicionCabeza).Magnitude
+			objetivo = math.clamp(1 - (d - 22) / 65, 0.72, 1.0)
+		else
+			objetivo = 0.85
+		end
+	elseif g.modo == "emerge" then
+		objetivo = math.clamp(0.65 + math.sin(math.min((os.clock() - g.inicio) / 3.8, 1) * math.pi) * 0.35, 0.65, 1.0)
+	elseif g.modo == "patrulla" then
+		local cab = g.posicionCabeza
+		local sup = alturaTerrenoReal(cab.X, cab.Z)
+		objetivo = if cab.Y > sup + 2 then 0.80 else 0.42
+	elseif g.modo == "montar" then
+		objetivo = 0.45
+	end
+
+	local dif = objetivo - g.apertura
+	g.apertura += math.clamp(dif, -2.0 * paso, 2.0 * paso)
+	colocarBocaYPetalos(g)
+
+	local cab = g.posicionCabeza
+	local superficie = alturaTerrenoReal(cab.X, cab.Z)
+	local bajoArena = cab.Y < superficie + 4 and g.modo ~= "montar"
+	local rompiendoSuperficie = math.abs(cab.Y - superficie) <= 18
+	local frente = Vector3.new(-math.sin(g.yaw), 0, -math.cos(g.yaw))
+
+	local m = g.monticulo
+	local posM = Vector3.new(cab.X, superficie - m.Size.Y * 0.28, cab.Z) + frente * 8
+	m.CFrame = CFrame.lookAt(posM, posM + frente)
+	m.Transparency = if bajoArena then 0 else 1
+	local ola = m:FindFirstChild("OlaArena") :: ParticleEmitter?
+	if ola then
+		ola.Rate = if bajoArena then 36 elseif cab.Y < superficie + 12 then 16 else 0
+	end
+
+	local chorro = g.chorroEmerger
+	chorro.CFrame = CFrame.new(cab.X, superficie + 1.2, cab.Z)
+	local emEmerger = chorro:FindFirstChild("ArenaEmerger") :: ParticleEmitter?
+	if emEmerger then
+		emEmerger.Rate = if rompiendoSuperficie then 95 else 0
+	end
+end
+
+local function actualizarGanchosYCuerdas(g: any, personaje: Model?, segLomo: Part?, activo: boolean)
+	for i = 1, 2 do
+		g.ganchos[i].Transparency = if activo then 0 else 1
+		g.cuerdas[i].Transparency = if activo then 0 else 1
+	end
+	if not (activo and personaje and segLomo) then
+		return
+	end
+
+	local manoI = (personaje:FindFirstChild("LeftHand", true) or personaje:FindFirstChild("Left Arm", true)) :: BasePart?
+	local manoD = (personaje:FindFirstChild("RightHand", true) or personaje:FindFirstChild("Right Arm", true)) :: BasePart?
+	local manos = { manoI, manoD }
+	local radio = segLomo.Size.Y * 0.46
+
+	for i, lado in { -1, 1 } do
+		local hookPos = (segLomo.CFrame * CFrame.new(1.8, radio, lado * 3.0)).Position
+		g.ganchos[i].CFrame = CFrame.lookAt(hookPos, segLomo.Position) * CFrame.Angles(0, math.rad(90), 0)
+
+		local mano = manos[i]
+		local posMano = if mano then mano.Position else hookPos + Vector3.new(0, 3.2, 0)
+		local largo = math.max(0.2, (posMano - hookPos).Magnitude)
+		g.cuerdas[i].Size = Vector3.new(largo, 0.14, 0.14)
+		g.cuerdas[i].CFrame = CFrame.lookAt((hookPos + posMano) / 2, posMano) * CFrame.Angles(0, math.rad(90), 0)
+	end
 end
 
 local function limpiarGusano()
 	if gusanoActual then
 		local jinete = gusanoActual.jinete
-		if jinete and estadoVueloRemote then
-			estadoVueloRemote:FireClient(jinete, { activo = false, modo = "ninguno" })
+		if jinete then
+			if jinete.Character then
+				jinete.Character:SetAttribute("MontandoGusano", false)
+			end
+			if estadoVueloRemote then
+				estadoVueloRemote:FireClient(jinete, { activo = false, modo = "ninguno" })
+			end
 		end
 		if gusanoActual.modelo and gusanoActual.modelo.Parent then
 			gusanoActual.modelo:Destroy()
@@ -356,75 +502,31 @@ local function limpiarGusano()
 	limpiarTodosLosGusanosEnWorkspace()
 end
 
-local function actualizarSegmentos(estado: any)
-	local hist = estado.historial
-	local segs = estado.segmentos
-	for i = 1, #segs do
-		local idx = math.min(#hist, 1 + (i - 1) * 3)
-		local pos = hist[idx] or estado.posicionCabeza
-		local posSiguiente = hist[math.max(1, idx - 3)] or (pos + Vector3.new(0, 0, -1))
-		local dir = posSiguiente - pos
-		if dir.Magnitude < 0.05 then
-			dir = Vector3.new(-math.sin(estado.yaw), 0, -math.cos(estado.yaw))
-		end
-		-- lookAt apunta -Z hacia adelante; rotamos +90 en Y para que el eje +X mire hacia adelante
-		local cf = CFrame.lookAt(pos, pos + dir) * CFrame.Angles(0, math.rad(90), 0)
-		segs[i].CFrame = cf
-	end
-end
-
--- Abre o cierra la boca segun lo que hace el gusano y mueve la loma de arena que empuja delante.
-local function actualizarBocaYArena(g: any, paso: number)
-	local objetivo = 0.14
-	if g.modo == "perseguir" then
-		local personaje = g.objetivo and g.objetivo.Character
-		local raiz = personaje and personaje:FindFirstChild("HumanoidRootPart") :: BasePart?
-		if raiz then
-			local d = (raiz.Position - g.posicionCabeza).Magnitude
-			objetivo = math.clamp(1 - (d - 25) / 60, 0.14, 1)
-		end
-	elseif g.modo == "emerge" then
-		objetivo = math.clamp(math.sin(math.min((os.clock() - g.inicio) / 3.8, 1) * math.pi) * 1.4, 0, 1)
-	elseif g.modo == "patrulla" then
-		local cab = g.posicionCabeza
-		local sup = alturaArenaAprox(cab.X, cab.Z)
-		objetivo = if cab.Y > sup + 3 then 0.58 else 0.15
-	end
-	local dif = objetivo - g.apertura
-	g.apertura += math.clamp(dif, -1.6 * paso, 1.6 * paso)
-	colocarPetalos(g.boca, g.petalos, g.apertura)
-
-	-- Loma de arena 3D cuando la cabeza surca cerca o bajo la superficie
-	local m = g.monticulo
-	local cab = g.posicionCabeza
-	local superficie = alturaArenaAprox(cab.X, cab.Z)
-	local bajoArena = cab.Y < superficie + 4 and g.modo ~= "montar"
-	local frente = Vector3.new(-math.sin(g.yaw), 0, -math.cos(g.yaw))
-	local pos = Vector3.new(cab.X, superficie - m.Size.Y * 0.28, cab.Z) + frente * 8
-	m.CFrame = CFrame.lookAt(pos, pos + frente)
-	m.Transparency = if bajoArena then 0 else 1
-	local ola = m:FindFirstChild("OlaArena") :: ParticleEmitter?
-	if ola then
-		ola.Rate = if bajoArena then 30 elseif cab.Y < superficie + 12 then 14 else 0
-	end
-end
-
 local function crearEstadoGusano(posInicio: Vector3, yaw: number, modo: string, objetivo: Player?, jinete: Player?)
 	limpiarGusano()
-	local modelo, segmentos, boca, petalos, monticulo = construirShaiHulud(posInicio)
+	local base = construirShaiHulud(posInicio)
 	local dirAtras = Vector3.new(math.sin(yaw), 0, math.cos(yaw))
 	local historial: { Vector3 } = {}
-	for k = 1, NUM_SEGMENTOS * 3 + 10 do
-		table.insert(historial, posInicio + dirAtras * (k * (ESPACIADO / 3)) - Vector3.new(0, k * 0.42, 0))
+	for k = 1, NUM_SEGMENTOS * 3 + 12 do
+		table.insert(historial, posInicio + dirAtras * (k * (ESPACIADO / 3)) - Vector3.new(0, k * 0.40, 0))
 	end
 
 	gusanoActual = {
-		modelo = modelo,
-		segmentos = segmentos,
-		boca = boca,
-		petalos = petalos,
-		monticulo = monticulo,
-		apertura = 0,
+		modelo = base.modelo,
+		segmentos = base.segmentos,
+		anillos = base.anillos,
+		placasPorSeg = base.placasPorSeg,
+		labioAnillo = base.labioAnillo,
+		dientesAnillo = base.dientesAnillo,
+		boca = base.boca,
+		garganta = base.garganta,
+		petalos = base.petalos,
+		dientesPorPetalo = base.dientesPorPetalo,
+		monticulo = base.monticulo,
+		chorroEmerger = base.chorroEmerger,
+		ganchos = base.ganchos,
+		cuerdas = base.cuerdas,
+		apertura = if modo == "perseguir" or modo == "emerge" then 0.85 else 0.55,
 		modo = modo,
 		objetivo = objetivo,
 		jinete = jinete,
@@ -439,7 +541,6 @@ local function crearEstadoGusano(posInicio: Vector3, yaw: number, modo: string, 
 	actualizarBocaYArena(gusanoActual, 0)
 end
 
--- Inicia una persecucion letal real de Shai-Hulud contra un jugador que corre en arena abierta.
 function GusanoServidor.perseguirJugador(jugador: Player)
 	if gusanoActual then
 		if gusanoActual.modo == "perseguir" and gusanoActual.objetivo == jugador then
@@ -465,7 +566,7 @@ function GusanoServidor.perseguirJugador(jugador: Player)
 	end
 
 	local posInicio = raiz.Position + planoDetras * 88
-	posInicio = Vector3.new(posInicio.X, alturaArenaAprox(posInicio.X, posInicio.Z) - 18, posInicio.Z)
+	posInicio = Vector3.new(posInicio.X, alturaTerrenoReal(posInicio.X, posInicio.Z) - 18, posInicio.Z)
 	local dirHaciaJugador = (raiz.Position - posInicio)
 	local yaw = math.atan2(-dirHaciaJugador.X, -dirHaciaJugador.Z)
 
@@ -480,11 +581,10 @@ function GusanoServidor.perseguirJugador(jugador: Player)
 	end
 end
 
--- Invoca a Shai-Hulud mediante un Martilleador: los Fremen pueden montarlo y dirigirlo; los demas corren peligro.
 function GusanoServidor.invocarConMartilleador(jugador: Player, posicion: Vector3, esFremen: boolean)
 	local personaje = jugador.Character
 	local raiz = personaje and personaje:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if not raiz then
+	if not (personaje and raiz) then
 		return
 	end
 
@@ -497,16 +597,18 @@ function GusanoServidor.invocarConMartilleador(jugador: Player, posicion: Vector
 	end
 
 	local posInicio = posicion + dirPlano * 36
-	posInicio = Vector3.new(posInicio.X, alturaArenaAprox(posInicio.X, posInicio.Z) - 12, posInicio.Z)
+	posInicio = Vector3.new(posInicio.X, alturaTerrenoReal(posInicio.X, posInicio.Z) - 12, posInicio.Z)
 	local yaw = math.atan2(-dirPlano.X, -dirPlano.Z)
 
 	if esFremen then
+		personaje:SetAttribute("MontandoGusano", true)
+		personaje:SetAttribute("GiroGusano", 0)
 		crearEstadoGusano(posInicio, yaw, "montar", nil, jugador)
 		if notificacionRemote then
 			notificacionRemote:FireClient(jugador, {
 				tipo = "gusano",
 				titulo = "Shai-Hulud acude al Martilleador",
-				texto = "Clavas los Ganchos de Montador en los anillos del gusano. Dirige con A / D y pulsa Espacio para saltar.",
+				texto = "Clavas los Ganchos de Montador en las placas del gusano. Dirige con A / D y pulsa Espacio para saltar.",
 			})
 		end
 		if estadoVueloRemote then
@@ -547,7 +649,11 @@ function GusanoServidor.start(remotes: Folder, detectarArenaAbierta: (Vector3) -
 			return
 		end
 		if type(datos.giro) == "number" then
-			gusanoActual.giroInput = math.clamp(datos.giro, -1, 1)
+			local gVal = math.clamp(datos.giro, -1, 1)
+			gusanoActual.giroInput = gVal
+			if jugador.Character then
+				jugador.Character:SetAttribute("GiroGusano", gVal)
+			end
 		end
 		if datos.desmontar == true then
 			gusanoActual.desmontarSolicitado = true
@@ -560,7 +666,6 @@ function GusanoServidor.start(remotes: Folder, detectarArenaAbierta: (Vector3) -
 		end
 	end)
 
-	-- Bucle de simulacion del gusano colosal (30-60 Hz fluido)
 	RunService.Heartbeat:Connect(function(dt)
 		local g = gusanoActual
 		if not g then
@@ -571,6 +676,7 @@ function GusanoServidor.start(remotes: Folder, detectarArenaAbierta: (Vector3) -
 		local transcurrido = os.clock() - g.inicio
 
 		if g.modo == "perseguir" then
+			actualizarGanchosYCuerdas(g, nil, nil, false)
 			local jugador = g.objetivo
 			local personaje = jugador and jugador.Character
 			local raiz = personaje and personaje:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -608,7 +714,7 @@ function GusanoServidor.start(remotes: Folder, detectarArenaAbierta: (Vector3) -
 			local avance = Vector3.new(-math.sin(g.yaw), 0, -math.cos(g.yaw)) * (vel * paso)
 			local nuevaX = math.clamp(g.posicionCabeza.X + avance.X, -730, 730)
 			local nuevaZ = math.clamp(g.posicionCabeza.Z + avance.Z, -730, 730)
-			local superficieY = alturaArenaAprox(nuevaX, nuevaZ)
+			local superficieY = alturaTerrenoReal(nuevaX, nuevaZ)
 			local ondulacion = math.sin(transcurrido * 2.8) * 4.5 + 8.5
 			local emergeFactor = math.clamp(transcurrido / 1.4, 0, 1)
 			local nuevaY = superficieY + ondulacion * emergeFactor - (1 - emergeFactor) * 16
@@ -635,6 +741,11 @@ function GusanoServidor.start(remotes: Folder, detectarArenaAbierta: (Vector3) -
 			local hum = personaje and personaje:FindFirstChildOfClass("Humanoid")
 
 			if not (jinete and raiz and hum and hum.Health > 0) or g.desmontarSolicitado or transcurrido > 36 then
+				actualizarGanchosYCuerdas(g, nil, nil, false)
+				if personaje then
+					personaje:SetAttribute("MontandoGusano", false)
+					personaje:SetAttribute("GiroGusano", 0)
+				end
 				if jinete and estadoVueloRemote then
 					estadoVueloRemote:FireClient(jinete, { activo = false, modo = "ninguno" })
 				end
@@ -659,23 +770,26 @@ function GusanoServidor.start(remotes: Folder, detectarArenaAbierta: (Vector3) -
 			local avance = Vector3.new(-math.sin(g.yaw), 0, -math.cos(g.yaw)) * (vel * paso)
 			local nuevaX = math.clamp(g.posicionCabeza.X + avance.X, -710, 710)
 			local nuevaZ = math.clamp(g.posicionCabeza.Z + avance.Z, -710, 710)
-			local superficieY = alturaArenaAprox(nuevaX, nuevaZ)
+			local superficieY = alturaTerrenoReal(nuevaX, nuevaZ)
 			local ondulacion = math.sin(transcurrido * 2.2) * 3.0 + 9.5
 			g.posicionCabeza = Vector3.new(nuevaX, superficieY + ondulacion, nuevaZ)
 
 			local segLomo = g.segmentos[3]
 			if segLomo then
+				personaje:SetAttribute("MontandoGusano", true)
 				local dirFrente = Vector3.new(-math.sin(g.yaw), 0, -math.cos(g.yaw))
-				local posLomo = segLomo.Position + Vector3.new(0, 15.8, 0)
+				local posLomo = segLomo.Position + Vector3.new(0, segLomo.Size.Y * 0.5 + 3.0, 0)
 				personaje:PivotTo(CFrame.lookAt(posLomo, posLomo + dirFrente))
 				raiz.AssemblyLinearVelocity = Vector3.zero
+				actualizarGanchosYCuerdas(g, personaje, segLomo, true)
 			end
 		elseif g.modo == "emerge" then
+			actualizarGanchosYCuerdas(g, nil, nil, false)
 			local vel = 24
 			local avance = Vector3.new(-math.sin(g.yaw), 0, -math.cos(g.yaw)) * (vel * paso)
 			local nuevaX = math.clamp(g.posicionCabeza.X + avance.X, -720, 720)
 			local nuevaZ = math.clamp(g.posicionCabeza.Z + avance.Z, -720, 720)
-			local arcoY = alturaArenaAprox(nuevaX, nuevaZ) + math.sin(math.min(transcurrido / 3.8, 1) * math.pi) * 24 - 4
+			local arcoY = alturaTerrenoReal(nuevaX, nuevaZ) + math.sin(math.min(transcurrido / 3.8, 1) * math.pi) * 24 - 4
 			g.posicionCabeza = Vector3.new(nuevaX, arcoY, nuevaZ)
 
 			if transcurrido >= 3.8 then
@@ -699,6 +813,7 @@ function GusanoServidor.start(remotes: Folder, detectarArenaAbierta: (Vector3) -
 				end
 			end
 		elseif g.modo == "patrulla" then
+			actualizarGanchosYCuerdas(g, nil, nil, false)
 			local centroPatrulla = Vector3.new(390, 0, 170)
 			local radioX, radioZ = 185, 225
 			local angulo = transcurrido * 0.14
@@ -707,18 +822,19 @@ function GusanoServidor.start(remotes: Folder, detectarArenaAbierta: (Vector3) -
 			local dx = -math.sin(angulo) * radioX
 			local dz = math.cos(angulo) * radioZ
 			g.yaw = math.atan2(-dx, -dz)
-			local superficieY = alturaArenaAprox(nuevaX, nuevaZ)
+			local superficieY = alturaTerrenoReal(nuevaX, nuevaZ)
 			local ondaEmerger = math.sin(transcurrido * 0.28)
 			local yRel = if ondaEmerger > 0.15 then (ondaEmerger * 22) else (-6 + ondaEmerger * 6)
 			g.posicionCabeza = Vector3.new(nuevaX, superficieY + yRel, nuevaZ)
 		elseif g.modo == "sumergir" then
+			actualizarGanchosYCuerdas(g, nil, nil, false)
 			local avance = Vector3.new(-math.sin(g.yaw), -0.9, -math.cos(g.yaw)) * (36 * paso)
 			g.posicionCabeza += avance
 			if transcurrido > 3.6 then
 				limpiarGusano()
 				task.delay(8, function()
 					if not gusanoActual then
-						local posP = Vector3.new(575, alturaArenaAprox(575, 170) - 6, 170)
+						local posP = Vector3.new(575, alturaTerrenoReal(575, 170) - 6, 170)
 						crearEstadoGusano(posP, 0, "patrulla", nil, nil)
 					end
 				end)
@@ -739,10 +855,9 @@ function GusanoServidor.start(remotes: Folder, detectarArenaAbierta: (Vector3) -
 		actualizarBocaYArena(g, paso)
 	end)
 
-	-- Inicia la patrulla viva del unico Shai-Hulud en el Mar de Dunas a los 5 s de arrancar
 	task.delay(5, function()
 		if not gusanoActual then
-			local posP = Vector3.new(575, alturaArenaAprox(575, 170) - 6, 170)
+			local posP = Vector3.new(575, alturaTerrenoReal(575, 170) - 6, 170)
 			crearEstadoGusano(posP, 0, "patrulla", nil, nil)
 		end
 	end)

@@ -3,7 +3,7 @@ local Config = {}
 
 Config.Titulo = "Dune Experience VR"
 Config.Lugares = { "Arrakeen", "SietchTabr", "Canyones", "MarDeDunas", "CamposEspecia", "InstalacionesHarkonnen", "Refugios", "ZonaAterrizaje" }
-Config.MaxNPC = 29
+Config.MaxNPC = 38
 Config.Estilo = "Desierto cinematografico realista de Arrakis, personajes humanos y mundo abierto"
 Config.Plataformas = { "MetaQuest2", "MetaQuest3", "MetaQuest3S", "PC", "Movil" }
 

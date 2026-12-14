@@ -118,20 +118,7 @@ function VestuarioServidor.aplicarTraje(jugador: Player)
 			and not parte:GetAttribute("PiezaTrajeDune")
 			and not parte:FindFirstAncestorWhichIsA("Accessory")
 		then
-			local n = parte.Name
-			local esTorsoOBrazo = n:find("Torso") ~= nil or n:find("Arm") ~= nil
-			local esPiernaOPie = n:find("Leg") ~= nil or n:find("Foot") ~= nil
-			if esTorsoOBrazo or esPiernaOPie then
-				parte.Color = if esTorsoOBrazo then traje.torso else traje.piernas
-				parte.Material = Enum.Material.Fabric
-				if parte:IsA("MeshPart") then
-					parte.TextureID = ""
-				end
-				local sa = parte:FindFirstChildOfClass("SurfaceAppearance")
-				if sa then
-					sa:Destroy()
-				end
-			end
+			TrajeDune.pintarExtremidad(parte, estado.faccion, traje.torso, traje.piernas)
 		end
 	end
 

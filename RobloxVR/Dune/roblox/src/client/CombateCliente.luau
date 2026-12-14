@@ -303,13 +303,43 @@ local function actualizarAnimacionRig(dt: number)
 	local rShoulder = personaje:FindFirstChild("RightShoulder", true) :: Motor6D?
 	local rElbow = personaje:FindFirstChild("RightElbow", true) :: Motor6D?
 	local lShoulder = personaje:FindFirstChild("LeftShoulder", true) :: Motor6D?
+	local lElbow = personaje:FindFirstChild("LeftElbow", true) :: Motor6D?
 	local waist = personaje:FindFirstChild("Waist", true) :: Motor6D?
+	local lHip = personaje:FindFirstChild("LeftHip", true) :: Motor6D?
+	local rHip = personaje:FindFirstChild("RightHip", true) :: Motor6D?
+	local lKnee = personaje:FindFirstChild("LeftKnee", true) :: Motor6D?
+	local rKnee = personaje:FindFirstChild("RightKnee", true) :: Motor6D?
 
-	local motores = { rShoulder, rElbow, lShoulder, waist }
+	local motores = { rShoulder, rElbow, lShoulder, lElbow, waist, lHip, rHip, lKnee, rKnee }
 	for _, m in motores do
 		if m and not basesMotor[m] then
 			basesMotor[m] = m.C0
 		end
+	end
+
+	local montandoGusano = personaje:GetAttribute("MontandoGusano") == true
+	if montandoGusano then
+		local giro = tonumber(personaje:GetAttribute("GiroGusano")) or 0
+		local incl = math.rad(-giro * 18)
+		local suavMonta = math.clamp(dt * 12, 0, 1)
+		local posesMonta = {
+			{ m = waist, off = CFrame.Angles(math.rad(-26), math.rad(14), incl) },
+			{ m = rShoulder, off = CFrame.Angles(math.rad(66), math.rad(-10), math.rad(-14)) },
+			{ m = lShoulder, off = CFrame.Angles(math.rad(66), math.rad(10), math.rad(14)) },
+			{ m = rElbow, off = CFrame.Angles(math.rad(38), 0, 0) },
+			{ m = lElbow, off = CFrame.Angles(math.rad(38), 0, 0) },
+			{ m = lHip, off = CFrame.Angles(math.rad(36), 0, 0) },
+			{ m = rHip, off = CFrame.Angles(math.rad(18), 0, 0) },
+			{ m = lKnee, off = CFrame.Angles(math.rad(-42), 0, 0) },
+			{ m = rKnee, off = CFrame.Angles(math.rad(-26), 0, 0) },
+		}
+		for _, par in posesMonta do
+			local m = par.m
+			if m and basesMotor[m] then
+				m.C0 = m.C0:Lerp(basesMotor[m] * par.off, suavMonta)
+			end
+		end
+		return
 	end
 
 	local ahora = os.clock()
@@ -328,7 +358,12 @@ local function actualizarAnimacionRig(dt: number)
 		{ m = rShoulder, off = offRS },
 		{ m = rElbow, off = offRE },
 		{ m = lShoulder, off = offLS },
+		{ m = lElbow, off = CFrame.new() },
 		{ m = waist, off = offW },
+		{ m = lHip, off = CFrame.new() },
+		{ m = rHip, off = CFrame.new() },
+		{ m = lKnee, off = CFrame.new() },
+		{ m = rKnee, off = CFrame.new() },
 	}
 	for _, par in pares do
 		local m = par.m
