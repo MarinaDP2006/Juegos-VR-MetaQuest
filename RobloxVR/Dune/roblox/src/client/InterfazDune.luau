@@ -7,6 +7,7 @@ local Config = require(Shared:WaitForChild("Config"))
 local PreciosRobux = require(Shared:WaitForChild("PreciosRobux"))
 local Remotes = Shared:WaitForChild("Remotes")
 local Vistas3D = require(script.Parent:WaitForChild("Vistas3D"))
+local TemblorGusano = require(script.Parent:WaitForChild("TemblorGusano"))
 
 local InterfazDune = {}
 
@@ -1327,6 +1328,9 @@ function InterfazDune.start(manos: any, opciones: { esRobloxVR: boolean, alCambi
 	end
 	vigilarCamara()
 	workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(vigilarCamara)
+
+	-- Temblor del suelo al acercarse el gusano (camara en PC, solo mandos en VR)
+	TemblorGusano.start(manos)
 
 	pedirEstadoRemote:FireServer()
 end
