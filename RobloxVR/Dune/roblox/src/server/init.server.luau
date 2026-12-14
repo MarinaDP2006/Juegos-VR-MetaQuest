@@ -1,8 +1,10 @@
 -- Arranque del servidor de Dune Experience VR: mundo abierto 1600x1600, naves pilotables, Shai-Hulud letal/montable, personajes humanos, vestuario y campana.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Dune")
+local Config = require(Shared:WaitForChild("Config"))
 
 -- Crear todos los RemoteEvents en un unico punto antes de iniciar los modulos.
 local remotes = Instance.new("Folder")
@@ -33,6 +35,7 @@ end
 remotes.Parent = Shared
 
 local ArrakisWorld = require(script:WaitForChild("ArrakisWorld"))
+local SalaPruebas = require(script:WaitForChild("SalaPruebas"))
 local AgarreServidor = require(script:WaitForChild("AgarreServidor"))
 local GuardadoServidor = require(script:WaitForChild("GuardadoServidor"))
 local CampanaServidor = require(script:WaitForChild("CampanaServidor"))
@@ -42,8 +45,12 @@ local DesiertoServidor = require(script:WaitForChild("DesiertoServidor"))
 local GusanoServidor = require(script:WaitForChild("GusanoServidor"))
 local NavesServidor = require(script:WaitForChild("NavesServidor"))
 local VestuarioServidor = require(script:WaitForChild("VestuarioServidor"))
+local TormentaServidor = require(script:WaitForChild("TormentaServidor"))
 
 ArrakisWorld.build()
+if Config.SalaPruebas.Activa and (not Config.SalaPruebas.SoloEnStudio or RunService:IsStudio()) then
+	SalaPruebas.build(Config.SalaPruebas.Centro)
+end
 GuardadoServidor.start(remotes, ArrakisWorld)
 CampanaServidor.start(remotes, GuardadoServidor)
 TiendaServidor.start(remotes, GuardadoServidor)
@@ -51,6 +58,7 @@ VestuarioServidor.start(remotes, GuardadoServidor)
 GuardadoServidor.setAlCambiarFaccion(VestuarioServidor.aplicarTraje)
 GusanoServidor.start(remotes, DesiertoServidor.esArenaAbierta)
 NavesServidor.start(remotes)
+TormentaServidor.start(remotes)
 DesiertoServidor.start(remotes, ArrakisWorld, CampanaServidor, GuardadoServidor, GusanoServidor)
 AgarreServidor.start(remotes, function(jugador, objeto)
 	CampanaServidor.registrarAgarre(jugador, objeto)

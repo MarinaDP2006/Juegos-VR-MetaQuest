@@ -5,6 +5,7 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Dune")
 local Config = require(Shared:WaitForChild("Config"))
+local TrajeDune = require(script.Parent:WaitForChild("TrajeDune"))
 
 local NPCServidor = {}
 
@@ -190,7 +191,7 @@ end
 
 -- Coloca un arma personal visible en la mano derecha del personaje (Espada PBR, Crysknife PBR, Pistola Maula o Ganchos).
 local function equiparArmaVisual(modelo: Model, tipoArma: string)
-	local mano = (modelo:FindFirstChild("RightHand") or modelo:FindFirstChild("Right Arm") or modelo:FindFirstChild("UpperTorso")) :: BasePart?
+	local mano = (modelo:FindFirstChild("RightHand", true) or modelo:FindFirstChild("Right Arm", true) or modelo:FindFirstChild("UpperTorso", true)) :: BasePart?
 	if not mano then
 		return
 	end
@@ -241,30 +242,18 @@ end
 -- Agrega detalles de Dune al avatar humano (capa de faccion, insignia y Ojos de Ibad si es Fremen).
 -- Medidas segun el tamano real del torso y la cabeza, igual que en VestuarioServidor, para que nada flote ni se hunda.
 local function vestirDetallesDune(modelo: Model, def: DefinicionNPC)
-	local torso = (modelo:FindFirstChild("UpperTorso") or modelo:FindFirstChild("Torso")) :: BasePart?
+	local torso = (modelo:FindFirstChild("UpperTorso", true) or modelo:FindFirstChild("Torso", true)) :: BasePart?
+	local cabeza = modelo:FindFirstChild("Head", true) :: BasePart?
 	if torso then
-		local escala = torso.Size.X / 2
-		local zEspalda = torso.Size.Z / 2
-
-		local capa = Instance.new("Part")
-		capa.Name = "CapaDune"
-		capa.Size = Vector3.new(1.55 * escala, 2.2 * escala, 0.06)
-		capa.Color = def.colorCapa
-		capa.Material = Enum.Material.Fabric
-		capa.CastShadow = true
-		capa.CFrame = torso.CFrame * CFrame.new(0, -0.55 * escala, zEspalda + 0.08) * CFrame.Angles(math.rad(5), 0, 0)
-		soldarANPC(capa, torso, modelo)
-
-		local insignia = Instance.new("Part")
-		insignia.Name = "InsigniaFaccion"
-		insignia.Size = Vector3.new(0.36, 0.36, 0.08) * escala
-		insignia.Color = def.colorAcento
-		insignia.Material = Enum.Material.Metal
-		insignia.CFrame = torso.CFrame * CFrame.new(0.28 * escala, 0.25 * escala, -(zEspalda + 0.05))
-		soldarANPC(insignia, torso, modelo)
+		-- Mismo traje redondeado que el jugador (destiltraje o armadura). Sin capucha para que se reconozca su cara y pelo.
+		TrajeDune.vestir(modelo, torso, cabeza, def.faccion, {
+			torso = def.colorTorso,
+			piernas = def.colorPiernas,
+			capa = def.colorCapa,
+			acento = def.colorAcento,
+		}, false)
 	end
 
-	local cabeza = modelo:FindFirstChild("Head") :: BasePart?
 	if cabeza and def.ojosIbad then
 		local azul = Color3.fromRGB(64, 184, 255)
 		local escalaCara = cabeza.Size.X / 1.2
@@ -322,10 +311,11 @@ local function clonarAvatarHumanoReal(def: DefinicionNPC, baseCF: CFrame): (Mode
 	local tenible = PLANTILLAS_TENIBLES[def.plantilla] == true
 	for _, desc in clon:GetDescendants() do
 		local enAccesorio = desc:FindFirstAncestorWhichIsA("Accessory") ~= nil
-		if desc:IsA("LuaSourceContainer") then
+		if desc:IsA("LuaSourceContainer") or desc:IsA("Light") then
+			-- Quita scripts y luces residuales (ej. las 2 PointLight de SoldadoRthro, mas ligero para Quest 3)
 			desc:Destroy()
-		elseif desc:IsA("SurfaceAppearance") and tenible and not enAccesorio and not (desc.Parent and desc.Parent.Name == "Head") then
-			-- Fuera la textura de ropa del cuerpo; se conservan las del pelo y la cara
+		elseif desc:IsA("SurfaceAppearance") and tenible and not enAccesorio and (def.plantilla == "PersonajeHombreRthro" or not (desc.Parent and desc.Parent.Name == "Head")) then
+			-- Quita texturas de ropa del cuerpo y la textura privada del Head de PersonajeHombreRthro para 0 errores en Output
 			desc:Destroy()
 		elseif (desc:IsA("Shirt") or desc:IsA("Pants") or desc:IsA("ShirtGraphic")) and tenible then
 			desc:Destroy()
@@ -357,8 +347,8 @@ local function clonarAvatarHumanoReal(def: DefinicionNPC, baseCF: CFrame): (Mode
 		end
 	end
 	if PLANTILLAS_PELO_OSCURO[def.plantilla] then
-		-- Tine solo el pelo (no sombreros ni gafas) a tono oscuro fiel a Paul Atreides y Stilgar
-		for _, acc in clon:GetChildren() do
+		-- Tine solo el pelo (recursivo porque los modelos Rthro vienen dentro de un sub-Model)
+		for _, acc in clon:GetDescendants() do
 			if acc:IsA("Accessory") and esPelo(acc) then
 				local h = acc:FindFirstChild("Handle")
 				if h and h:IsA("BasePart") then

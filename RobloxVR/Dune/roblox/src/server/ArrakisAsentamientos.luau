@@ -6,6 +6,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Shared = ReplicatedStorage:WaitForChild("Dune")
 local Config = require(Shared:WaitForChild("Config"))
 local ArrakisNaves = require(script.Parent:WaitForChild("ArrakisNaves"))
+local TerrenoRocas = require(script.Parent:WaitForChild("TerrenoRocas"))
 
 local ArrakisAsentamientos = {}
 
@@ -450,26 +451,28 @@ function ArrakisAsentamientos.construirSietch(carpeta: Instance, centro: Vector3
 	grupo.Name = "SietchTabr"
 	grupo.Parent = carpeta
 
-	-- Macizo de ARENISCA (nunca Rock, para evitar musgo verde!)
-	Terrain:FillBall(centro + Vector3.new(0, 16, 0), 44, Enum.Material.Sandstone)
-	Terrain:FillBall(centro + Vector3.new(-18, 12, 14), 28, Enum.Material.Sandstone)
-	Terrain:FillBall(centro + Vector3.new(18, 12, 12), 28, Enum.Material.Sandstone)
+	-- Macizo de roca con estratos y acantilados (terreno de verdad, con ruido; nada de bolas lisas)
+	TerrenoRocas.macizo(centro + Vector3.new(0, -2, 0), 46, 42, 42, "meseta", 21)
+	TerrenoRocas.macizo(centro + Vector3.new(-26, -2, 18), 30, 24, 30, "domo", 22, 25)
+	TerrenoRocas.macizo(centro + Vector3.new(26, -2, 16), 28, 24, 28, "domo", 23, -20)
 
-	for z = -50, -12, 6 do
-		Terrain:FillBall(centro + Vector3.new(0, 8, z), 9.8, Enum.Material.Air)
-	end
-	for _, c in {
+	-- Cueva tallada en la roca: pasillo de entrada irregular y salas
+	TerrenoRocas.tallarTunel(centro + Vector3.new(0, 8, -54), centro + Vector3.new(0, 8, -12), 9.8, 24)
+	for i, c in {
 		{ 0, 10, -2, 16 },
 		{ -11, 9, 4, 15 },
 		{ 11, 9, 4, 15 },
 		{ 0, 10, 13, 16 },
 		{ 12, 8, -2, 11 },
 	} do
-		Terrain:FillBall(centro + Vector3.new(c[1], c[2], c[3]), c[4], Enum.Material.Air)
+		TerrenoRocas.tallarSala(centro + Vector3.new(c[1], c[2], c[3]), c[4], 30 + i)
 	end
 
-	nuevaForma("SueloPasilloSietch", Vector3.new(16, 0.6, 38), centro + Vector3.new(0, 0.3, -27), PIEDRA_OSCURA, Enum.Material.Slate, Enum.PartType.Block, grupo)
-	nuevaForma("SueloSalaComun", Vector3.new(40, 0.6, 34), centro + Vector3.new(0, 0.3, 6), PIEDRA_OSCURA, Enum.Material.Slate, Enum.PartType.Block, grupo)
+	-- Suelo de la cueva bajo losas limpias para que los voxels de terreno nunca entierren los pies de Stilgar ni la mesa
+	TerrenoRocas.suelo(centro + Vector3.new(0, 0, -29), 16, 44, centro.Y - 1.2, Enum.Material.Slate)
+	TerrenoRocas.suelo(centro + Vector3.new(0, 0, 6), 40, 34, centro.Y - 1.2, Enum.Material.Slate)
+	nuevaForma("SueloPasilloSietch", Vector3.new(15, 0.8, 42), centro + Vector3.new(0, 0.2, -26), PIEDRA_SOMBRA, Enum.Material.Slate, Enum.PartType.Block, grupo)
+	nuevaForma("SueloSalaSietch", Vector3.new(36, 0.8, 32), centro + Vector3.new(0, 0.2, 6), PIEDRA_SOMBRA, Enum.Material.Slate, Enum.PartType.Block, grupo)
 
 	-- Portico brutalista excavado en la roca
 	nuevaCuna("PilonSietchIzq", Vector3.new(4, 14, 6), CFrame.new(centro + Vector3.new(-9, 7, -40)) * CFrame.Angles(0, math.rad(180), 0), HORMIGON_ARENA, Enum.Material.Limestone, grupo)
@@ -516,17 +519,20 @@ function ArrakisAsentamientos.construirCanones(carpeta: Instance, centro: Vector
 	grupo.Name = "Canyones"
 	grupo.Parent = carpeta
 
-	for i = -3, 3 do
-		local radioNorte = 22 + (math.abs(i) % 3) * 2
-		local radioSur = 21 + ((math.abs(i) + 1) % 3) * 2
-		Terrain:FillBall(centro + Vector3.new(i * 20, radioNorte * 0.55, -28), radioNorte, Enum.Material.Sandstone)
-		Terrain:FillBall(centro + Vector3.new(i * 20 + 6, radioSur * 0.52, 28), radioSur, Enum.Material.Sandstone)
-	end
-	for x = -74, 74, 8 do
-		Terrain:FillBall(centro + Vector3.new(x, 7.5, 0), 11.5, Enum.Material.Air)
-	end
+	-- Paredes de la Muralla Escudo: dos mesetas alargadas con acantilados y estratos (terreno de verdad)
+	TerrenoRocas.macizo(centro + Vector3.new(0, -2, -36), 84, 22, 38, "meseta", 41, 4)
+	TerrenoRocas.macizo(centro + Vector3.new(6, -2, 36), 84, 21, 36, "meseta", 42, -3)
+	-- Agujas sueltas a la entrada de la garganta
+	TerrenoRocas.macizo(centro + Vector3.new(-86, -2, -16), 8, 7, 28, "aguja", 43)
+	TerrenoRocas.macizo(centro + Vector3.new(90, -2, 18), 7, 8, 24, "aguja", 44)
 
-	nuevaForma("PasoCanones", Vector3.new(146, 0.5, 15), centro + Vector3.new(0, 0.25, 0), HORMIGON_ARENA, Enum.Material.Limestone, Enum.PartType.Block, grupo)
+	-- Garganta tallada con ruido entre las dos paredes
+	TerrenoRocas.tallarTunel(centro + Vector3.new(-80, 7.5, 0), centro + Vector3.new(80, 7.5, 0), 11.5, 45)
+	-- Suelo de arena compacta del paso, plano para andar
+	-- Hueco limpio en la pared norte para el puesto de vigilancia (que la roca no lo atraviese)
+	Terrain:FillBlock(CFrame.new(centro + Vector3.new(-22, 9, -10)), Vector3.new(22, 18, 20), Enum.Material.Air)
+	TerrenoRocas.suelo(centro, 160, 15, centro.Y + 0.5, Enum.Material.Sand)
+	TerrenoRocas.suelo(centro + Vector3.new(-22, 0, -10), 22, 20, centro.Y + 0.5, Enum.Material.Sand)
 	local puesto = crearEdificioBrutalistaInterior(grupo, "PuestoMurallaEscudo", CFrame.new(centro + Vector3.new(-22, 0.5, -10)), 14, 9, 12, HORMIGON_ARENA, Enum.Material.Limestone, PIEDRA_OSCURA, LUZ_CALIDA)
 	nuevaForma("ConsolaVigilia", Vector3.new(5, 2.2, 2), centro + Vector3.new(-22, 1.6, -13.5), OSCURO, Enum.Material.Metal, Enum.PartType.Block, puesto)
 
@@ -631,14 +637,18 @@ function ArrakisAsentamientos.construirRefugios(carpeta: Instance, centro: Vecto
 	for i = 1, 4 do
 		local x = (i - 2.5) * 14
 		local base = centro + Vector3.new(x, 0.6, -2)
-		nuevaForma("RefugioParedIzq" .. i, Vector3.new(0.45, 5.2, 8.6), base + Vector3.new(-4.3, 2.6, 0), TELA_REFUGIO, Enum.Material.Fabric, Enum.PartType.Block, grupo)
-		nuevaForma("RefugioParedDer" .. i, Vector3.new(0.45, 5.2, 8.6), base + Vector3.new(4.3, 2.6, 0), TELA_REFUGIO, Enum.Material.Fabric, Enum.PartType.Block, grupo)
-		nuevaForma("RefugioFondo" .. i, Vector3.new(9.1, 5.2, 0.45), base + Vector3.new(0, 2.6, -4.2), TELA_REFUGIO, Enum.Material.Fabric, Enum.PartType.Block, grupo)
-		-- Techo a dos aguas con cunas para silueta realista de tienda de desierto
-		nuevaCuna("TechoIzq" .. i, Vector3.new(9.6, 2.2, 5.0), CFrame.new(base + Vector3.new(-2.4, 6.2, 0)) * CFrame.Angles(0, math.rad(-90), 0), Color3.fromRGB(98, 72, 48), Enum.Material.Fabric, grupo)
-		nuevaCuna("TechoDer" .. i, Vector3.new(9.6, 2.2, 5.0), CFrame.new(base + Vector3.new(2.4, 6.2, 0)) * CFrame.Angles(0, math.rad(90), 0), Color3.fromRGB(98, 72, 48), Enum.Material.Fabric, grupo)
+		-- Tienda de arco de lona (forma redonda de tunel, entrada abierta), hecha con tiras curvadas
+		local radioTienda = 4.6
+		local cuerda = 2 * radioTienda * math.sin(math.rad(15)) + 0.25
+		for k = 0, 6 do
+			local ang = math.rad(k * 30)
+			local pos = base + Vector3.new(math.cos(ang) * radioTienda, math.sin(ang) * radioTienda, 0)
+			nuevaForma("RefugioLona" .. i .. "_" .. k, Vector3.new(0.3, cuerda, 8.6), pos, if k % 2 == 0 then TELA_REFUGIO else Color3.fromRGB(98, 72, 48), Enum.Material.Fabric, Enum.PartType.Block, grupo, CFrame.Angles(0, 0, ang))
+		end
+		-- Fondo en semicirculo (disco medio enterrado)
+		nuevaForma("RefugioFondo" .. i, Vector3.new(0.3, radioTienda * 2.1, radioTienda * 2.1), base + Vector3.new(0, 0, -4.3), TELA_REFUGIO, Enum.Material.Fabric, Enum.PartType.Cylinder, grupo, CFrame.Angles(0, math.rad(90), 0))
 		nuevaForma("Colchoneta" .. i, Vector3.new(2.8, 0.25, 5.6), base + Vector3.new(-1.8, 0.15, -0.5), Color3.fromRGB(132, 98, 66), Enum.Material.Fabric, Enum.PartType.Block, grupo)
-		ArrakisAsentamientos.crearLuz(grupo, "LuzRefugio" .. i, base + Vector3.new(0, 4.6, -2), LUZ_CALIDA, 1.3, 22)
+		ArrakisAsentamientos.crearLuz(grupo, "LuzRefugio" .. i, base + Vector3.new(0, 3.4, -2), LUZ_CALIDA, 1.3, 22)
 	end
 
 	ArrakisAsentamientos.crearMesaSuministros(grupo, "MesaRefugios", centro + Vector3.new(0, 0.6, 10), {
@@ -656,7 +666,7 @@ function ArrakisAsentamientos.construirZonaAterrizaje(carpeta: Instance, centro:
 	grupo.Name = "ZonaAterrizaje"
 	grupo.Parent = carpeta
 
-	nuevaForma("AnilloAterrizaje", Vector3.new(0.8, 64, 64), centro + Vector3.new(0, 0.4, 0), COBRE, Enum.Material.CorrodedMetal, Enum.PartType.Cylinder, grupo, CFrame.Angles(0, 0, math.rad(90)))
+	nuevaForma("AnilloAterrizaje", Vector3.new(0.8, 64, 64), centro + Vector3.new(0, 0.4, 0), COBRE, Enum.Material.Metal, Enum.PartType.Cylinder, grupo, CFrame.Angles(0, 0, math.rad(90)))
 	nuevaForma("PlataformaAterrizaje", Vector3.new(1.6, 56, 56), centro + Vector3.new(0, 0.8, 0), PIEDRA_OSCURA, Enum.Material.Basalt, Enum.PartType.Cylinder, grupo, CFrame.Angles(0, 0, math.rad(90)))
 
 	ArrakisAsentamientos.crearRampa(grupo, "RampaNorte", centro + Vector3.new(0, 0, -37), centro + Vector3.new(0, 1.6, -27), 10, HORMIGON_ARENA, Enum.Material.Limestone)

@@ -78,6 +78,53 @@ local function crearCuna(
 	return w
 end
 
+-- Cilindro con material PBR orientado en un eje local ("X", "Y" o "Z"). Sustituye a las cajas en tubos, patines y cascos.
+local function crearCilindro(
+	modelo: Instance,
+	origen: CFrame,
+	nombre: string,
+	largo: number,
+	diametro: number,
+	offset: Vector3,
+	color: Color3,
+	material: Enum.Material,
+	eje: string,
+	rotLocal: CFrame?,
+	colision: boolean?
+): Part
+	-- En Roblox el cilindro va a lo largo de X: se gira para apuntar al eje pedido.
+	local giroEje = if eje == "Y" then CFrame.Angles(0, 0, math.rad(90)) elseif eje == "Z" then CFrame.Angles(0, math.rad(90), 0) else CFrame.new()
+	local p = crearParte(modelo, origen, nombre, Vector3.new(largo, diametro, diametro), offset, color, material, (rotLocal or CFrame.new()) * giroEje, colision)
+	p.Shape = Enum.PartType.Cylinder
+	return p
+end
+
+local function crearBola(modelo: Instance, origen: CFrame, nombre: string, diametro: number, offset: Vector3, color: Color3, material: Enum.Material, colision: boolean?): Part
+	local p = crearParte(modelo, origen, nombre, Vector3.new(diametro, diametro, diametro), offset, color, material, nil, colision)
+	p.Shape = Enum.PartType.Ball
+	return p
+end
+
+-- Capsula (cilindro con dos semiesferas) a lo largo del eje Z local: cuerpos de nave redondeados y ligeros.
+-- Devuelve las 3 piezas para poder soldarlas.
+local function crearCapsulaZ(
+	modelo: Instance,
+	origen: CFrame,
+	nombre: string,
+	largoTotal: number,
+	diametro: number,
+	offset: Vector3,
+	color: Color3,
+	material: Enum.Material,
+	colision: boolean?
+): { Part }
+	local largoTubo = math.max(0.2, largoTotal - diametro)
+	local tubo = crearCilindro(modelo, origen, nombre, largoTubo, diametro, offset, color, material, "Z", nil, colision)
+	local frente = crearBola(modelo, origen, nombre .. "Frente", diametro, offset + Vector3.new(0, 0, -largoTubo / 2), color, material, colision)
+	local detras = crearBola(modelo, origen, nombre .. "Detras", diametro, offset + Vector3.new(0, 0, largoTubo / 2), color, material, colision)
+	return { tubo, frente, detras }
+end
+
 local function crearRampaLocal(
 	modelo: Instance,
 	origen: CFrame,
@@ -143,23 +190,33 @@ function ArrakisNaves.crearOrnitoptero(padre: Instance, nombre: string, centroBa
 		return p
 	end
 
-	-- Morro aerodinamico inclinado + cabina de cristal panoramica
-	anadir(crearCuna(modelo, origen, "MorroSuperior", Vector3.new(4.0, 1.5, 4.8), Vector3.new(0, 3.6, -7.2), colorCasco, Enum.Material.Metal, nil, true))
-	local cabina = anadir(crearParte(modelo, origen, "CabinaCristal", Vector3.new(3.8, 1.8, 4.4), Vector3.new(0, 3.2, -5.6), CRISTAL, Enum.Material.Glass, nil, false, true))
-	cabina.Transparency = 0.35
+	-- El chasis es solo el nucleo fisico del vuelo (invisible); lo que se ve son piezas redondeadas soldadas.
+	chasis.Transparency = 1
+	chasis.CastShadow = false
 
-	-- Cola alargada con estabilizadores inclinados
-	anadir(crearParte(modelo, origen, "Cola", Vector3.new(1.3, 1.0, 10.0), Vector3.new(0, 3.1, 9.8), colorCasco:Lerp(OSCURO, 0.2), Enum.Material.Metal, nil, true, true))
+	-- Fuselaje en tubo metalico con popa redondeada; el morro es la burbuja de cristal donde va el piloto
+	anadir(crearCilindro(modelo, origen, "Fuselaje", 8.4, 3.2, Vector3.new(0, 3.0, 0.9), colorCasco, Enum.Material.Metal, "Z", nil, false))
+	anadir(crearBola(modelo, origen, "FuselajePopa", 3.2, Vector3.new(0, 3.0, 5.1), colorCasco, Enum.Material.Metal, false))
+	local cabina = anadir(crearBola(modelo, origen, "CabinaCristal", 3.8, Vector3.new(0, 3.3, -4.3), CRISTAL, Enum.Material.Glass, false))
+	cabina.Transparency = 0.35
+	-- Motores laterales en gondola
+	anadir(crearCilindro(modelo, origen, "MotorIzq", 4.2, 1.15, Vector3.new(-1.9, 4.0, 1.8), OSCURO, Enum.Material.Metal, "Z", nil, false))
+	anadir(crearCilindro(modelo, origen, "MotorDer", 4.2, 1.15, Vector3.new(1.9, 4.0, 1.8), OSCURO, Enum.Material.Metal, "Z", nil, false))
+	anadir(crearBola(modelo, origen, "ToberaIzq", 0.9, Vector3.new(-1.9, 4.0, 3.9), Color3.fromRGB(255, 150, 70), Enum.Material.Neon, false)).CastShadow = false
+	anadir(crearBola(modelo, origen, "ToberaDer", 0.9, Vector3.new(1.9, 4.0, 3.9), Color3.fromRGB(255, 150, 70), Enum.Material.Neon, false)).CastShadow = false
+
+	-- Cola larga y fina con estabilizadores inclinados
+	anadir(crearCilindro(modelo, origen, "Cola", 9.6, 0.95, Vector3.new(0, 3.2, 9.8), colorCasco:Lerp(OSCURO, 0.2), Enum.Material.Metal, "Z", nil, false))
 	anadir(crearCuna(modelo, origen, "AletaColaIzq", Vector3.new(0.25, 1.8, 4.2), Vector3.new(-1.8, 3.8, 13.6), OSCURO, Enum.Material.Metal, CFrame.Angles(0, math.rad(-15), math.rad(28)), true))
 	anadir(crearCuna(modelo, origen, "AletaColaDer", Vector3.new(0.25, 1.8, 4.2), Vector3.new(1.8, 3.8, 13.6), OSCURO, Enum.Material.Metal, CFrame.Angles(0, math.rad(15), math.rad(-28)), true))
 
-	-- Patines de aterrizaje
-	anadir(crearParte(modelo, origen, "PatinIzq", Vector3.new(0.42, 0.42, 9.4), Vector3.new(-2.6, 0.25, -0.4), OSCURO, Enum.Material.Metal, nil, true, true))
-	anadir(crearParte(modelo, origen, "PatinDer", Vector3.new(0.42, 0.42, 9.4), Vector3.new(2.6, 0.25, -0.4), OSCURO, Enum.Material.Metal, nil, true, true))
-	anadir(crearParte(modelo, origen, "SoporteIzq1", Vector3.new(0.32, 2.2, 0.35), Vector3.new(-2.2, 1.4, -2.2), OSCURO, Enum.Material.Metal, nil, false, true))
-	anadir(crearParte(modelo, origen, "SoporteDer1", Vector3.new(0.32, 2.2, 0.35), Vector3.new(2.2, 1.4, -2.2), OSCURO, Enum.Material.Metal, nil, false, true))
-	anadir(crearParte(modelo, origen, "SoporteIzq2", Vector3.new(0.32, 2.2, 0.35), Vector3.new(-2.2, 1.4, 2.2), OSCURO, Enum.Material.Metal, nil, false, true))
-	anadir(crearParte(modelo, origen, "SoporteDer2", Vector3.new(0.32, 2.2, 0.35), Vector3.new(2.2, 1.4, 2.2), OSCURO, Enum.Material.Metal, nil, false, true))
+	-- Patines de aterrizaje en tubo
+	anadir(crearCilindro(modelo, origen, "PatinIzq", 9.4, 0.42, Vector3.new(-2.6, 0.25, -0.4), OSCURO, Enum.Material.Metal, "Z", nil, true))
+	anadir(crearCilindro(modelo, origen, "PatinDer", 9.4, 0.42, Vector3.new(2.6, 0.25, -0.4), OSCURO, Enum.Material.Metal, "Z", nil, true))
+	for i, pos in { Vector3.new(-2.3, 1.35, -2.2), Vector3.new(2.3, 1.35, -2.2), Vector3.new(-2.3, 1.35, 2.2), Vector3.new(2.3, 1.35, 2.2) } do
+		local inclinacion = CFrame.Angles(0, 0, math.rad(if pos.X < 0 then -12 else 12))
+		anadir(crearCilindro(modelo, origen, "Soporte" .. i, 2.3, 0.3, pos, OSCURO, Enum.Material.Metal, "Y", inclinacion, false))
+	end
 
 	-- 4 alas de libelula articuladas (marcadas con atributo AlaOrnitoptero para aletear al volar)
 	local alas = {
@@ -171,6 +228,11 @@ function ArrakisNaves.crearOrnitoptero(padre: Instance, nombre: string, centroBa
 	for _, ala in alas do
 		local pAla = anadir(crearParte(modelo, origen, ala[1], Vector3.new(13.5, 0.16, 1.45), ala[2], Color3.fromRGB(58, 60, 58), Enum.Material.Metal, ala[3], false, true))
 		pAla:SetAttribute("LadoAla", ala[4])
+		-- Ala de libelula: forma de hoja alargada (malla esferica aplastada), algo translucida
+		local hoja = Instance.new("SpecialMesh")
+		hoja.MeshType = Enum.MeshType.Sphere
+		hoja.Parent = pAla
+		pAla.Transparency = 0.12
 	end
 
 	-- Asiento real de piloto (VehicleSeat) con prompt [F] Pilotar Ornitoptero
@@ -195,7 +257,7 @@ function ArrakisNaves.crearOrnitoptero(padre: Instance, nombre: string, centroBa
 	local promptPilotar = Instance.new("ProximityPrompt")
 	promptPilotar.Name = "PilotarNave"
 	promptPilotar.ActionText = "Pilotar ornitoptero"
-	promptPilotar.ObjectText = nombre .. " (WASD + Espacio/Q)"
+	promptPilotar.ObjectText = nombre .. " (WASD + E/Q + Shift + Espacio)"
 	promptPilotar.KeyboardKeyCode = Enum.KeyCode.F
 	promptPilotar.HoldDuration = 0
 	promptPilotar.MaxActivationDistance = 14
@@ -262,7 +324,7 @@ function ArrakisNaves.crearNaveVtolPBR(padre: Instance, nombre: string, centroBa
 	local promptPilotar = Instance.new("ProximityPrompt")
 	promptPilotar.Name = "PilotarNave"
 	promptPilotar.ActionText = "Pilotar nave VTOL"
-	promptPilotar.ObjectText = "Lanzadera VTOL (WASD + Espacio/Q)"
+	promptPilotar.ObjectText = "Lanzadera VTOL (WASD + E/Q + Shift + Espacio)"
 	promptPilotar.KeyboardKeyCode = Enum.KeyCode.F
 	promptPilotar.HoldDuration = 0
 	promptPilotar.MaxActivationDistance = 18
@@ -295,7 +357,7 @@ function ArrakisNaves.crearFragataTransporte(padre: Instance, nombre: string, ce
 	-- Si tenemos la nave PBR de transporte en ServerStorage/Modelos, la colocamos como nave auxiliar en cubierta/flanco
 	local modelos = ServerStorage:FindFirstChild("Modelos")
 	local transPBR = modelos and modelos:FindFirstChild("NaveTransportePBR")
-	if transPBR and transPBR:IsA("Model") and estilo ~= "Carguero" then
+	if transPBR and transPBR:IsA("Model") then
 		local clon = transPBR:Clone()
 		clon.Name = nombre .. "_CascoPBR"
 		for _, d in clon:GetDescendants() do
@@ -303,8 +365,8 @@ function ArrakisNaves.crearFragataTransporte(padre: Instance, nombre: string, ce
 				d:Destroy()
 			elseif d:IsA("BasePart") then
 				d.Anchored = true
-				if estilo == "Harkonnen" then
-					d.Color = METAL_HARKONNEN
+				if estilo == "Harkonnen" or estilo == "Carguero" then
+					d.Color = if estilo == "Harkonnen" then METAL_HARKONNEN else METAL_CARGUERO
 				end
 			end
 		end
@@ -354,8 +416,9 @@ function ArrakisNaves.crearCosechadoraInterior(padre: Instance, nombre: string, 
 	modelo.Parent = padre
 
 	local origen = CFrame.new(centroBase)
-	crearParte(modelo, origen, "OrugaIzq", Vector3.new(4.8, 4.0, 30), Vector3.new(-11.2, 2.0, 0), OSCURO, Enum.Material.Metal)
-	crearParte(modelo, origen, "OrugaDer", Vector3.new(4.8, 4.0, 30), Vector3.new(11.2, 2.0, 0), OSCURO, Enum.Material.Metal)
+	-- Orugas redondeadas (capsulas de metal), boca de succion en tubo y tolva cilindrica: nada de cajas
+	crearCapsulaZ(modelo, origen, "OrugaIzq", 30, 4.2, Vector3.new(-11.2, 2.1, 0), OSCURO, Enum.Material.Metal, true)
+	crearCapsulaZ(modelo, origen, "OrugaDer", 30, 4.2, Vector3.new(11.2, 2.1, 0), OSCURO, Enum.Material.Metal, true)
 	crearParte(modelo, origen, "CubiertaInterior", Vector3.new(18, 0.6, 26), Vector3.new(0, 3.0, 0), OSCURO, Enum.Material.DiamondPlate)
 	crearRampaLocal(modelo, origen, "RampaCosechadora", Vector3.new(0, 0, 22), Vector3.new(0, 3.3, 13), 8.0, PIEDRA, Enum.Material.DiamondPlate)
 
@@ -368,14 +431,14 @@ function ArrakisNaves.crearCosechadoraInterior(padre: Instance, nombre: string, 
 	crearParte(modelo, origen, "FrenteBajo", Vector3.new(17.6, 3.6, 1.2), Vector3.new(0, 5.0, -12.4), PIEDRA, Enum.Material.Metal)
 	local cristal = crearParte(modelo, origen, "VentanalCosechadora", Vector3.new(14.8, 3.8, 0.5), Vector3.new(0, 8.6, -12.4), CRISTAL, Enum.Material.Glass)
 	cristal.Transparency = 0.35
-	crearParte(modelo, origen, "BocaSuccion", Vector3.new(15.2, 2.4, 4.6), Vector3.new(0, 1.4, -14.8), COBRE, Enum.Material.Metal)
+	crearCilindro(modelo, origen, "BocaSuccion", 15.2, 2.8, Vector3.new(0, 1.5, -14.8), COBRE, Enum.Material.Metal, "X")
 
-	crearParte(modelo, origen, "TolvaMelange", Vector3.new(4.8, 6.4, 4.8), Vector3.new(-4.5, 6.5, 2), ESPECIA, Enum.Material.Neon)
+	crearCilindro(modelo, origen, "TolvaMelange", 6.4, 4.8, Vector3.new(-4.5, 6.5, 2), ESPECIA, Enum.Material.Neon, "Y")
 	crearParte(modelo, origen, "PanelControlCosecha", Vector3.new(7.4, 2.2, 2.0), Vector3.new(0, 4.4, -9.2), OSCURO, Enum.Material.Metal)
 	crearParte(modelo, origen, "RadarEspecia", Vector3.new(6.0, 0.9, 0.25), Vector3.new(0, 5.7, -10.0), LUZ_NARANJA, Enum.Material.Neon, nil, false)
 	crearLuzLocal(modelo, origen, "LuzInteriorCosechadora", Vector3.new(0, 10.9, -2), LUZ_CALIDA, 1.7, 30)
 
-	crearParte(modelo, origen, "Superestructura", Vector3.new(10.5, 4.4, 9.5), Vector3.new(0, 14.5, -3), Color3.fromRGB(71, 79, 79), Enum.Material.Metal)
+	crearCapsulaZ(modelo, origen, "Superestructura", 10, 4.6, Vector3.new(0, 14.6, -3), Color3.fromRGB(71, 79, 79), Enum.Material.Metal)
 	crearLuzLocal(modelo, origen, "BalizaCosechadora", Vector3.new(0, 17.2, -3), LUZ_NARANJA, 2.0, 44)
 
 	return modelo
@@ -388,11 +451,11 @@ function ArrakisNaves.crearCarryall(padre: Instance, nombre: string, centroBase:
 	modelo.Parent = padre
 
 	local origen = CFrame.new(centroBase) * CFrame.Angles(0, math.rad(orientacionY), 0)
-	crearParte(modelo, origen, "CuerpoCarryall", Vector3.new(9.5, 5.0, 24), Vector3.new(0, 22, 0), METAL_CARGUERO, Enum.Material.Metal)
+	crearCapsulaZ(modelo, origen, "CuerpoCarryall", 25, 6.0, Vector3.new(0, 22, 0), METAL_CARGUERO, Enum.Material.Metal)
 	crearParte(modelo, origen, "AlaIzqCarryall", Vector3.new(28, 1.2, 9.0), Vector3.new(-17, 23, -1), Color3.fromRGB(96, 86, 72), Enum.Material.Metal, CFrame.Angles(0, 0, math.rad(-5)))
 	crearParte(modelo, origen, "AlaDerCarryall", Vector3.new(28, 1.2, 9.0), Vector3.new(17, 23, -1), Color3.fromRGB(96, 86, 72), Enum.Material.Metal, CFrame.Angles(0, 0, math.rad(5)))
-	crearParte(modelo, origen, "GarraIzq", Vector3.new(1.5, 6.0, 2.2), Vector3.new(-5.0, 17.0, 0), OSCURO, Enum.Material.Metal)
-	crearParte(modelo, origen, "GarraDer", Vector3.new(1.5, 6.0, 2.2), Vector3.new(5.0, 17.0, 0), OSCURO, Enum.Material.Metal)
+	crearCilindro(modelo, origen, "GarraIzq", 6.4, 1.2, Vector3.new(-4.2, 17.2, 0), OSCURO, Enum.Material.Metal, "Y", CFrame.Angles(0, 0, math.rad(-10)))
+	crearCilindro(modelo, origen, "GarraDer", 6.4, 1.2, Vector3.new(4.2, 17.2, 0), OSCURO, Enum.Material.Metal, "Y", CFrame.Angles(0, 0, math.rad(10)))
 	crearLuzLocal(modelo, origen, "FocoCarryall", Vector3.new(0, 19.2, -6), LUZ_CALIDA, 1.8, 52)
 
 	return modelo

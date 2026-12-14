@@ -199,4 +199,29 @@ Config.Servidor = {
 	EtiquetaAgarrable = "Agarrable",
 }
 
+-- Luz y polvo de Arrakis. El servidor pone la base; cada cliente ajusta lo suyo (VR sin desenfoque y con menos brillo).
+Config.Ambiente = {
+	ShadowSoftness = 0.45,
+	RayosIntensidad = 0.32,
+	RayosSpread = 0.6,
+	AtmosferaDensidad = 0.36,
+	AtmosferaHaze = 2.6,
+	BloomNormal = 0.38,
+	BloomVR = 0.12,
+	Polvo = {
+		Activo = true,
+		Ritmo = 14, -- particulas por segundo en PC
+		RitmoVR = 6, -- menos en Quest 3
+		Caja = Vector3.new(44, 14, 44), -- zona alrededor de la camara donde nace el polvo
+		Viento = Vector3.new(2.2, 0.15, 0.8),
+		Color = Color3.fromRGB(214, 176, 124),
+	},
+}
+
+Config.SalaPruebas = {
+	Activa = true,
+	SoloEnStudio = true,
+	Centro = Vector3.new(0, 400, 0),
+}
+
 return Config

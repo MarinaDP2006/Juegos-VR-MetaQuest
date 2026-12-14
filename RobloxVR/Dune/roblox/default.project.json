@@ -12,7 +12,7 @@
     },
     "ServerStorage": {
       "Modelos": {
-        "$className": "Folder"
+        "$path": "assets/modelos"
       }
     },
     "ServerScriptService": {

@@ -64,6 +64,7 @@ end
 
 local ManosRobot = require(script:WaitForChild("ManosRobot"))
 local InterfazDune = require(script:WaitForChild("InterfazDune"))
+local AmbienteCliente = require(script:WaitForChild("AmbienteCliente"))
 
 local manos = ManosRobot.new()
 local modoVR = false
@@ -77,6 +78,7 @@ local function aplicarModoVista(activarVR: boolean)
 	modoVR = activarVR
 	player:SetAttribute("ModoVR", activarVR)
 	manos:setModoVR(activarVR)
+	AmbienteCliente.setModoVR(activarVR)
 
 	if activarVR then
 		player.CameraMinZoomDistance = 0.5
@@ -92,6 +94,7 @@ local function aplicarModoVista(activarVR: boolean)
 	end
 end
 
+AmbienteCliente.start(false)
 aplicarModoVista(false)
 InterfazDune.start(manos, {
 	esRobloxVR = VRService.VREnabled,
@@ -128,8 +131,11 @@ UserInputService.InputBegan:Connect(function(entrada, procesada)
 		ControlGusano:FireServer({ giro = 0, desmontar = true })
 		return
 	end
-	if modoControlActivo == "nave" and entrada.KeyCode == Enum.KeyCode.E then
-		ControlNave:FireServer({ adelante = 0, giro = 0, vertical = 0, salir = true })
+	if modoControlActivo == "nave" then
+		-- En nave: Espacio sale (salto natural del asiento + aviso al servidor), E/Q suben y bajan, Shift da impulso
+		if entrada.KeyCode == Enum.KeyCode.Space then
+			ControlNave:FireServer({ adelante = 0, giro = 0, vertical = 0, impulso = false, salir = true })
+		end
 		return
 	end
 
@@ -161,7 +167,7 @@ player.CharacterAdded:Connect(function()
 	end)
 end)
 
--- Envio fluido de controles al servidor al pilotar naves (WASD + Espacio/Q) o montar a Shai-Hulud (A/D)
+-- Envio fluido de controles al servidor al pilotar naves (WASD + E subir / Q bajar + Shift impulso + Espacio salir) o montar a Shai-Hulud (A/D)
 local acumuladorEnvio = 0
 RunService.Heartbeat:Connect(function(dt)
 	if modoControlActivo == "ninguno" then
@@ -176,8 +182,9 @@ RunService.Heartbeat:Connect(function(dt)
 	if modoControlActivo == "nave" then
 		local adelante = (UserInputService:IsKeyDown(Enum.KeyCode.W) and 1 or 0) - (UserInputService:IsKeyDown(Enum.KeyCode.S) and 1 or 0)
 		local giro = (UserInputService:IsKeyDown(Enum.KeyCode.D) and 1 or 0) - (UserInputService:IsKeyDown(Enum.KeyCode.A) and 1 or 0)
-		local vertical = (UserInputService:IsKeyDown(Enum.KeyCode.Space) and 1 or 0) - (UserInputService:IsKeyDown(Enum.KeyCode.Q) and 1 or 0)
-		ControlNave:FireServer({ adelante = adelante, giro = giro, vertical = vertical })
+		local vertical = (UserInputService:IsKeyDown(Enum.KeyCode.E) and 1 or 0) - (UserInputService:IsKeyDown(Enum.KeyCode.Q) and 1 or 0)
+		local impulso = UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) or UserInputService:IsKeyDown(Enum.KeyCode.RightShift)
+		ControlNave:FireServer({ adelante = adelante, giro = giro, vertical = vertical, impulso = impulso })
 	elseif modoControlActivo == "gusano" then
 		local giro = (UserInputService:IsKeyDown(Enum.KeyCode.D) and 1 or 0) - (UserInputService:IsKeyDown(Enum.KeyCode.A) and 1 or 0)
 		ControlGusano:FireServer({ giro = giro })

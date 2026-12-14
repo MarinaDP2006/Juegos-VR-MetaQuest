@@ -7,6 +7,7 @@ local Terrain = workspace.Terrain
 local Shared = ReplicatedStorage:WaitForChild("Dune")
 local Config = require(Shared:WaitForChild("Config"))
 local ArrakisAsentamientos = require(script.Parent:WaitForChild("ArrakisAsentamientos"))
+local TerrenoRocas = require(script.Parent:WaitForChild("TerrenoRocas"))
 
 local ArrakisWorld = {}
 
@@ -98,10 +99,10 @@ local function esculpirTerrenoDesierto()
 						local wy = MIN_Y + (iy - 0.5) * PASO
 						local diff = h - wy
 						if diff >= PASO * 0.5 then
-							colM[iy][iz] = if esRoca and wy > 22 then Enum.Material.Sandstone else Enum.Material.Sand
+							colM[iy][iz] = if esRoca and wy > 22 then TerrenoRocas.materialEstrato(wx, wy, wz) else Enum.Material.Sand
 							colO[iy][iz] = 1
 						elseif diff > -PASO * 0.5 then
-							colM[iy][iz] = if esRoca and wy > 22 then Enum.Material.Sandstone else Enum.Material.Sand
+							colM[iy][iz] = if esRoca and wy > 22 then TerrenoRocas.materialEstrato(wx, wy, wz) else Enum.Material.Sand
 							colO[iy][iz] = math.clamp((diff + PASO * 0.5) / PASO, 0.05, 1)
 						end
 					end
@@ -156,7 +157,8 @@ local function construirMarDeDunas(carpeta: Instance, centro: Vector3)
 
 	-- Afloramiento rocoso seguro en el borde del erg con martilleadores y ganchos de montador
 	local roca = centro + Vector3.new(-95, 0, -85)
-	Terrain:FillBall(roca + Vector3.new(0, -6, 0), 18, Enum.Material.Sandstone)
+	TerrenoRocas.macizo(roca + Vector3.new(0, -2, 0), 20, 15, 13, "domo", 51, 30)
+	TerrenoRocas.macizo(roca + Vector3.new(14, -2, -10), 6, 5, 18, "aguja", 52)
 	local yRoca = alturaTerrenoEn(roca.X, roca.Z)
 	ArrakisAsentamientos.crearMesaSuministros(grupo, "PuestoMartilleadorDunas", Vector3.new(roca.X, yRoca, roca.Z), {
 		"Martilleador",
@@ -184,15 +186,9 @@ local function construirBalizasRuta(carpeta: Instance)
 	}
 	for idx, pos in rutas do
 		local y = alturaTerrenoEn(pos.X, pos.Z)
-		local monolito = Instance.new("WedgePart")
-		monolito.Name = "HitoMonolito" .. idx
-		monolito.Size = Vector3.new(2.8, 11, 3.8)
-		monolito.CFrame = CFrame.new(pos.X, y + 5.2, pos.Z) * CFrame.Angles(0, math.rad(idx * 37), 0)
-		monolito.Color = Color3.fromRGB(142, 118, 88)
-		monolito.Material = Enum.Material.Limestone
-		monolito.Anchored = true
-		monolito.Parent = grupo
-		ArrakisAsentamientos.crearLuz(grupo, "LuzHito" .. idx, Vector3.new(pos.X, y + 11.2, pos.Z), LUZ_CALIDA, 1.3, 34)
+		-- Hito de roca natural (aguja de terreno con estratos), visible de lejos para orientarse
+		TerrenoRocas.macizo(Vector3.new(pos.X, y - 2, pos.Z), 5.5, 4.5, 17, "aguja", 60 + idx, idx * 37)
+		ArrakisAsentamientos.crearLuz(grupo, "LuzHito" .. idx, Vector3.new(pos.X + 7, y + 2, pos.Z), LUZ_CALIDA, 1.3, 34)
 	end
 end
 
@@ -201,7 +197,7 @@ local function construirAmbiente()
 	Lighting.GeographicLatitude = 20
 	Lighting.Brightness = 3.1
 	Lighting.GlobalShadows = true
-	Lighting.ShadowSoftness = 0.25
+	Lighting.ShadowSoftness = Config.Ambiente.ShadowSoftness -- sombras suaves; ShadowMap como Marvel, va bien en Quest
 	Lighting.EnvironmentDiffuseScale = 0.85
 	Lighting.EnvironmentSpecularScale = 0.9
 	Lighting.OutdoorAmbient = Color3.fromRGB(156, 130, 96)
@@ -229,12 +225,12 @@ local function construirAmbiente()
 		atmosfera = Instance.new("Atmosphere")
 		atmosfera.Parent = Lighting
 	end
-	atmosfera.Density = 0.32
+	atmosfera.Density = Config.Ambiente.AtmosferaDensidad
 	atmosfera.Offset = 0.14
 	atmosfera.Color = Color3.fromRGB(224, 178, 122)
 	atmosfera.Decay = Color3.fromRGB(124, 86, 52)
 	atmosfera.Glare = 0.34
-	atmosfera.Haze = 2.0
+	atmosfera.Haze = Config.Ambiente.AtmosferaHaze -- calima de polvo en el horizonte
 
 	local bloom = Lighting:FindFirstChild("DuneBloom") :: BloomEffect?
 	if not bloom then
@@ -242,7 +238,7 @@ local function construirAmbiente()
 		bloom.Name = "DuneBloom"
 		bloom.Parent = Lighting
 	end
-	bloom.Intensity = 0.38
+	bloom.Intensity = Config.Ambiente.BloomNormal
 	bloom.Size = 26
 	bloom.Threshold = 1.02
 
@@ -252,8 +248,8 @@ local function construirAmbiente()
 		rayos.Name = "DuneSunRays"
 		rayos.Parent = Lighting
 	end
-	rayos.Intensity = 0.22
-	rayos.Spread = 0.78
+	rayos.Intensity = Config.Ambiente.RayosIntensidad
+	rayos.Spread = Config.Ambiente.RayosSpread
 
 	local correccion = Lighting:FindFirstChild("DuneColor") :: ColorCorrectionEffect?
 	if not correccion then
@@ -298,10 +294,14 @@ function ArrakisWorld.build()
 	end
 
 	Terrain:Clear()
+	-- Terrain.Decoration no es scriptable en runtime: va en su propio pcall para no cancelar SetMaterialColor!
 	pcall(function()
 		Terrain.Decoration = false
+	end)
+	pcall(function()
 		Terrain:SetMaterialColor(Enum.Material.Sand, Color3.fromRGB(204, 158, 98))
-		Terrain:SetMaterialColor(Enum.Material.Sandstone, Color3.fromRGB(148, 108, 70))
+		Terrain:SetMaterialColor(Enum.Material.Sandstone, Color3.fromRGB(158, 114, 72))
+		Terrain:SetMaterialColor(Enum.Material.Slate, Color3.fromRGB(118, 86, 58)) -- estratos de roca calidos (sin tono turquesa)
 		Terrain:SetMaterialColor(Enum.Material.Basalt, Color3.fromRGB(48, 44, 42))
 		Terrain.WaterColor = Color3.fromRGB(42, 132, 156)
 		Terrain.WaterTransparency = 0.22

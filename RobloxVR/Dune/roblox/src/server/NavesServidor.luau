@@ -21,6 +21,7 @@ type NaveActiva = {
 	inputAdelante: number,
 	inputGiro: number,
 	inputVertical: number,
+	impulsoActivo: boolean,
 	alas: { { parte: BasePart, weld: WeldConstraint?, lado: number, offsetBase: CFrame } },
 	linVel: LinearVelocity?,
 	alignOri: AlignOrientation?,
@@ -43,6 +44,41 @@ end
 local function obtenerYaw(cf: CFrame): number
 	local look = cf.LookVector
 	return math.atan2(-look.X, -look.Z)
+end
+
+-- Calcula la altura del suelo o plataforma real debajo de la nave (para no atravesar dunas y posarse en patines).
+local function alturaSueloBajoNave(nave: NaveActiva): number
+	local excluidos: { Instance } = { nave.modelo }
+	for _, j in Players:GetPlayers() do
+		if j.Character then
+			table.insert(excluidos, j.Character)
+		end
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = excluidos
+	local pos = nave.chasis.Position
+	local hit = workspace:Raycast(Vector3.new(pos.X, pos.Y + 4, pos.Z), Vector3.new(0, -320, 0), params)
+	return if hit then hit.Position.Y else 0
+end
+
+local function restaurarAlasYPosarEnPatines(nave: NaveActiva)
+	local sueloY = alturaSueloBajoNave(nave)
+	local alturaPatines = if nave.esOrnitoptero then 2.8 else 4.5
+	local pos = nave.chasis.Position
+	local destino = CFrame.new(pos.X, math.max(sueloY + alturaPatines, 2.8), pos.Z) * CFrame.Angles(0, nave.yaw, 0)
+	nave.modelo:PivotTo(destino)
+	if nave.esOrnitoptero then
+		for _, ala in nave.alas do
+			if ala.weld then
+				ala.weld.Enabled = false
+			end
+			ala.parte.CFrame = nave.chasis.CFrame * ala.offsetBase
+			if ala.weld then
+				ala.weld.Enabled = true
+			end
+		end
+	end
 end
 
 local function configurarFisicaVuelo(nave: NaveActiva, activar: boolean)
@@ -139,6 +175,7 @@ local function registrarNave(inst: Instance)
 		inputAdelante = 0,
 		inputGiro = 0,
 		inputVertical = 0,
+		impulsoActivo = false,
 		alas = alas,
 		linVel = nil,
 		alignOri = nil,
@@ -179,6 +216,7 @@ local function registrarNave(inst: Instance)
 				nave.inputAdelante = 0
 				nave.inputGiro = 0
 				nave.inputVertical = 0
+				nave.impulsoActivo = false
 				nave.ultimoAbandono = 0
 				pilotoANave[jugador] = nave
 				if prompt then
@@ -189,14 +227,14 @@ local function registrarNave(inst: Instance)
 					estadoVueloRemote:FireClient(jugador, {
 						activo = true,
 						modo = "nave",
-						texto = string.upper(inst.Name) .. "  |  W/S: Avanzar  |  A/D: Girar  |  Espacio: Subir  |  Q: Bajar  |  Salto doble / E: Salir",
+						texto = string.upper(inst.Name) .. "  |  WASD: Volar  |  E: Subir  |  Q: Bajar  |  Shift: Impulso  |  Espacio: Salir",
 					})
 				end
 				if notificacionRemote then
 					notificacionRemote:FireClient(jugador, {
 						tipo = "viaje",
 						titulo = "Controles de vuelo activos",
-						texto = "Pilota libremente por todo Arrakis con W/A/S/D, Espacio para ascender y Q para descender.",
+						texto = "Vuela con WASD, sube con E, baja con Q, acelera con Shift y pulsa Espacio para salir.",
 					})
 				end
 			end
@@ -206,6 +244,7 @@ local function registrarNave(inst: Instance)
 			nave.inputAdelante = 0
 			nave.inputGiro = 0
 			nave.inputVertical = 0
+			nave.impulsoActivo = false
 			nave.ultimoAbandono = os.clock()
 			if anterior then
 				if pilotoANave[anterior] == nave then
@@ -216,6 +255,7 @@ local function registrarNave(inst: Instance)
 				end
 			end
 			configurarFisicaVuelo(nave, false)
+			restaurarAlasYPosarEnPatines(nave)
 			if prompt then
 				prompt.Enabled = true
 			end
@@ -241,6 +281,7 @@ function NavesServidor.start(remotes: Folder)
 		nave.inputAdelante = math.clamp(tonumber(datos.adelante) or 0, -1, 1)
 		nave.inputGiro = math.clamp(tonumber(datos.giro) or 0, -1, 1)
 		nave.inputVertical = math.clamp(tonumber(datos.vertical) or 0, -1, 1)
+		nave.impulsoActivo = datos.impulso == true
 		if datos.salir == true and nave.asiento.Occupant then
 			nave.asiento.Occupant.Sit = false
 		end
@@ -267,13 +308,16 @@ function NavesServidor.start(remotes: Folder)
 				local roll = math.rad(-nave.inputGiro * 18)
 				nave.alignOri.CFrame = CFrame.Angles(0, nave.yaw, 0) * CFrame.Angles(pitch, 0, roll)
 
+				local factorImpulso = if nave.impulsoActivo then 1.65 else 1
 				local dirFrente = Vector3.new(-math.sin(nave.yaw), 0, -math.cos(nave.yaw))
-				local velH = dirFrente * (nave.inputAdelante * nave.velocidadMax)
-				local velV = nave.inputVertical * 46
+				local velH = dirFrente * (nave.inputAdelante * nave.velocidadMax * factorImpulso)
+				local velV = nave.inputVertical * (if nave.impulsoActivo then 62 else 46)
 
-				-- Limites del mundo abierto 1600x1600 y techo/suelo seguros
+				-- Limites del mundo abierto 1600x1600 y techo/suelo seguros (se adapta a dunas y plataformas)
 				local pos = nave.chasis.Position
-				if pos.Y <= 4.5 and velV < 0 then
+				local sueloY = alturaSueloBajoNave(nave)
+				local alturaMin = sueloY + (if nave.esOrnitoptero then 2.85 else 4.5)
+				if pos.Y <= alturaMin and velV < 0 then
 					velV = 0
 				elseif pos.Y >= 240 and velV > 0 then
 					velV = 0
@@ -287,9 +331,9 @@ function NavesServidor.start(remotes: Folder)
 
 				nave.linVel.VectorVelocity = Vector3.new(velH.X, velV, velH.Z)
 
-				-- Aleteo realista de libelula para Ornitopteros en vuelo
+				-- Aleteo realista de libelula para Ornitopteros en vuelo (mas rapido con Shift impulso)
 				if nave.esOrnitoptero and #nave.alas > 0 then
-					local frecuencia = 26 + math.abs(nave.inputAdelante) * 14
+					local frecuencia = 26 + math.abs(nave.inputAdelante) * 14 + (if nave.impulsoActivo then 12 else 0)
 					local amplitud = math.rad(13)
 					local ang = math.sin(ahora * frecuencia) * amplitud
 					for _, ala in nave.alas do

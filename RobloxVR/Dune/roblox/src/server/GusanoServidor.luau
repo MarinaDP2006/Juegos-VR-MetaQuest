@@ -15,6 +15,9 @@ local gusanoActual: {
 	modelo: Model,
 	segmentos: { Part },
 	boca: Part,
+	petalos: { Part },
+	monticulo: BasePart,
+	apertura: number,
 	modo: string, -- "perseguir" | "montar" | "emerge" | "sumergir"
 	objetivo: Player?,
 	jinete: Player?,
@@ -58,8 +61,87 @@ local function crearEmisorArena(padre: BasePart, tamano: number, tasa: number)
 	p.Parent = padre
 end
 
--- Construye el modelo colosal de Shai-Hulud (~200 studs de largo, fauces circulares con 18 dientes cristalinos).
-local function construirShaiHulud(posInicial: Vector3): (Model, { Part }, Part)
+-- Coloca los 3 petalos de la boca. apertura 0 = cerrada en cono, 1 = abierta en flor.
+local function colocarPetalos(boca: BasePart, petalos: { Part }, apertura: number)
+	local radio = boca.Size.Y / 2
+	local frente = boca.Size.X / 2
+	local theta = math.rad(-36 + 80 * apertura)
+	for _, petalo in petalos do
+		local ang = petalo:GetAttribute("Angulo") or 0
+		-- En el cilindro de Roblox el eje local X apunta hacia delante (la boca)
+		local bisagra = boca.CFrame * CFrame.new(frente, 0, 0) * CFrame.Angles(ang, 0, 0) * CFrame.new(0, radio * 0.9, 0)
+		petalo.CFrame = bisagra * CFrame.Angles(0, 0, theta) * CFrame.new(petalo.Size.X / 2, 0, 0)
+	end
+end
+
+-- Dientes finos en la cara interior de cada petalo (soldados, siguen al petalo al abrirse).
+local function ponerDientes(petalos: { Part })
+	for p, petalo in petalos do
+		for k = 1, 6 do
+			local diente = Instance.new("Part")
+			diente.Name = "Diente_" .. p .. "_" .. k
+			diente.Shape = Enum.PartType.Cylinder
+			diente.Size = Vector3.new(2.6 - (k % 2) * 0.7, 0.34, 0.34)
+			diente.Color = Color3.fromRGB(236, 228, 206)
+			diente.Material = Enum.Material.Glass
+			diente.Transparency = 0.15
+			diente.Anchored = false
+			diente.CanCollide = false
+			diente.CanQuery = false
+			diente.CanTouch = false
+			diente.CastShadow = false
+			local x = -petalo.Size.X / 2 + petalo.Size.X * (0.18 + 0.13 * k)
+			local z = (if k % 2 == 0 then 1 else -1) * petalo.Size.Z * (0.12 + 0.03 * k)
+			-- Eje del cilindro girado hacia -Y: el diente apunta al interior de la boca
+			diente.CFrame = petalo.CFrame * CFrame.new(x, -diente.Size.X / 2, z) * CFrame.Angles(0, 0, math.rad(90))
+			diente.Parent = petalo
+			local w = Instance.new("WeldConstraint")
+			w.Part0 = petalo
+			w.Part1 = diente
+			w.Parent = diente
+		end
+	end
+end
+
+-- Monticulo de arena que el gusano empuja por delante cuando va bajo la superficie,
+-- con arena que salta hacia arriba (es 3D: una loma de verdad, no una imagen).
+local function crearMonticulo(modelo: Model, diametro: number): BasePart
+	local m = Instance.new("Part")
+	m.Name = "MonticuloArena"
+	m.Size = Vector3.new(diametro * 1.7, diametro * 0.5, diametro * 1.7)
+	m.Color = Color3.fromRGB(204, 158, 98)
+	m.Material = Enum.Material.Sand
+	m.Anchored = true
+	m.CanCollide = false
+	m.CanQuery = false
+	m.CanTouch = false
+	m.Transparency = 1
+	m.Parent = modelo
+	local malla = Instance.new("SpecialMesh")
+	malla.MeshType = Enum.MeshType.Sphere
+	malla.Parent = m
+
+	local ola = Instance.new("ParticleEmitter")
+	ola.Name = "OlaArena"
+	ola.EmissionDirection = Enum.NormalId.Top
+	ola.Color = ColorSequence.new(Color3.fromRGB(214, 172, 116), Color3.fromRGB(176, 134, 86))
+	ola.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 2.5), NumberSequenceKeypoint.new(1, 7) })
+	ola.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.4),
+		NumberSequenceKeypoint.new(0.7, 0.7),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	ola.Lifetime = NumberRange.new(1, 1.8)
+	ola.Speed = NumberRange.new(10, 22)
+	ola.SpreadAngle = Vector2.new(35, 35)
+	ola.Acceleration = Vector3.new(0, -24, 0)
+	ola.Rate = 0
+	ola.Parent = m
+	return m
+end
+
+-- Construye el modelo colosal de Shai-Hulud (~200 studs de largo, boca en 3 petalos con 18 dientes finos).
+local function construirShaiHulud(posInicial: Vector3): (Model, { Part }, Part, { Part }, BasePart)
 	local existente = workspace:FindFirstChild("ShaiHuludColosal")
 	if existente then
 		existente:Destroy()
@@ -70,14 +152,16 @@ local function construirShaiHulud(posInicial: Vector3): (Model, { Part }, Part)
 	modelo.Parent = workspace
 
 	local segmentos: { Part } = {}
+	-- Piel polvorienta del color de la arena, con anillos algo mas oscuros (como en la pelicula)
 	local tonos = {
-		Color3.fromRGB(122, 98, 74),
-		Color3.fromRGB(108, 86, 66),
-		Color3.fromRGB(134, 108, 80),
-		Color3.fromRGB(94, 76, 58),
+		Color3.fromRGB(150, 120, 88),
+		Color3.fromRGB(138, 110, 80),
+		Color3.fromRGB(160, 128, 94),
+		Color3.fromRGB(126, 100, 74),
 	}
 
 	local bocaPart: Part = nil :: any
+	local petalos: { Part } = {}
 
 	for i = 1, NUM_SEGMENTOS do
 		local t = (i - 1) / (NUM_SEGMENTOS - 1)
@@ -90,7 +174,7 @@ local function construirShaiHulud(posInicial: Vector3): (Model, { Part }, Part)
 		seg.Shape = Enum.PartType.Cylinder
 		seg.Size = Vector3.new(largoAnillo, diametro, diametro)
 		seg.Color = tonos[((i - 1) % #tonos) + 1]
-		seg.Material = if i % 2 == 0 then Enum.Material.Sandstone else Enum.Material.Basalt
+		seg.Material = if i % 2 == 0 then Enum.Material.Sandstone else Enum.Material.Slate
 		seg.Anchored = true
 		seg.CanCollide = (i >= 2 and i <= 6) -- Lomo solido para montar al gusano
 		seg.CastShadow = true
@@ -104,9 +188,9 @@ local function construirShaiHulud(posInicial: Vector3): (Model, { Part }, Part)
 			local cresta = Instance.new("Part")
 			cresta.Name = "Cresta_" .. i
 			cresta.Shape = Enum.PartType.Cylinder
-			cresta.Size = Vector3.new(2.2, diametro + 1.8, diametro + 1.8)
-			cresta.Color = Color3.fromRGB(82, 66, 50)
-			cresta.Material = Enum.Material.Limestone
+			cresta.Size = Vector3.new(2.6, diametro + 1.4, diametro + 1.4)
+			cresta.Color = Color3.fromRGB(104, 82, 60)
+			cresta.Material = Enum.Material.Slate
 			cresta.Anchored = true
 			cresta.CanCollide = false
 			cresta.CastShadow = false
@@ -140,9 +224,9 @@ local function construirShaiHulud(posInicial: Vector3): (Model, { Part }, Part)
 			nucleo.Name = "BrilloGarganta"
 			nucleo.Shape = Enum.PartType.Ball
 			nucleo.Size = Vector3.new(11, 11, 11)
-			nucleo.Color = Color3.fromRGB(214, 112, 34)
+			nucleo.Color = Color3.fromRGB(150, 82, 34)
 			nucleo.Material = Enum.Material.Neon
-			nucleo.Transparency = 0.45
+			nucleo.Transparency = 0.7
 			nucleo.Anchored = false
 			nucleo.CanCollide = false
 			nucleo.CFrame = seg.CFrame * CFrame.new(largoAnillo * 0.25, 0, 0)
@@ -158,30 +242,46 @@ local function construirShaiHulud(posInicial: Vector3): (Model, { Part }, Part)
 			luzBoca.Range = 45
 			luzBoca.Parent = nucleo
 
-			-- 18 dientes cristalinos radiales (origen del Crysknife) apuntando hacia el centro de la boca
-			local radioAnillo = diametro * 0.41
-			for d = 1, 18 do
-				local ang = (d / 18) * math.pi * 2
-				local diente = Instance.new("WedgePart")
-				diente.Name = "Diente_" .. d
-				diente.Size = Vector3.new(1.3, 6.2, 1.5)
-				diente.Color = Color3.fromRGB(238, 230, 208)
-				diente.Material = Enum.Material.SmoothPlastic
-				diente.Anchored = false
-				diente.CanCollide = false
-				diente.CastShadow = false
-				-- En el cilindro de Roblox, el eje local X apunta hacia delante (boca)
-				local posLocal = CFrame.new(largoAnillo * 0.46, math.cos(ang) * radioAnillo, math.sin(ang) * radioAnillo)
-				local rotRadial = CFrame.Angles(ang, 0, 0) * CFrame.Angles(0, 0, math.rad(152))
-				diente.CFrame = seg.CFrame * posLocal * rotRadial
-				diente.Parent = seg
-				local wD = Instance.new("WeldConstraint")
-				wD.Part0 = seg
-				wD.Part1 = diente
-				wD.Parent = diente
+			-- Fauces en 3 petalos de carne dura que se abren al atacar, cada uno con 6 dientes finos
+			-- cristalinos (el origen del Crysknife). Los petalos van anclados y se recolocan cada frame
+			-- desde el segmento; los dientes van soldados a su petalo.
+			local radio = diametro / 2
+			local largoPetalo = radio * 1.05
+			local anchoPetalo = radio * 1.3
+			for p = 1, 3 do
+				local ang = math.rad(90 + (p - 1) * 120)
+				local petalo = Instance.new("Part")
+				petalo.Name = "Petalo_" .. p
+				petalo.Size = Vector3.new(largoPetalo, 1.3, anchoPetalo)
+				petalo.Color = Color3.fromRGB(132, 102, 76)
+				petalo.Material = Enum.Material.Slate
+				petalo.Anchored = true
+				petalo.CanCollide = false
+				petalo.CanQuery = false
+				petalo.CanTouch = false
+				petalo:SetAttribute("Angulo", ang)
+				petalo.Parent = modelo
+				local borde = Instance.new("SpecialMesh")
+				borde.MeshType = Enum.MeshType.Sphere -- borde redondeado, nada de tabla plana
+				borde.Scale = Vector3.new(1, 1, 1)
+				borde.Parent = petalo
+				table.insert(petalos, petalo)
 			end
 
 			crearEmisorArena(seg, 11, 55)
+
+			-- Rugido grave del gusano: sonido 3D que se oye mas fuerte cuanto mas cerca
+			local rugido = Instance.new("Sound")
+			rugido.Name = "RugidoShaiHulud"
+			rugido.SoundId = "rbxasset://sounds/impact_explosion_03.mp3"
+			rugido.Looped = true
+			rugido.PlaybackSpeed = 0.22
+			rugido.Volume = 1.4
+			rugido.RollOffMode = Enum.RollOffMode.InverseTapered
+			rugido.RollOffMinDistance = 30
+			rugido.RollOffMaxDistance = 320
+			rugido.Parent = seg
+			rugido:Play()
 		elseif i == 4 or i == 9 or i == 15 then
 			crearEmisorArena(seg, 7, 25)
 		end
@@ -198,8 +298,12 @@ local function construirShaiHulud(posInicial: Vector3): (Model, { Part }, Part)
 		end
 	end
 
+	colocarPetalos(bocaPart, petalos, 0)
+	ponerDientes(petalos)
+	local monticulo = crearMonticulo(modelo, bocaPart.Size.Y)
+
 	modelo.PrimaryPart = bocaPart
-	return modelo, segmentos, bocaPart
+	return modelo, segmentos, bocaPart, petalos, monticulo
 end
 
 local function limpiarGusano()
@@ -233,9 +337,41 @@ local function actualizarSegmentos(estado: any)
 	end
 end
 
+
+-- Abre o cierra la boca segun lo que hace el gusano y mueve la loma de arena que empuja delante.
+local function actualizarBocaYArena(g: any, paso: number)
+	local objetivo = 0.1
+	if g.modo == "perseguir" then
+		local personaje = g.objetivo and g.objetivo.Character
+		local raiz = personaje and personaje:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if raiz then
+			local d = (raiz.Position - g.posicionCabeza).Magnitude
+			objetivo = math.clamp(1 - (d - 25) / 60, 0.1, 1)
+		end
+	elseif g.modo == "emerge" then
+		objetivo = math.clamp(math.sin(math.min((os.clock() - g.inicio) / 3.8, 1) * math.pi) * 1.4, 0, 1)
+	end
+	local dif = objetivo - g.apertura
+	g.apertura += math.clamp(dif, -1.6 * paso, 1.6 * paso)
+	colocarPetalos(g.boca, g.petalos, g.apertura)
+
+	-- Loma de arena: solo cuando la cabeza va cerca o por debajo de la superficie
+	local m = g.monticulo
+	local cab = g.posicionCabeza
+	local superficie = alturaArenaAprox(cab.X, cab.Z)
+	local bajoArena = cab.Y < superficie + 4 and g.modo ~= "montar"
+	local frente = Vector3.new(-math.sin(g.yaw), 0, -math.cos(g.yaw))
+	local pos = Vector3.new(cab.X, superficie - m.Size.Y * 0.28, cab.Z) + frente * 8
+	m.CFrame = CFrame.lookAt(pos, pos + frente)
+	m.Transparency = if bajoArena then 0 else 1
+	local ola = m:FindFirstChild("OlaArena") :: ParticleEmitter?
+	if ola then
+		ola.Rate = if bajoArena then 26 elseif cab.Y < superficie + 12 then 12 else 0
+	end
+end
 local function crearEstadoGusano(posInicio: Vector3, yaw: number, modo: string, objetivo: Player?, jinete: Player?)
 	limpiarGusano()
-	local modelo, segmentos, boca = construirShaiHulud(posInicio)
+	local modelo, segmentos, boca, petalos, monticulo = construirShaiHulud(posInicio)
 	local dirAtras = Vector3.new(math.sin(yaw), 0, math.cos(yaw))
 	local historial: { Vector3 } = {}
 	for k = 1, NUM_SEGMENTOS * 4 + 8 do
@@ -246,6 +382,9 @@ local function crearEstadoGusano(posInicio: Vector3, yaw: number, modo: string, 
 		modelo = modelo,
 		segmentos = segmentos,
 		boca = boca,
+		petalos = petalos,
+		monticulo = monticulo,
+		apertura = 0,
 		modo = modo,
 		objetivo = objetivo,
 		jinete = jinete,
@@ -257,6 +396,7 @@ local function crearEstadoGusano(posInicio: Vector3, yaw: number, modo: string, 
 		desmontarSolicitado = false,
 	}
 	actualizarSegmentos(gusanoActual)
+	actualizarBocaYArena(gusanoActual, 0)
 end
 
 -- Inicia una persecucion letal real de Shai-Hulud contra un jugador que corre en arena abierta.
@@ -546,6 +686,7 @@ function GusanoServidor.start(remotes: Folder, detectarArenaAbierta: (Vector3) -
 		end
 
 		actualizarSegmentos(g)
+		actualizarBocaYArena(g, paso)
 	end)
 end
 
