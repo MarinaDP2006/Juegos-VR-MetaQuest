@@ -3,6 +3,7 @@ local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Dune")
 local Config = require(Shared:WaitForChild("Config"))
@@ -24,6 +25,10 @@ type NaveActiva = {
 	inputGiro: number,
 	inputVertical: number,
 	impulsoActivo: boolean,
+	pilotoEnVR: boolean,
+	rayParams: RaycastParams,
+	ultimoFiltroRay: number,
+	tweenAterrizaje: Tween?,
 	alas: { { parte: BasePart, weld: WeldConstraint?, lado: number, offsetBase: CFrame } },
 	linVel: LinearVelocity?,
 	alignOri: AlignOrientation?,
@@ -48,38 +53,81 @@ local function obtenerYaw(cf: CFrame): number
 	return math.atan2(-look.X, -look.Z)
 end
 
--- Calcula la altura del suelo o plataforma real debajo de la nave (para no atravesar dunas y posarse en patines).
+-- Calcula la altura del suelo o plataforma real debajo de la nave reutilizando RaycastParams y excluyendo a Shai-Hulud.
 local function alturaSueloBajoNave(nave: NaveActiva): number
-	local excluidos: { Instance } = { nave.modelo }
-	for _, j in Players:GetPlayers() do
-		if j.Character then
-			table.insert(excluidos, j.Character)
+	local ahora = os.clock()
+	if ahora - nave.ultimoFiltroRay >= 0.5 then
+		nave.ultimoFiltroRay = ahora
+		local excluidos: { Instance } = { nave.modelo }
+		for _, j in Players:GetPlayers() do
+			if j.Character then
+				table.insert(excluidos, j.Character)
+			end
+		end
+		local gusano = workspace:FindFirstChild("ShaiHuludColosal")
+		if gusano then
+			table.insert(excluidos, gusano)
+		end
+		nave.rayParams.FilterDescendantsInstances = excluidos
+	end
+	local pos = nave.chasis.Position
+	local hit = workspace:Raycast(Vector3.new(pos.X, pos.Y + 4, pos.Z), Vector3.new(0, -320, 0), nave.rayParams)
+	return if hit then hit.Position.Y else 0
+end
+
+local function restaurarAlas(nave: NaveActiva)
+	if not nave.esOrnitoptero then
+		return
+	end
+	for _, ala in nave.alas do
+		if ala.weld then
+			ala.weld.Enabled = false
+		end
+		ala.parte.CFrame = nave.chasis.CFrame * ala.offsetBase
+		if ala.weld then
+			ala.weld.Enabled = true
 		end
 	end
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = excluidos
-	local pos = nave.chasis.Position
-	local hit = workspace:Raycast(Vector3.new(pos.X, pos.Y + 4, pos.Z), Vector3.new(0, -320, 0), params)
-	return if hit then hit.Position.Y else 0
 end
 
 local function restaurarAlasYPosarEnPatines(nave: NaveActiva)
 	local sueloY = alturaSueloBajoNave(nave)
 	local alturaPatines = nave.alturaPatines
 	local pos = nave.chasis.Position
-	local destino = CFrame.new(pos.X, math.max(sueloY + alturaPatines, alturaPatines), pos.Z) * CFrame.Angles(0, nave.yaw, 0)
-	nave.modelo:PivotTo(destino)
-	if nave.esOrnitoptero then
-		for _, ala in nave.alas do
-			if ala.weld then
-				ala.weld.Enabled = false
-			end
-			ala.parte.CFrame = nave.chasis.CFrame * ala.offsetBase
-			if ala.weld then
-				ala.weld.Enabled = true
+	local destinoY = math.max(sueloY + alturaPatines, alturaPatines)
+	local destino = CFrame.new(pos.X, destinoY, pos.Z) * CFrame.Angles(0, nave.yaw, 0)
+	local dist = math.abs(pos.Y - destinoY)
+
+	if nave.tweenAterrizaje then
+		nave.tweenAterrizaje:Cancel()
+		nave.tweenAterrizaje = nil
+	end
+
+	if dist <= 12 then
+		nave.modelo:PivotTo(destino)
+		restaurarAlas(nave)
+	else
+		-- Descenso suave con Tween si se bajo en altura (> 12 studs) en vez de teletransporte brusco
+		restaurarAlas(nave)
+		for _, d in nave.modelo:GetDescendants() do
+			if d:IsA("BasePart") and d ~= nave.chasis then
+				d.Anchored = false
 			end
 		end
+		nave.chasis.Anchored = true
+		local dur = math.clamp(dist / 42, 0.35, 4.0)
+		local tw = TweenService:Create(nave.chasis, TweenInfo.new(dur, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), { CFrame = destino })
+		nave.tweenAterrizaje = tw
+		tw.Completed:Connect(function(estado)
+			if nave.tweenAterrizaje == tw then
+				nave.tweenAterrizaje = nil
+			end
+			if estado == Enum.PlaybackState.Completed and nave.piloto == nil then
+				anclarModelo(nave.modelo, true)
+				restaurarAlas(nave)
+			end
+		end)
+		tw:Play()
 	end
 end
 
@@ -167,6 +215,10 @@ local function registrarNave(inst: Instance)
 		end
 	end
 
+	local rayParams = RaycastParams.new()
+	rayParams.FilterType = Enum.RaycastFilterType.Exclude
+	rayParams.FilterDescendantsInstances = { inst }
+
 	local nave: NaveActiva = {
 		modelo = inst,
 		chasis = chasis,
@@ -182,6 +234,10 @@ local function registrarNave(inst: Instance)
 		inputGiro = 0,
 		inputVertical = 0,
 		impulsoActivo = false,
+		pilotoEnVR = false,
+		rayParams = rayParams,
+		ultimoFiltroRay = 0,
+		tweenAterrizaje = nil,
 		alas = alas,
 		linVel = nil,
 		alignOri = nil,
@@ -217,12 +273,17 @@ local function registrarNave(inst: Instance)
 			local personaje = ocupante.Parent
 			local jugador = personaje and Players:GetPlayerFromCharacter(personaje)
 			if jugador then
+				if nave.tweenAterrizaje then
+					nave.tweenAterrizaje:Cancel()
+					nave.tweenAterrizaje = nil
+				end
 				nave.piloto = jugador
 				nave.yaw = obtenerYaw(chasis.CFrame)
 				nave.inputAdelante = 0
 				nave.inputGiro = 0
 				nave.inputVertical = 0
 				nave.impulsoActivo = false
+				nave.pilotoEnVR = false
 				nave.ultimoAbandono = 0
 				pilotoANave[jugador] = nave
 				if prompt then
@@ -288,6 +349,9 @@ function NavesServidor.start(remotes: Folder)
 		nave.inputGiro = math.clamp(tonumber(datos.giro) or 0, -1, 1)
 		nave.inputVertical = math.clamp(tonumber(datos.vertical) or 0, -1, 1)
 		nave.impulsoActivo = datos.impulso == true
+		if type(datos.vr) == "boolean" then
+			nave.pilotoEnVR = datos.vr
+		end
 		if datos.salir == true and nave.asiento.Occupant then
 			nave.asiento.Occupant.Sit = false
 		end
@@ -308,16 +372,17 @@ function NavesServidor.start(remotes: Folder)
 
 		for _, nave in naves do
 			if nave.piloto and nave.linVel and nave.alignOri then
-				-- Giro yaw + alabeo e inclinacion cinematograficos
-				nave.yaw += -nave.inputGiro * 1.65 * paso
-				local pitch = math.rad(-nave.inputAdelante * 9 + nave.inputVertical * 7)
-				local roll = math.rad(-nave.inputGiro * 18)
+				-- Giro yaw + alabeo e inclinacion (en VR sin pitch ni roll para evitar mareos)
+				nave.yaw += -nave.inputGiro * (if nave.pilotoEnVR then 1.25 else 1.65) * paso
+				local pitch = if nave.pilotoEnVR then 0 else math.rad(-nave.inputAdelante * 9 + nave.inputVertical * 7)
+				local roll = if nave.pilotoEnVR then 0 else math.rad(-nave.inputGiro * 18)
 				nave.alignOri.CFrame = CFrame.Angles(0, nave.yaw, 0) * CFrame.Angles(pitch, 0, roll)
 
 				local factorImpulso = if nave.impulsoActivo then 1.65 else 1
+				local factorVR = if nave.pilotoEnVR then 0.8 else 1
 				local dirFrente = Vector3.new(-math.sin(nave.yaw), 0, -math.cos(nave.yaw))
-				local velH = dirFrente * (nave.inputAdelante * nave.velocidadMax * factorImpulso)
-				local velV = if nave.soloTerrestre then 0 else nave.inputVertical * (if nave.impulsoActivo then 62 else 46)
+				local velH = dirFrente * (nave.inputAdelante * nave.velocidadMax * factorImpulso * factorVR)
+				local velV = if nave.soloTerrestre then 0 else nave.inputVertical * (if nave.impulsoActivo then 62 else 46) * factorVR
 
 				-- Limites del mundo abierto 1600x1600 y techo/suelo seguros (se adapta a dunas y plataformas)
 				local pos = nave.chasis.Position

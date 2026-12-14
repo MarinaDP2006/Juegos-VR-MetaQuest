@@ -1,5 +1,6 @@
 -- Cliente de Dune: 100% 3a persona en PC, controles de vuelo de naves y monta de Shai-Hulud; Modo VR SOLO disponible en Meta Quest.
 local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
@@ -65,6 +66,7 @@ end
 local ManosRobot = require(script:WaitForChild("ManosRobot"))
 local InterfazDune = require(script:WaitForChild("InterfazDune"))
 local AmbienteCliente = require(script:WaitForChild("AmbienteCliente"))
+local ControlesVuelo = require(script:WaitForChild("ControlesVuelo"))
 
 local manos = ManosRobot.new()
 local modoVR = false
@@ -107,6 +109,9 @@ EstadoVuelo.OnClientEvent:Connect(function(datos)
 		return
 	end
 	modoControlActivo = if datos.activo then tostring(datos.modo or "ninguno") else "ninguno"
+	ControlesVuelo.setModoNave(modoControlActivo == "nave")
+	-- Evita que la tecla E (subir en la nave) active un ProximityPrompt cercano al volar bajo
+	ProximityPromptService.Enabled = (modoControlActivo == "ninguno")
 	if not modoVR then
 		player.CameraMaxZoomDistance = if modoControlActivo ~= "ninguno" then 52 else 30
 	end
@@ -180,14 +185,18 @@ RunService.Heartbeat:Connect(function(dt)
 	acumuladorEnvio = 0
 
 	if modoControlActivo == "nave" then
-		local adelante = (UserInputService:IsKeyDown(Enum.KeyCode.W) and 1 or 0) - (UserInputService:IsKeyDown(Enum.KeyCode.S) and 1 or 0)
-		local giro = (UserInputService:IsKeyDown(Enum.KeyCode.D) and 1 or 0) - (UserInputService:IsKeyDown(Enum.KeyCode.A) and 1 or 0)
-		local vertical = (UserInputService:IsKeyDown(Enum.KeyCode.E) and 1 or 0) - (UserInputService:IsKeyDown(Enum.KeyCode.Q) and 1 or 0)
-		local impulso = UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) or UserInputService:IsKeyDown(Enum.KeyCode.RightShift)
-		ControlNave:FireServer({ adelante = adelante, giro = giro, vertical = vertical, impulso = impulso })
+		local adelante, giro, vertical, impulso, salir = ControlesVuelo.leer()
+		ControlNave:FireServer({
+			adelante = adelante,
+			giro = giro,
+			vertical = vertical,
+			impulso = impulso,
+			salir = salir,
+			vr = VRService.VREnabled,
+		})
 	elseif modoControlActivo == "gusano" then
-		local giro = (UserInputService:IsKeyDown(Enum.KeyCode.D) and 1 or 0) - (UserInputService:IsKeyDown(Enum.KeyCode.A) and 1 or 0)
-		ControlGusano:FireServer({ giro = giro })
+		local _, giro, _, _, salir = ControlesVuelo.leer()
+		ControlGusano:FireServer({ giro = giro, desmontar = salir })
 	end
 end)
 

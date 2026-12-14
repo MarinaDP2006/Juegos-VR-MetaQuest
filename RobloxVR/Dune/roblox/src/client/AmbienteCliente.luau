@@ -117,9 +117,15 @@ function AmbienteCliente.start(vrInicial: boolean)
 			caja.Parent = camara
 		end
 		caja.CFrame = CFrame.new(camara.CFrame.Position)
-		-- Dentro de naves o cuevas muy por debajo de la superficie no tiene sentido; se apaga si estas bajo tierra lejos.
+		-- Dentro de cuevas muy profundas se apaga el polvo; intensidad sincronizada con la tormenta del servidor (sin pisar Atmosphere)
 		if emisor then
 			emisor.Enabled = camara.CFrame.Position.Y > -50
+			local servidor = workspace:GetAttribute("IntensidadTormenta")
+			local intensidad = if type(servidor) == "number" then math.clamp(servidor, 0, 1) else 0
+			local baseRate = if modoVR then Config.Ambiente.Polvo.RitmoVR else Config.Ambiente.Polvo.Ritmo
+			local extraRate = if modoVR then 10 else 28
+			emisor.Rate = baseRate + intensidad * extraRate
+			emisor.Acceleration = Config.Ambiente.Polvo.Viento * (1 + intensidad * 2.5)
 		end
 	end)
 end

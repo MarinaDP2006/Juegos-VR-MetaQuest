@@ -113,12 +113,12 @@ function TrajeDune.vestir(personaje: Model, torso: BasePart, cabeza: BasePart?, 
 	local cfInsignia = base * CFrame.new(0.28 * e, 0.28 * e, -(zEsp + 0.03)) * CFrame.Angles(0, math.rad(90), 0)
 	pieza(personaje, torso, "InsigniaPecho", Enum.PartType.Cylinder, Vector3.new(0.06, 0.36 * e, 0.36 * e), cfInsignia, colores.acento, Enum.Material.Metal)
 
-	-- 6) Capucha Fremen: elipsoide ajustada a los 3 ejes reales de la cabeza con tono del traje contrastado
+	-- 6) Capucha Fremen: elipsoide ajustada a los 3 ejes dejando libres mejillas y Ojos de Ibad de perfil
 	if esFremen and conCapucha ~= false and cabeza then
-		local sx = math.max(cabeza.Size.X * 1.44, 1.08)
-		local sy = math.max(cabeza.Size.Y * 1.24, 1.22)
-		local sz = math.max(cabeza.Size.Z * 1.38, 1.16)
-		local cf = cabeza.CFrame * CFrame.new(0, cabeza.Size.Y * 0.07, cabeza.Size.Z * 0.3)
+		local sx = math.max(cabeza.Size.X * 1.30, 1.02)
+		local sy = math.max(cabeza.Size.Y * 1.22, 1.20)
+		local sz = math.max(cabeza.Size.Z * 1.34, 1.14)
+		local cf = cabeza.CFrame * CFrame.new(0, cabeza.Size.Y * 0.07, cabeza.Size.Z * 0.36)
 		local colorCapucha = colores.torso:Lerp(colores.capa, 0.45)
 		local capucha = pieza(personaje, cabeza, "Capucha", Enum.PartType.Block, Vector3.new(sx, sy, sz), cf, colorCapucha, Enum.Material.Fabric)
 		local malla = Instance.new("SpecialMesh")

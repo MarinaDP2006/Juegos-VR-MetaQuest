@@ -5765,6 +5765,7 @@ local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Dune")
 local Config = require(Shared:WaitForChild("Config"))
@@ -5786,6 +5787,10 @@ type NaveActiva = {
 	inputGiro: number,
 	inputVertical: number,
 	impulsoActivo: boolean,
+	pilotoEnVR: boolean,
+	rayParams: RaycastParams,
+	ultimoFiltroRay: number,
+	tweenAterrizaje: Tween?,
 	alas: { { parte: BasePart, weld: WeldConstraint?, lado: number, offsetBase: CFrame } },
 	linVel: LinearVelocity?,
 	alignOri: AlignOrientation?,
@@ -5810,38 +5815,81 @@ local function obtenerYaw(cf: CFrame): number
 	return math.atan2(-look.X, -look.Z)
 end
 
--- Calcula la altura del suelo o plataforma real debajo de la nave (para no atravesar dunas y posarse en patines).
+-- Calcula la altura del suelo o plataforma real debajo de la nave reutilizando RaycastParams y excluyendo a Shai-Hulud.
 local function alturaSueloBajoNave(nave: NaveActiva): number
-	local excluidos: { Instance } = { nave.modelo }
-	for _, j in Players:GetPlayers() do
-		if j.Character then
-			table.insert(excluidos, j.Character)
+	local ahora = os.clock()
+	if ahora - nave.ultimoFiltroRay >= 0.5 then
+		nave.ultimoFiltroRay = ahora
+		local excluidos: { Instance } = { nave.modelo }
+		for _, j in Players:GetPlayers() do
+			if j.Character then
+				table.insert(excluidos, j.Character)
+			end
+		end
+		local gusano = workspace:FindFirstChild("ShaiHuludColosal")
+		if gusano then
+			table.insert(excluidos, gusano)
+		end
+		nave.rayParams.FilterDescendantsInstances = excluidos
+	end
+	local pos = nave.chasis.Position
+	local hit = workspace:Raycast(Vector3.new(pos.X, pos.Y + 4, pos.Z), Vector3.new(0, -320, 0), nave.rayParams)
+	return if hit then hit.Position.Y else 0
+end
+
+local function restaurarAlas(nave: NaveActiva)
+	if not nave.esOrnitoptero then
+		return
+	end
+	for _, ala in nave.alas do
+		if ala.weld then
+			ala.weld.Enabled = false
+		end
+		ala.parte.CFrame = nave.chasis.CFrame * ala.offsetBase
+		if ala.weld then
+			ala.weld.Enabled = true
 		end
 	end
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = excluidos
-	local pos = nave.chasis.Position
-	local hit = workspace:Raycast(Vector3.new(pos.X, pos.Y + 4, pos.Z), Vector3.new(0, -320, 0), params)
-	return if hit then hit.Position.Y else 0
 end
 
 local function restaurarAlasYPosarEnPatines(nave: NaveActiva)
 	local sueloY = alturaSueloBajoNave(nave)
 	local alturaPatines = nave.alturaPatines
 	local pos = nave.chasis.Position
-	local destino = CFrame.new(pos.X, math.max(sueloY + alturaPatines, alturaPatines), pos.Z) * CFrame.Angles(0, nave.yaw, 0)
-	nave.modelo:PivotTo(destino)
-	if nave.esOrnitoptero then
-		for _, ala in nave.alas do
-			if ala.weld then
-				ala.weld.Enabled = false
-			end
-			ala.parte.CFrame = nave.chasis.CFrame * ala.offsetBase
-			if ala.weld then
-				ala.weld.Enabled = true
+	local destinoY = math.max(sueloY + alturaPatines, alturaPatines)
+	local destino = CFrame.new(pos.X, destinoY, pos.Z) * CFrame.Angles(0, nave.yaw, 0)
+	local dist = math.abs(pos.Y - destinoY)
+
+	if nave.tweenAterrizaje then
+		nave.tweenAterrizaje:Cancel()
+		nave.tweenAterrizaje = nil
+	end
+
+	if dist <= 12 then
+		nave.modelo:PivotTo(destino)
+		restaurarAlas(nave)
+	else
+		-- Descenso suave con Tween si se bajo en altura (> 12 studs) en vez de teletransporte brusco
+		restaurarAlas(nave)
+		for _, d in nave.modelo:GetDescendants() do
+			if d:IsA("BasePart") and d ~= nave.chasis then
+				d.Anchored = false
 			end
 		end
+		nave.chasis.Anchored = true
+		local dur = math.clamp(dist / 42, 0.35, 4.0)
+		local tw = TweenService:Create(nave.chasis, TweenInfo.new(dur, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), { CFrame = destino })
+		nave.tweenAterrizaje = tw
+		tw.Completed:Connect(function(estado)
+			if nave.tweenAterrizaje == tw then
+				nave.tweenAterrizaje = nil
+			end
+			if estado == Enum.PlaybackState.Completed and nave.piloto == nil then
+				anclarModelo(nave.modelo, true)
+				restaurarAlas(nave)
+			end
+		end)
+		tw:Play()
 	end
 end
 
@@ -5929,6 +5977,10 @@ local function registrarNave(inst: Instance)
 		end
 	end
 
+	local rayParams = RaycastParams.new()
+	rayParams.FilterType = Enum.RaycastFilterType.Exclude
+	rayParams.FilterDescendantsInstances = { inst }
+
 	local nave: NaveActiva = {
 		modelo = inst,
 		chasis = chasis,
@@ -5944,6 +5996,10 @@ local function registrarNave(inst: Instance)
 		inputGiro = 0,
 		inputVertical = 0,
 		impulsoActivo = false,
+		pilotoEnVR = false,
+		rayParams = rayParams,
+		ultimoFiltroRay = 0,
+		tweenAterrizaje = nil,
 		alas = alas,
 		linVel = nil,
 		alignOri = nil,
@@ -5979,12 +6035,17 @@ local function registrarNave(inst: Instance)
 			local personaje = ocupante.Parent
 			local jugador = personaje and Players:GetPlayerFromCharacter(personaje)
 			if jugador then
+				if nave.tweenAterrizaje then
+					nave.tweenAterrizaje:Cancel()
+					nave.tweenAterrizaje = nil
+				end
 				nave.piloto = jugador
 				nave.yaw = obtenerYaw(chasis.CFrame)
 				nave.inputAdelante = 0
 				nave.inputGiro = 0
 				nave.inputVertical = 0
 				nave.impulsoActivo = false
+				nave.pilotoEnVR = false
 				nave.ultimoAbandono = 0
 				pilotoANave[jugador] = nave
 				if prompt then
@@ -6050,6 +6111,9 @@ function NavesServidor.start(remotes: Folder)
 		nave.inputGiro = math.clamp(tonumber(datos.giro) or 0, -1, 1)
 		nave.inputVertical = math.clamp(tonumber(datos.vertical) or 0, -1, 1)
 		nave.impulsoActivo = datos.impulso == true
+		if type(datos.vr) == "boolean" then
+			nave.pilotoEnVR = datos.vr
+		end
 		if datos.salir == true and nave.asiento.Occupant then
 			nave.asiento.Occupant.Sit = false
 		end
@@ -6070,16 +6134,17 @@ function NavesServidor.start(remotes: Folder)
 
 		for _, nave in naves do
 			if nave.piloto and nave.linVel and nave.alignOri then
-				-- Giro yaw + alabeo e inclinacion cinematograficos
-				nave.yaw += -nave.inputGiro * 1.65 * paso
-				local pitch = math.rad(-nave.inputAdelante * 9 + nave.inputVertical * 7)
-				local roll = math.rad(-nave.inputGiro * 18)
+				-- Giro yaw + alabeo e inclinacion (en VR sin pitch ni roll para evitar mareos)
+				nave.yaw += -nave.inputGiro * (if nave.pilotoEnVR then 1.25 else 1.65) * paso
+				local pitch = if nave.pilotoEnVR then 0 else math.rad(-nave.inputAdelante * 9 + nave.inputVertical * 7)
+				local roll = if nave.pilotoEnVR then 0 else math.rad(-nave.inputGiro * 18)
 				nave.alignOri.CFrame = CFrame.Angles(0, nave.yaw, 0) * CFrame.Angles(pitch, 0, roll)
 
 				local factorImpulso = if nave.impulsoActivo then 1.65 else 1
+				local factorVR = if nave.pilotoEnVR then 0.8 else 1
 				local dirFrente = Vector3.new(-math.sin(nave.yaw), 0, -math.cos(nave.yaw))
-				local velH = dirFrente * (nave.inputAdelante * nave.velocidadMax * factorImpulso)
-				local velV = if nave.soloTerrestre then 0 else nave.inputVertical * (if nave.impulsoActivo then 62 else 46)
+				local velH = dirFrente * (nave.inputAdelante * nave.velocidadMax * factorImpulso * factorVR)
+				local velV = if nave.soloTerrestre then 0 else nave.inputVertical * (if nave.impulsoActivo then 62 else 46) * factorVR
 
 				-- Limites del mundo abierto 1600x1600 y techo/suelo seguros (se adapta a dunas y plataformas)
 				local pos = nave.chasis.Position
@@ -6598,74 +6663,133 @@ return TiendaServidor
         <Properties>
           <string name="Name">TormentaServidor</string>
           <string name="Source"><![CDATA[-- Tormenta de Coriolis: evento del servidor para que todos la vivan a la vez.
--- El servidor solo decide CUANDO y CUANTO (atributo "IntensidadTormenta" en workspace, 0..1);
--- cada cliente pinta el polvo, la luz y el sonido (TormentaCliente), y dentro del Sietch y
--- de los Refugios no hay tormenta.
+-- El servidor solo decide CUANDO y CUANTO; cada cliente la pinta (TormentaCliente).
+-- Atributos en workspace que leen los clientes:
+--   FaseTormenta        "calma" | "aviso" (el muro de arena avanza por el horizonte) | "activa" | "amaina"
+--   InicioFase          workspace:GetServerTimeNow() al empezar la fase
+--   DuracionFase        segundos que dura la fase
+--   IntensidadTormenta  0..1 dentro de la tormenta
+--   VientoTormenta      Vector3 horizontal unitario (de donde a donde sopla)
+-- Dentro del Sietch y de los Refugios no hay tormenta (lo comprueba cada cliente).
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Dune")
+local Config = require(Shared:WaitForChild("Config"))
 
 local TormentaServidor = {}
 
 local PERIODO_MIN = 210 -- segundos de calma entre tormentas
 local PERIODO_MAX = 330
-local AVISO_ANTES = 15 -- aviso en la interfaz antes de que llegue
-local SUBIDA = 10 -- segundos hasta la intensidad maxima
-local PLENA = 28
-local BAJADA = 12
+local AVISO = 25 -- el muro de arena se ve venir por el horizonte
+local SUBIDA = 6 -- el muro pasa por encima
+local PLENA = 35
+local BAJADA = 15
+
+-- Opcional y APAGADO por defecto: dano leve a quien se quede a la intemperie.
+local DANO_ACTIVO = false
+local DANO_POR_TICK = 2
+local TICK_DANO = 3
+
+local REFUGIOS = {
+	{ lugar = "SietchTabr", radio = 62 },
+	{ lugar = "Refugios", radio = 48 },
+}
 
 local activa = false
+local notificacionGuardada: RemoteEvent? = nil
 
-local function avisarTodos(notificacion: RemoteEvent, titulo: string, texto: string)
-	for _, j in Players:GetPlayers() do
-		notificacion:FireClient(j, { tipo = "tormenta", titulo = titulo, texto = texto })
+local function aCubierto(pos: Vector3): boolean
+	for _, r in REFUGIOS do
+		local info = Config.LugaresInfo[r.lugar]
+		if info and info.centro then
+			if Vector3.new(pos.X - info.centro.X, 0, pos.Z - info.centro.Z).Magnitude < r.radio then
+				return true
+			end
+		end
 	end
+	return pos.Y < -40
+end
+
+local function avisarTodos(titulo: string, texto: string)
+	local n = notificacionGuardada
+	if not n then
+		return
+	end
+	for _, j in Players:GetPlayers() do
+		n:FireClient(j, { tipo = "tormenta", titulo = titulo, texto = texto })
+	end
+end
+
+local function fase(nombre: string, duracion: number)
+	workspace:SetAttribute("FaseTormenta", nombre)
+	workspace:SetAttribute("InicioFase", workspace:GetServerTimeNow())
+	workspace:SetAttribute("DuracionFase", duracion)
 end
 
 local function rampa(desde: number, hasta: number, segundos: number)
-	local pasos = math.max(1, math.floor(segundos / 0.5))
+	local pasos = math.max(1, math.floor(segundos / 0.25))
 	for i = 1, pasos do
 		workspace:SetAttribute("IntensidadTormenta", desde + (hasta - desde) * (i / pasos))
-		task.wait(0.5)
+		task.wait(0.25)
 	end
 end
 
-local function lanzarTormenta(notificacion: RemoteEvent)
+local function lanzarTormenta()
 	if activa then
 		return
 	end
 	activa = true
-	-- Direccion del viento de esta tormenta (horizontal), la leen los clientes
 	local ang = math.random() * math.pi * 2
 	workspace:SetAttribute("VientoTormenta", Vector3.new(math.cos(ang), 0, math.sin(ang)))
 
-	avisarTodos(notificacion, "Tormenta de Coriolis", "Se acerca una tormenta de arena. Busca refugio en el Sietch o en los Refugios.")
-	task.wait(AVISO_ANTES)
+	fase("aviso", AVISO)
+	avisarTodos("Tormenta de Coriolis", "Un muro de arena avanza por el horizonte. Busca refugio en el Sietch o en los Refugios.")
+	task.wait(AVISO)
+
+	fase("activa", SUBIDA + PLENA)
 	rampa(0, 1, SUBIDA)
-	task.wait(PLENA)
+	if DANO_ACTIVO then
+		local fin = os.clock() + PLENA
+		while os.clock() < fin do
+			for _, j in Players:GetPlayers() do
+				local personaje = j.Character
+				local hum = personaje and personaje:FindFirstChildOfClass("Humanoid")
+				local raiz = personaje and personaje:FindFirstChild("HumanoidRootPart") :: BasePart?
+				if hum and raiz and hum.Health > 0 and hum.SeatPart == nil and not aCubierto(raiz.Position) then
+					hum:TakeDamage(DANO_POR_TICK)
+				end
+			end
+			task.wait(TICK_DANO)
+		end
+	else
+		task.wait(PLENA)
+	end
+
+	fase("amaina", BAJADA)
 	rampa(1, 0, BAJADA)
 	workspace:SetAttribute("IntensidadTormenta", 0)
-	avisarTodos(notificacion, "La tormenta amaina", "El viento se calma sobre Arrakis.")
+	fase("calma", 0)
+	avisarTodos("La tormenta amaina", "El viento se calma y el sol vuelve a asomar sobre Arrakis.")
 	activa = false
 end
 
--- Para probar en Studio desde la barra de comandos:
+-- Para probar en Studio (barra de comandos, en Play):
 -- require(game.ServerScriptService.DuneServer.TormentaServidor).lanzarAhora()
-local notificacionGuardada: RemoteEvent? = nil
 function TormentaServidor.lanzarAhora()
-	if notificacionGuardada then
-		task.spawn(lanzarTormenta, notificacionGuardada)
-	end
+	task.spawn(lanzarTormenta)
 end
 
 function TormentaServidor.start(remotes: Folder)
-	local notificacion = remotes:WaitForChild("NotificacionDune") :: RemoteEvent
-	notificacionGuardada = notificacion
+	notificacionGuardada = remotes:WaitForChild("NotificacionDune") :: RemoteEvent
 	workspace:SetAttribute("IntensidadTormenta", 0)
 	workspace:SetAttribute("VientoTormenta", Vector3.new(1, 0, 0.3).Unit)
+	fase("calma", 0)
 
 	task.spawn(function()
 		while true do
 			task.wait(math.random(PERIODO_MIN, PERIODO_MAX))
-			lanzarTormenta(notificacion)
+			lanzarTormenta()
 		end
 	end)
 end
@@ -6792,12 +6916,12 @@ function TrajeDune.vestir(personaje: Model, torso: BasePart, cabeza: BasePart?, 
 	local cfInsignia = base * CFrame.new(0.28 * e, 0.28 * e, -(zEsp + 0.03)) * CFrame.Angles(0, math.rad(90), 0)
 	pieza(personaje, torso, "InsigniaPecho", Enum.PartType.Cylinder, Vector3.new(0.06, 0.36 * e, 0.36 * e), cfInsignia, colores.acento, Enum.Material.Metal)
 
-	-- 6) Capucha Fremen: elipsoide ajustada a los 3 ejes reales de la cabeza con tono del traje contrastado
+	-- 6) Capucha Fremen: elipsoide ajustada a los 3 ejes dejando libres mejillas y Ojos de Ibad de perfil
 	if esFremen and conCapucha ~= false and cabeza then
-		local sx = math.max(cabeza.Size.X * 1.44, 1.08)
-		local sy = math.max(cabeza.Size.Y * 1.24, 1.22)
-		local sz = math.max(cabeza.Size.Z * 1.38, 1.16)
-		local cf = cabeza.CFrame * CFrame.new(0, cabeza.Size.Y * 0.07, cabeza.Size.Z * 0.3)
+		local sx = math.max(cabeza.Size.X * 1.30, 1.02)
+		local sy = math.max(cabeza.Size.Y * 1.22, 1.20)
+		local sz = math.max(cabeza.Size.Z * 1.34, 1.14)
+		local cf = cabeza.CFrame * CFrame.new(0, cabeza.Size.Y * 0.07, cabeza.Size.Z * 0.36)
 		local colorCapucha = colores.torso:Lerp(colores.capa, 0.45)
 		local capucha = pieza(personaje, cabeza, "Capucha", Enum.PartType.Block, Vector3.new(sx, sy, sz), cf, colorCapucha, Enum.Material.Fabric)
 		local malla = Instance.new("SpecialMesh")
@@ -194527,6 +194651,7 @@ return VestuarioServidor
           <string name="Name">DuneClient</string>
           <string name="Source"><![CDATA[-- Cliente de Dune: 100% 3a persona en PC, controles de vuelo de naves y monta de Shai-Hulud; Modo VR SOLO disponible en Meta Quest.
 local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
@@ -194592,6 +194717,7 @@ end
 local ManosRobot = require(script:WaitForChild("ManosRobot"))
 local InterfazDune = require(script:WaitForChild("InterfazDune"))
 local AmbienteCliente = require(script:WaitForChild("AmbienteCliente"))
+local ControlesVuelo = require(script:WaitForChild("ControlesVuelo"))
 
 local manos = ManosRobot.new()
 local modoVR = false
@@ -194634,6 +194760,9 @@ EstadoVuelo.OnClientEvent:Connect(function(datos)
 		return
 	end
 	modoControlActivo = if datos.activo then tostring(datos.modo or "ninguno") else "ninguno"
+	ControlesVuelo.setModoNave(modoControlActivo == "nave")
+	-- Evita que la tecla E (subir en la nave) active un ProximityPrompt cercano al volar bajo
+	ProximityPromptService.Enabled = (modoControlActivo == "ninguno")
 	if not modoVR then
 		player.CameraMaxZoomDistance = if modoControlActivo ~= "ninguno" then 52 else 30
 	end
@@ -194707,14 +194836,18 @@ RunService.Heartbeat:Connect(function(dt)
 	acumuladorEnvio = 0
 
 	if modoControlActivo == "nave" then
-		local adelante = (UserInputService:IsKeyDown(Enum.KeyCode.W) and 1 or 0) - (UserInputService:IsKeyDown(Enum.KeyCode.S) and 1 or 0)
-		local giro = (UserInputService:IsKeyDown(Enum.KeyCode.D) and 1 or 0) - (UserInputService:IsKeyDown(Enum.KeyCode.A) and 1 or 0)
-		local vertical = (UserInputService:IsKeyDown(Enum.KeyCode.E) and 1 or 0) - (UserInputService:IsKeyDown(Enum.KeyCode.Q) and 1 or 0)
-		local impulso = UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) or UserInputService:IsKeyDown(Enum.KeyCode.RightShift)
-		ControlNave:FireServer({ adelante = adelante, giro = giro, vertical = vertical, impulso = impulso })
+		local adelante, giro, vertical, impulso, salir = ControlesVuelo.leer()
+		ControlNave:FireServer({
+			adelante = adelante,
+			giro = giro,
+			vertical = vertical,
+			impulso = impulso,
+			salir = salir,
+			vr = VRService.VREnabled,
+		})
 	elseif modoControlActivo == "gusano" then
-		local giro = (UserInputService:IsKeyDown(Enum.KeyCode.D) and 1 or 0) - (UserInputService:IsKeyDown(Enum.KeyCode.A) and 1 or 0)
-		ControlGusano:FireServer({ giro = giro })
+		local _, giro, _, _, salir = ControlesVuelo.leer()
+		ControlGusano:FireServer({ giro = giro, desmontar = salir })
 	end
 end)
 
@@ -194850,9 +194983,15 @@ function AmbienteCliente.start(vrInicial: boolean)
 			caja.Parent = camara
 		end
 		caja.CFrame = CFrame.new(camara.CFrame.Position)
-		-- Dentro de naves o cuevas muy por debajo de la superficie no tiene sentido; se apaga si estas bajo tierra lejos.
+		-- Dentro de cuevas muy profundas se apaga el polvo; intensidad sincronizada con la tormenta del servidor (sin pisar Atmosphere)
 		if emisor then
 			emisor.Enabled = camara.CFrame.Position.Y > -50
+			local servidor = workspace:GetAttribute("IntensidadTormenta")
+			local intensidad = if type(servidor) == "number" then math.clamp(servidor, 0, 1) else 0
+			local baseRate = if modoVR then Config.Ambiente.Polvo.RitmoVR else Config.Ambiente.Polvo.Ritmo
+			local extraRate = if modoVR then 10 else 28
+			emisor.Rate = baseRate + intensidad * extraRate
+			emisor.Acceleration = Config.Ambiente.Polvo.Viento * (1 + intensidad * 2.5)
 		end
 	end)
 end
@@ -194862,6 +195001,218 @@ return AmbienteCliente
           </Properties>
         </Item>
         <Item class="ModuleScript" referent="5712">
+          <Properties>
+            <string name="Name">ControlesVuelo</string>
+            <string name="Source"><![CDATA[-- Lectura de controles de vuelo para TODAS las plataformas (PC, mando, movil y Meta Quest 3).
+-- No envia nada por si solo: init.client llama a ControlesVuelo.leer() y manda el resultado
+-- con ControlNave / ControlGusano como ya hace hoy (ver docs/REVISION_ANTIGRAVITY.md, punto 0).
+--
+--   PC ............ W/S avanzar, A/D girar, E subir, Q bajar, Shift impulso, Espacio salir
+--   Mando ......... stick izq avanzar/girar, RT subir, LT bajar, pulsar stick izq impulso, A salir
+--   Movil ......... joystick tactil avanzar/girar + botones en pantalla SUBIR / BAJAR / IMPULSO / SALIR
+--   Quest 3 ....... stick izq avanzar/girar, stick der arriba/abajo = subir/bajar suave,
+--                   gatillo der subir, gatillo izq bajar, pulsar stick izq impulso, A o X salir
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local VRService = game:GetService("VRService")
+
+local ControlesVuelo = {}
+
+local jugador = Players.LocalPlayer
+local controlesJugador: any = nil
+local tactil = { subir = false, bajar = false, impulso = false }
+local salirPedido = false
+
+local ZONA_MUERTA = 0.18
+
+local function controles(): any
+	if controlesJugador then
+		return controlesJugador
+	end
+	local ok, modulo = pcall(function()
+		local scripts = jugador:WaitForChild("PlayerScripts")
+		return require(scripts:WaitForChild("PlayerModule") :: ModuleScript)
+	end)
+	if ok and modulo then
+		controlesJugador = modulo:GetControls()
+	end
+	return controlesJugador
+end
+
+local function suave(v: number): number
+	if math.abs(v) < ZONA_MUERTA then
+		return 0
+	end
+	-- Curva suave: mas precision en movimientos pequenos (menos mareo en VR)
+	local s = (math.abs(v) - ZONA_MUERTA) / (1 - ZONA_MUERTA)
+	return math.sign(v) * s * s
+end
+
+local function boton(b: Enum.KeyCode): boolean
+	return UserInputService:IsGamepadButtonDown(Enum.UserInputType.Gamepad1, b)
+end
+
+local function gatillo(b: Enum.KeyCode): number
+	for _, estado in UserInputService:GetGamepadState(Enum.UserInputType.Gamepad1) do
+		if estado.KeyCode == b then
+			return estado.Position.Z
+		end
+	end
+	return 0
+end
+
+local function stickDerecho(): Vector3
+	for _, estado in UserInputService:GetGamepadState(Enum.UserInputType.Gamepad1) do
+		if estado.KeyCode == Enum.KeyCode.Thumbstick2 then
+			return estado.Position
+		end
+	end
+	return Vector3.zero
+end
+
+-- Devuelve adelante, giro, vertical (-1..1), impulso y si se ha pedido salir (solo una vez).
+function ControlesVuelo.leer(): (number, number, number, boolean, boolean)
+	local tecla = function(k: Enum.KeyCode): number
+		return if UserInputService:IsKeyDown(k) then 1 else 0
+	end
+
+	-- Teclado
+	local adelante = tecla(Enum.KeyCode.W) - tecla(Enum.KeyCode.S)
+	local giro = tecla(Enum.KeyCode.D) - tecla(Enum.KeyCode.A)
+	local vertical = tecla(Enum.KeyCode.E) - tecla(Enum.KeyCode.Q)
+	local impulso = UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) or UserInputService:IsKeyDown(Enum.KeyCode.RightShift)
+
+	-- Joystick (mando, stick de Quest y joystick tactil) a traves del PlayerModule de Roblox
+	local c = controles()
+	if c and adelante == 0 and giro == 0 then
+		local mv: Vector3 = c:GetMoveVector()
+		adelante = suave(-mv.Z)
+		giro = suave(mv.X)
+	end
+
+	-- Gatillos y stick derecho (mando y Quest)
+	if UserInputService.GamepadEnabled or VRService.VREnabled then
+		local sube = gatillo(Enum.KeyCode.ButtonR2)
+		local baja = gatillo(Enum.KeyCode.ButtonL2)
+		if boton(Enum.KeyCode.ButtonR2) then
+			sube = math.max(sube, 1)
+		end
+		if boton(Enum.KeyCode.ButtonL2) then
+			baja = math.max(baja, 1)
+		end
+		local v = sube - baja
+		if math.abs(v) < 0.05 and VRService.VREnabled then
+			v = suave(stickDerecho().Y) * 0.6 -- subir/bajar suave con el stick derecho en Quest
+		end
+		if math.abs(v) > math.abs(vertical) then
+			vertical = v
+		end
+		impulso = impulso or boton(Enum.KeyCode.ButtonL3)
+		if boton(Enum.KeyCode.ButtonX) then
+			salirPedido = true
+		end
+	end
+
+	-- Botones tactiles
+	if tactil.subir then
+		vertical = 1
+	elseif tactil.bajar then
+		vertical = -1
+	end
+	impulso = impulso or tactil.impulso
+
+	local salir = salirPedido
+	salirPedido = false
+	return math.clamp(adelante, -1, 1), math.clamp(giro, -1, 1), math.clamp(vertical, -1, 1), impulso, salir
+end
+
+-- Botones en pantalla para movil (solo se ven con pantalla tactil y en modo nave).
+local panelTactil: Frame? = nil
+
+local function crearBotonesTactiles()
+	if panelTactil or not UserInputService.TouchEnabled or VRService.VREnabled then
+		return
+	end
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "ControlesVueloTactil"
+	gui.ResetOnSpawn = false
+	gui.DisplayOrder = 12
+	gui.Parent = jugador:WaitForChild("PlayerGui")
+
+	local panel = Instance.new("Frame")
+	panel.AnchorPoint = Vector2.new(1, 1)
+	panel.Position = UDim2.new(1, -24, 1, -150)
+	panel.Size = UDim2.fromOffset(196, 196)
+	panel.BackgroundTransparency = 1
+	panel.Visible = false
+	panel.Parent = gui
+	panelTactil = panel
+
+	local function crear(nombre: string, texto: string, pos: UDim2, alPulsar: (boolean) -> ())
+		local b = Instance.new("TextButton")
+		b.Name = nombre
+		b.Size = UDim2.fromOffset(92, 92)
+		b.Position = pos
+		b.BackgroundColor3 = Color3.fromRGB(13, 11, 9)
+		b.BackgroundTransparency = 0.3
+		b.TextColor3 = Color3.fromRGB(212, 184, 140)
+		b.Font = Enum.Font.Michroma
+		b.TextSize = 11
+		b.Text = texto
+		b.AutoButtonColor = false
+		b.Parent = panel
+		local trazo = Instance.new("UIStroke")
+		trazo.Color = Color3.fromRGB(138, 104, 66)
+		trazo.Thickness = 1
+		trazo.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		trazo.Parent = b
+		b.InputBegan:Connect(function(e)
+			if e.UserInputType == Enum.UserInputType.Touch or e.UserInputType == Enum.UserInputType.MouseButton1 then
+				alPulsar(true)
+				trazo.Color = Color3.fromRGB(212, 184, 140)
+			end
+		end)
+		b.InputEnded:Connect(function(e)
+			if e.UserInputType == Enum.UserInputType.Touch or e.UserInputType == Enum.UserInputType.MouseButton1 then
+				alPulsar(false)
+				trazo.Color = Color3.fromRGB(138, 104, 66)
+			end
+		end)
+	end
+
+	crear("Subir", "SUBIR", UDim2.fromOffset(104, 0), function(p)
+		tactil.subir = p
+	end)
+	crear("Bajar", "BAJAR", UDim2.fromOffset(104, 104), function(p)
+		tactil.bajar = p
+	end)
+	crear("Impulso", "IMPULSO", UDim2.fromOffset(0, 0), function(p)
+		tactil.impulso = p
+	end)
+	crear("Salir", "SALIR", UDim2.fromOffset(0, 104), function(p)
+		if p then
+			salirPedido = true
+		end
+	end)
+end
+
+-- Muestra u oculta los botones tactiles (llamar al entrar/salir de una nave).
+function ControlesVuelo.setModoNave(activo: boolean)
+	crearBotonesTactiles()
+	if panelTactil then
+		panelTactil.Visible = activo
+	end
+	if not activo then
+		tactil.subir, tactil.bajar, tactil.impulso = false, false, false
+		salirPedido = false
+	end
+end
+
+return ControlesVuelo
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="5713">
           <Properties>
             <string name="Name">InterfazDune</string>
             <string name="Source"><![CDATA[-- Interfaz cinematografica de Dune: tipografia estilizada, vistas 3D, mapa interactivo con teletransporte, tienda y ajustes.
@@ -196208,7 +196559,7 @@ return InterfazDune
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="5713">
+        <Item class="ModuleScript" referent="5714">
           <Properties>
             <string name="Name">ManosRobot</string>
             <string name="Source"><![CDATA[-- Manos robot de primera persona para Dune VR y modo de escritorio.
@@ -196689,7 +197040,7 @@ return ManosRobot
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="5714">
+        <Item class="ModuleScript" referent="5715">
           <Properties>
             <string name="Name">TemblorGusano</string>
             <string name="Source"><![CDATA[-- Temblor del suelo cuando Shai-Hulud se acerca.
@@ -196755,13 +197106,20 @@ return TemblorGusano
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="5715">
+        <Item class="ModuleScript" referent="5716">
           <Properties>
             <string name="Name">TormentaCliente</string>
-            <string name="Source"><![CDATA[-- Tormenta de Coriolis en el cliente: lee la intensidad que decide el servidor
--- (workspace "IntensidadTormenta", 0..1) y pinta calima, luz tenida, viento con arena
--- volando en horizontal y sonido. Dentro del Sietch y de los Refugios no hay tormenta.
--- VR (Quest 3): la camara nunca se mueve, menos particulas, nada pegado a la cara.
+            <string name="Source"><![CDATA[-- Tormenta de Coriolis en el cliente. El servidor decide la fase y la intensidad
+-- (TormentaServidor); aqui se pinta todo en local:
+--   aviso   -> un muro de arena en 3D (nube de particulas con profundidad, no una imagen) avanza por
+--              el horizonte, el cielo se oscurece y el viento empieza a soplar
+--   activa  -> visibilidad de pocos studs, luz naranja-marron, el sol desaparece, rafagas variables,
+--              arena horizontal y arena rasante por el suelo, sonido que sube con las rafagas y
+--              descargas estaticas ocasionales
+--   amaina  -> todo vuelve poco a poco
+-- Sin tormenta dentro del Sietch ni de los Refugios.
+-- VR (Quest 3): la camara nunca se mueve, la arena pasa por debajo de los ojos (nada pegado a la cara),
+-- menos particulas, destellos mas suaves y calima algo menos densa.
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -196773,29 +197131,31 @@ local Config = require(Shared:WaitForChild("Config"))
 
 local TormentaCliente = {}
 
--- Zonas a cubierto (radio horizontal en studs desde el centro del lugar)
 local REFUGIOS = {
 	{ lugar = "SietchTabr", radio = 62 },
 	{ lugar = "Refugios", radio = 48 },
 }
 
+local COLOR_ARENA = Color3.fromRGB(196, 140, 84)
+local COLOR_ARENA_OSCURA = Color3.fromRGB(140, 92, 52)
+local TEXTURA_HUMO = "rbxasset://textures/particles/smoke_main.dds"
+
 local function aCubierto(pos: Vector3): boolean
 	for _, r in REFUGIOS do
 		local info = Config.LugaresInfo[r.lugar]
 		if info and info.centro then
-			local d = Vector3.new(pos.X - info.centro.X, 0, pos.Z - info.centro.Z).Magnitude
-			if d < r.radio then
+			if Vector3.new(pos.X - info.centro.X, 0, pos.Z - info.centro.Z).Magnitude < r.radio then
 				return true
 			end
 		end
 	end
-	return false
+	return pos.Y < -40
 end
 
-local function crearViento(): (Part, ParticleEmitter)
+local function cajaInvisible(nombre: string, tam: Vector3): Part
 	local caja = Instance.new("Part")
-	caja.Name = "VientoTormentaLocal"
-	caja.Size = Vector3.new(90, 26, 90)
+	caja.Name = nombre
+	caja.Size = tam
 	caja.Transparency = 1
 	caja.Anchored = true
 	caja.CanCollide = false
@@ -196803,38 +197163,129 @@ local function crearViento(): (Part, ParticleEmitter)
 	caja.CanTouch = false
 	caja.CastShadow = false
 	caja.Locked = true
+	return caja
+end
 
+local function emisor(padre: Instance, nombre: string, datos: { [string]: any }): ParticleEmitter
 	local p = Instance.new("ParticleEmitter")
-	p.Name = "ArenaHorizontal"
-	p.Texture = "rbxasset://textures/particles/smoke_main.dds"
+	p.Name = nombre
+	p.Texture = TEXTURA_HUMO
 	p.Shape = Enum.ParticleEmitterShape.Box
 	p.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
-	p.EmissionDirection = Enum.NormalId.Front -- la caja se orienta con el viento
-	p.SpreadAngle = Vector2.new(6, 4)
-	p.Speed = NumberRange.new(55, 85)
-	p.Lifetime = NumberRange.new(1.2, 2)
+	p.EmissionDirection = Enum.NormalId.Front -- las cajas se orientan con el viento
 	p.Rate = 0
-	p.Drag = 0
-	p.Rotation = NumberRange.new(0, 360)
-	p.RotSpeed = NumberRange.new(-30, 30)
-	p.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 3), NumberSequenceKeypoint.new(1, 6) })
-	p.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 1),
-		NumberSequenceKeypoint.new(0.25, 0.55),
-		NumberSequenceKeypoint.new(0.8, 0.65),
-		NumberSequenceKeypoint.new(1, 1),
-	})
-	p.Color = ColorSequence.new(Color3.fromRGB(206, 160, 104), Color3.fromRGB(176, 128, 78))
 	p.LightInfluence = 1
-	p.Parent = caja
-	return caja, p
+	p.Rotation = NumberRange.new(0, 360)
+	p.RotSpeed = NumberRange.new(-25, 25)
+	for k, v in datos do
+		(p :: any)[k] = v
+	end
+	p.Parent = padre
+	return p
+end
+
+-- Descarga estatica: rayo 3D de 6 tramos de neon en zigzag, muy breve.
+local function rayoEstatico(origen: Vector3, enVR: boolean, carpeta: Instance)
+	local modelo = Instance.new("Model")
+	modelo.Name = "RayoEstatico"
+	local arriba = origen + Vector3.new(0, 70 + math.random() * 30, 0)
+	local anterior = arriba
+	local ultimo: Part? = nil
+	for k = 1, 6 do
+		local t = k / 6
+		local siguiente = arriba:Lerp(origen, t) + Vector3.new((math.random() - 0.5) * 14, 0, (math.random() - 0.5) * 14) * (1 - t * 0.6)
+		local largo = (siguiente - anterior).Magnitude
+		local tramo = cajaInvisible("Tramo" .. k, Vector3.new(largo, 0.45, 0.45))
+		tramo.Shape = Enum.PartType.Cylinder
+		tramo.Transparency = 0.1
+		tramo.Material = Enum.Material.Neon
+		tramo.Color = Color3.fromRGB(214, 226, 255)
+		tramo.CFrame = CFrame.lookAt((anterior + siguiente) / 2, siguiente) * CFrame.Angles(0, math.rad(90), 0)
+		tramo.Parent = modelo
+		anterior = siguiente
+		ultimo = tramo
+	end
+	if ultimo then
+		local luz = Instance.new("PointLight")
+		luz.Color = Color3.fromRGB(200, 214, 255)
+		luz.Brightness = if enVR then 2 else 5
+		luz.Range = 60
+		luz.Parent = ultimo
+	end
+	modelo.Parent = carpeta
+
+	local trueno = Instance.new("Sound")
+	trueno.SoundId = "rbxasset://sounds/impact_explosion_03.mp3"
+	trueno.PlaybackSpeed = 1.4 + math.random() * 0.4
+	trueno.Volume = 0.35
+	trueno.Parent = SoundService
+	trueno:Play()
+
+	task.delay(0.16, function()
+		modelo:Destroy()
+	end)
+	task.delay(3, function()
+		trueno:Destroy()
+	end)
 end
 
 function TormentaCliente.start()
 	local camara = workspace.CurrentCamera
-	local caja, emisor = crearViento()
-	caja.Parent = camara
+	local carpeta = Instance.new("Folder")
+	carpeta.Name = "TormentaLocal"
+	carpeta.Parent = camara
 
+	-- 1) Muro de arena que avanza por el horizonte durante el aviso
+	local muro = cajaInvisible("MuroArena", Vector3.new(720, 170, 140))
+	muro.Parent = carpeta
+	local muroNube = emisor(muro, "NubeMuro", {
+		Speed = NumberRange.new(6, 12),
+		Lifetime = NumberRange.new(7, 10),
+		SpreadAngle = Vector2.new(20, 10),
+		Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 38), NumberSequenceKeypoint.new(1, 75) }),
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.2, 0.3),
+			NumberSequenceKeypoint.new(0.8, 0.4),
+			NumberSequenceKeypoint.new(1, 1),
+		}),
+		Color = ColorSequence.new(COLOR_ARENA, COLOR_ARENA_OSCURA),
+	})
+
+	-- 2) Arena que vuela en horizontal (dentro de la tormenta)
+	local cajaViento = cajaInvisible("VientoTormentaLocal", Vector3.new(90, 26, 90))
+	cajaViento.Parent = carpeta
+	local arenaViento = emisor(cajaViento, "ArenaHorizontal", {
+		SpreadAngle = Vector2.new(6, 4),
+		Speed = NumberRange.new(55, 90),
+		Lifetime = NumberRange.new(1.1, 1.8),
+		Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 3), NumberSequenceKeypoint.new(1, 6) }),
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.25, 0.5),
+			NumberSequenceKeypoint.new(0.8, 0.62),
+			NumberSequenceKeypoint.new(1, 1),
+		}),
+		Color = ColorSequence.new(COLOR_ARENA, COLOR_ARENA_OSCURA),
+	})
+
+	-- 3) Arena rasante: corre pegada al suelo, por debajo de la vista
+	local cajaSuelo = cajaInvisible("ArenaRasanteLocal", Vector3.new(80, 2.5, 80))
+	cajaSuelo.Parent = carpeta
+	local arenaSuelo = emisor(cajaSuelo, "ArenaRasante", {
+		SpreadAngle = Vector2.new(4, 1),
+		Speed = NumberRange.new(35, 55),
+		Lifetime = NumberRange.new(1, 1.6),
+		Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.7), NumberSequenceKeypoint.new(1, 1.8) }),
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.2, 0.35),
+			NumberSequenceKeypoint.new(1, 1),
+		}),
+		Color = ColorSequence.new(Color3.fromRGB(212, 166, 110)),
+	})
+
+	-- 4) Luz, color y sonido
 	local color = Instance.new("ColorCorrectionEffect")
 	color.Name = "DuneTormentaColor"
 	color.Enabled = false
@@ -196844,72 +197295,155 @@ function TormentaCliente.start()
 	viento.Name = "VientoTormenta"
 	viento.SoundId = "rbxasset://sounds/action_falling.ogg"
 	viento.Looped = true
-	viento.PlaybackSpeed = 0.5
 	viento.Volume = 0
 	viento.Parent = SoundService
 	viento:Play()
 
-	local actual = 0 -- intensidad suavizada que ve este jugador
-	local habiaTormenta = false
-	local colorCalima: Color3? = nil
+	-- Valores originales para devolver el cielo como estaba al acabar
+	local guardado: any = nil
+	local function guardarCielo()
+		if guardado then
+			return
+		end
+		local atm = Lighting:FindFirstChildOfClass("Atmosphere")
+		local rayos = Lighting:FindFirstChildOfClass("SunRaysEffect")
+		guardado = {
+			color = atm and atm.Color,
+			decay = atm and atm.Decay,
+			glare = atm and atm.Glare,
+			rayos = rayos and rayos.Intensity,
+			exposicion = Lighting.ExposureCompensation,
+		}
+	end
+	local function restaurarCielo()
+		local g = guardado
+		if not g then
+			return
+		end
+		local atm = Lighting:FindFirstChildOfClass("Atmosphere")
+		if atm then
+			atm.Density = Config.Ambiente.AtmosferaDensidad
+			atm.Haze = Config.Ambiente.AtmosferaHaze
+			atm.Color = g.color or atm.Color
+			atm.Decay = g.decay or atm.Decay
+			atm.Glare = g.glare or atm.Glare
+		end
+		local rayos = Lighting:FindFirstChildOfClass("SunRaysEffect")
+		if rayos and g.rayos then
+			rayos.Intensity = g.rayos
+		end
+		Lighting.ExposureCompensation = g.exposicion
+		guardado = nil
+	end
+
+	local actual = 0 -- intensidad suavizada que ve este jugador (0..1)
+	local proximoRayo = 0
+
 	RunService.RenderStepped:Connect(function(dt)
 		camara = workspace.CurrentCamera
 		if not camara then
 			return
 		end
-		if caja.Parent ~= camara then
-			caja.Parent = camara
+		if carpeta.Parent ~= camara then
+			carpeta.Parent = camara
+		end
+		local enVR = VRService.VREnabled
+		local posCam = camara.CFrame.Position
+		local cubierto = aCubierto(posCam)
+
+		local faseActual = workspace:GetAttribute("FaseTormenta") or "calma"
+		local inicio = workspace:GetAttribute("InicioFase") or 0
+		local duracion = math.max(workspace:GetAttribute("DuracionFase") or 1, 0.1)
+		local progreso = math.clamp((workspace:GetServerTimeNow() - inicio) / duracion, 0, 1)
+		local servidor = workspace:GetAttribute("IntensidadTormenta")
+		local intensidadServidor = if type(servidor) == "number" then servidor else 0
+
+		local dirAttr = workspace:GetAttribute("VientoTormenta")
+		local v = if typeof(dirAttr) == "Vector3" and dirAttr.Magnitude > 0.1 then dirAttr.Unit else Vector3.new(1, 0, 0)
+
+		-- Muro en el horizonte: de 500 studs hasta encima del jugador a lo largo del aviso
+		if faseActual == "aviso" then
+			local distancia = 470 * (1 - progreso) + 30
+			local centro = Vector3.new(posCam.X, 70, posCam.Z) - v * distancia
+			muro.CFrame = CFrame.lookAt(centro, centro + v)
+			muroNube.Rate = if enVR then 18 else 60
+			muroNube.Enabled = true
+		else
+			muroNube.Enabled = false
 		end
 
-		local servidor = workspace:GetAttribute("IntensidadTormenta")
-		local objetivo = if type(servidor) == "number" then servidor else 0
-		local posCam = camara.CFrame.Position
-		if aCubierto(posCam) or posCam.Y < -40 then
+		-- Intensidad objetivo: el aviso ya oscurece un poco y levanta viento
+		local objetivo = intensidadServidor
+		if faseActual == "aviso" then
+			objetivo = math.max(objetivo, 0.25 * progreso)
+		end
+		if cubierto then
 			objetivo = 0
 		end
-		actual += math.clamp(objetivo - actual, -dt * 0.5, dt * 0.5)
+		actual += math.clamp(objetivo - actual, -dt * 0.4, dt * 0.6)
 		local i = actual
-		local enVR = VRService.VREnabled
 
-		-- Viento: la caja se coloca contra el viento para que la arena cruce por delante
-		local dir = workspace:GetAttribute("VientoTormenta")
-		local v = if typeof(dir) == "Vector3" and dir.Magnitude > 0.1 then dir.Unit else Vector3.new(1, 0, 0)
-		local centro = posCam - v * 40 + Vector3.new(0, 4, 0)
-		caja.CFrame = CFrame.lookAt(centro, centro + v)
-		emisor.Rate = i * (if enVR then 40 else 120)
-		emisor.Enabled = i > 0.02
+		-- Rafagas: el viento sube y baja de forma irregular
+		local t = os.clock()
+		local pico = if math.noise(t * 0.9, 7.1) > 0.35 then 0.3 else 0
+		local rafaga = math.clamp(0.7 + 0.6 * math.noise(t * 0.35, 1.3) + pico, 0.4, 1.3)
+		local fuerza = i * rafaga
 
-		viento.Volume = i * 0.9
+		-- Arena horizontal: en VR la caja va por debajo de los ojos
+		cajaViento.Size = if enVR then Vector3.new(90, 8, 90) else Vector3.new(90, 26, 90)
+		local cV = posCam - v * 40 + Vector3.new(0, if enVR then -7 else 4, 0)
+		cajaViento.CFrame = CFrame.lookAt(cV, cV + v)
+		arenaViento.Rate = fuerza * (if enVR then 35 else 130)
+		arenaViento.Enabled = fuerza > 0.03
 
+		local cS = posCam - v * 35 + Vector3.new(0, if enVR then -9 else -5, 0)
+		cajaSuelo.CFrame = CFrame.lookAt(cS, cS + v)
+		arenaSuelo.Rate = fuerza * (if enVR then 40 else 110)
+		arenaSuelo.Enabled = fuerza > 0.03
+
+		-- Sonido: sube con las rafagas
+		viento.Volume = math.clamp(fuerza * 1.1, 0, 1.2)
+		viento.PlaybackSpeed = 0.42 + 0.3 * rafaga * i
+
+		-- Luz naranja-marron, el sol desaparece
 		color.Enabled = i > 0.01
-		color.TintColor = Color3.new(1, 1, 1):Lerp(Color3.fromRGB(255, 204, 150), i)
-		color.Brightness = -0.1 * i
-		color.Saturation = -0.12 * i
-		color.Contrast = -0.08 * i
+		color.TintColor = Color3.new(1, 1, 1):Lerp(Color3.fromRGB(255, 190, 130), i)
+		color.Brightness = -0.12 * i
+		color.Saturation = -0.1 * i
+		color.Contrast = -0.12 * i
 
-		-- Calima espesa: solo se escribe mientras hay tormenta, encima del ambiente normal
 		local atm = Lighting:FindFirstChildOfClass("Atmosphere")
 		if i > 0.01 then
+			guardarCielo()
+			local g = guardado
 			if atm then
-				if not habiaTormenta then
-					colorCalima = atm.Color
-				end
-				local base = Config.Ambiente
-				atm.Density = math.max(atm.Density, base.AtmosferaDensidad + i * (if enVR then 0.25 else 0.4))
-				atm.Haze = math.max(atm.Haze, base.AtmosferaHaze + i * (if enVR then 2 else 3.2))
-				atm.Color = (colorCalima or atm.Color):Lerp(Color3.fromRGB(206, 150, 92), i)
+				local base = Config.Ambiente.AtmosferaDensidad
+				local densidadMax = if enVR then 0.6 else 0.8
+				atm.Density = base + math.max(densidadMax - base, 0) * i * (0.9 + 0.1 * rafaga)
+				atm.Haze = Config.Ambiente.AtmosferaHaze + i * (if enVR then 4 else 6)
+				atm.Color = (g.color or atm.Color):Lerp(Color3.fromRGB(176, 118, 66), i)
+				atm.Decay = (g.decay or atm.Decay):Lerp(Color3.fromRGB(120, 76, 42), i)
+				atm.Glare = (g.glare or 0) * (1 - i)
 			end
-			habiaTormenta = true
-		elseif habiaTormenta then
-			-- Al acabar, vuelve el cielo normal
-			habiaTormenta = false
-			if atm then
-				atm.Density = Config.Ambiente.AtmosferaDensidad
-				atm.Haze = Config.Ambiente.AtmosferaHaze
-				if colorCalima then
-					atm.Color = colorCalima
-				end
+			local rayos = Lighting:FindFirstChildOfClass("SunRaysEffect")
+			if rayos and g.rayos then
+				rayos.Intensity = g.rayos * (1 - i)
 			end
+			Lighting.ExposureCompensation = (g.exposicion or 0) - 0.45 * i
+		elseif guardado then
+			restaurarCielo()
+		end
+
+		-- Descargas estaticas dentro de la tormenta
+		if i > 0.6 and t >= proximoRayo then
+			proximoRayo = t + 6 + math.random() * 8
+			local ang = math.random() * math.pi * 2
+			local dist = (if enVR then 90 else 60) + math.random() * 80
+			local punto = Vector3.new(posCam.X + math.cos(ang) * dist, posCam.Y - 6, posCam.Z + math.sin(ang) * dist)
+			rayoEstatico(punto, enVR, carpeta)
+			color.Brightness += if enVR then 0.06 else 0.22
+		elseif i <= 0.6 then
+			proximoRayo = math.max(proximoRayo, t + 3)
 		end
 	end)
 end
@@ -196918,7 +197452,7 @@ return TormentaCliente
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="5716">
+        <Item class="ModuleScript" referent="5717">
           <Properties>
             <string name="Name">Vistas3D</string>
             <string name="Source"><![CDATA[-- Emblemas geometricos cinematograficos estilo Dune (Denis Villeneuve) para facciones y Tienda, sin bloques toscos.
@@ -197054,7 +197588,7 @@ return Vistas3D
       </Item>
     </Item>
   </Item>
-  <Item class="Workspace" referent="5717">
+  <Item class="Workspace" referent="5718">
     <Properties>
       <string name="Name">Workspace</string>
       <bool name="NeedsPivotMigration">false</bool>
