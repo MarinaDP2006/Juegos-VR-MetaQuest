@@ -1,8 +1,0 @@
-0000000000000000000000000000000000000000 a4d5cef2a3a050de39ec2b22c38a7cf4bbc6c16b MarinaDP2006 <marinadompas@gmail.com> 1797191099 +0100	clone: from https://github.com/MarinaDP2006/Juegos-VR-MetaQuest.git
-a4d5cef2a3a050de39ec2b22c38a7cf4bbc6c16b 1707f4900c4972f995ab0b5b6fa831e6336ba7a7 MarinaDP2006 <marinadompas@gmail.com> 1797192050 +0100	pull --tags origin main: Fast-forward
-1707f4900c4972f995ab0b5b6fa831e6336ba7a7 605ee1378470188df0347d09cf2bdf0ea0e4b115 MarinaDP2006 <marinadompas@gmail.com> 1797192793 +0100	merge origin/main: Fast-forward
-605ee1378470188df0347d09cf2bdf0ea0e4b115 759a0838c2085ef1fde62944dacab194c62aab99 MarinaDP2006 <marinadompas@gmail.com> 1797192921 +0100	commit: Habilita carpetas assets/musica para los 3 juegos y limpia Unity de .gitignore
-759a0838c2085ef1fde62944dacab194c62aab99 14b9c509f048f0241cdd1be90bd3aca389cb3afc MarinaDP2006 <marinadompas@gmail.com> 1797193794 +0100	commit: feat: add Dune experience client interface, VR robot hands, and initial setup
-14b9c509f048f0241cdd1be90bd3aca389cb3afc 7d032da404973fb78003a05b201ccc913a5cad3a MarinaDP2006 <marinadompas@gmail.com> 1797195556 +0100	commit: feat: add comprehensive VR UI system for Dune roblox experience
-7d032da404973fb78003a05b201ccc913a5cad3a 87c0c4d28dc78716dfaa0c81dd10f9f77bb61f44 MarinaDP2006 <marinadompas@gmail.com> 1797198065 +0100	commit: feat: add settlements and procedural arrakis world generation with 3d cinematic UI components
-87c0c4d28dc78716dfaa0c81dd10f9f77bb61f44 849b5c1679c66b2614fd6236007d7c7bc566fba9 MarinaDP2006 <marinadompas@gmail.com> 1797201572 +0100	commit: Dune: pule trajes de NPC humanos, horizonte organico de dunas y etiqueta de zona HUD
