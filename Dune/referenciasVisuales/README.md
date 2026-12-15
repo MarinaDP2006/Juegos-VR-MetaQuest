@@ -1,18 +1,27 @@
-# Referencias visuales — DUNE — Arrakis
+# Biblioteca visual de Dune
 
-## Lugares a recrear perfecto / semiperfecto
-Buscar fotos de referencia de las películas de Villeneuve (2021/2024) y del libro antes de modelar; solo enlaces y descripciones, sin copiar imágenes con copyright en el repo.
-- Arrakeen: piedra arena monumental, palacio, puerto espacial, estandartes verdes con halcón Atreides.
-- Sietch Tabr: roca, cuevas, sala común, depósitos de agua con tuberías, alfombras, lámparas cálidas.
-- Carthag: industria oscura Harkonnen, negro, maquinaria, luz fría.
-- Desierto: dunas enormes con textura y viento, especia brillando en el suelo, Muralla Escudo, tormenta lejana.
-- Naves: ornitóptero alas de libélula que baten, cosechadora, transporte; cabina, asientos, controles, escala junto a avatar.
-## Ropa a recrear
-- Destiltraje fremen: peto con costillas y válvulas, tubos pegados, mochila con depósitos, capucha cara libre, mascarilla, guantes, botas, ojos de Ibad.
-- Atreides: uniforme verde oscuro, insignia halcón, hombreras, capa corta.
-- Harkonnen: negro, armadura segmentada, insignia angular, unidad dorsal.
-- Liet-Kynes: diadema y velo sin tapar cara. Paul/Gurney/Duncan/Stilgar/Chani/Rabban reconocibles por pelo, barba, escala y traje.
-Referencia de nivel: reel The Dune Universe (mundo cinematográfico, no personajes fotorrealistas), https://www.roblox.com/games/7808756716/Dunes , https://youtu.be/688XBJ43tFo , https://youtu.be/2FqV7ZCNNNE
+**Estas referencias son sobre Dune, no sobre Roblox.** Se organizan por diseño de mundo y recursos para recrearlo. Se priorizan las películas de Denis Villeneuve y entrevistas con sus responsables; las diferencias con las novelas se anotan como adaptación audiovisual.
 
-## Modelos realistas buscados
-Modelos CC0/FBX/GLB/PBR importables a Roblox Studio como base (palacio desértico/desierto/gusano/ornitóptero para Dune; pueblo vikingo/dragones/drakkar para HTTYD; ciudad/rascacielos/azoteas para Marvel), revisando scripts desconocidos antes de usar. Los modelos buenos se hacen fuera (Unity/Blender) y se importan; el juego se monta y publica en Roblox.
+## Carpetas
+
+- [Personajes](personajes/README.md)
+- [Casas y facciones](casas-facciones/README.md)
+- [Armas](armas/README.md)
+- [Gusano y funcionamiento](gusano-funcionamiento/README.md)
+- [Trajes](trajes/README.md)
+- [Enemigos](enemigos/README.md)
+- [Ubicaciones](ubicaciones/README.md)
+- [Naves](naves/README.md)
+- [Combate](combate/README.md)
+- [Navegación por el desierto](navegacion-desierto/README.md)
+
+## Plano de la usuaria
+
+- [Distribución propuesta del mundo](mapa-esquema-mundo.png)
+- [Escala del mundo en Studio](mapa-escala-viewport.png)
+
+## Criterio común de Arrakis
+
+Formas monumentales y erosionadas, arquitectura asentada en piedra, arena con crestas/cuencas visibles, paleta apagada de arena y roca, vegetación muy escasa y ligada a refugios. No dejar objetos flotando: estructuras, piedras, restos, naves y vegetación se apoyan o semienterran. Para respetar el plano, el agua central será una reserva Fremen protegida, no un gran lago natural abierto.
+
+Las imágenes pertenecen a sus titulares. Desde este entorno no es posible guardar sus archivos de imagen directamente; por eso cada ficha aporta enlaces a la imagen/página fuente en lugar de incluir copias no autorizadas en el repositorio. Para crear assets del juego usaremos las referencias como guía y modelos originales.

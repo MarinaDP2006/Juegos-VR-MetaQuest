@@ -1,0 +1,200 @@
+-- DUNE — ARRakis | Interfaz v1
+-- LocalScript: StarterPlayer/StarterPlayerScripts/DuneInterface.client.lua
+-- UI y navegación solamente. Sin mapa final, guardado ni mecánicas.
+local Players=game:GetService("Players")
+local ReplicatedStorage=game:GetService("ReplicatedStorage")
+local MarketplaceService=game:GetService("MarketplaceService")
+local SoundService=game:GetService("SoundService")
+local TweenService=game:GetService("TweenService")
+local UserInputService=game:GetService("UserInputService")
+local Lighting=game:GetService("Lighting")
+local player=Players.LocalPlayer
+local gui=Instance.new("ScreenGui")
+gui.Name="DuneInterface"; gui.IgnoreGuiInset=true; gui.ResetOnSpawn=false; gui.DisplayOrder=20; gui.Parent=player:WaitForChild("PlayerGui")
+local root=Instance.new("Frame"); root.Name="UIRoot"; root.Size=UDim2.fromScale(1,1); root.BackgroundTransparency=1; root.Parent=gui
+
+local C={ink=Color3.fromRGB(11,13,14),panel=Color3.fromRGB(21,23,23),panel2=Color3.fromRGB(31,32,30),sand=Color3.fromRGB(207,170,112),paper=Color3.fromRGB(241,226,199),muted=Color3.fromRGB(155,148,133),rust=Color3.fromRGB(133,55,39),green=Color3.fromRGB(96,114,86),atreides=Color3.fromRGB(35,72,81),harkonnen=Color3.fromRGB(54,58,62),fremen=Color3.fromRGB(120,79,49)}
+local function new(class,parent,props) local x=Instance.new(class); for k,v in pairs(props or {}) do x[k]=v end; x.Parent=parent; return x end
+local function corner(o,r) new("UICorner",o,{CornerRadius=UDim.new(0,r or 3)}) end
+local function stroke(o,color,alpha) new("UIStroke",o,{Color=color or C.sand,Transparency=alpha or .55,Thickness=1}) end
+local function label(parent,name,value,size,pos,font,color,align)
+ return new("TextLabel",parent,{Name=name,Text=value,Size=size,Position=pos,BackgroundTransparency=1,Font=font or Enum.Font.Gotham,TextColor3=color or C.paper,TextScaled=true,TextWrapped=true,TextXAlignment=align or Enum.TextXAlignment.Left})
+end
+local function button(parent,name,value,size,pos,primary)
+ local b=new("TextButton",parent,{Name=name,Text=value,Size=size,Position=pos,BackgroundColor3=primary and C.rust or C.panel,BackgroundTransparency=primary and 0 or .12,BorderSizePixel=0,AutoButtonColor=false,Font=Enum.Font.GothamMedium,TextColor3=C.paper,TextScaled=true,TextWrapped=true})
+ corner(b,3); stroke(b,primary and C.paper or C.sand,primary and .68 or .48)
+ b.MouseEnter:Connect(function() TweenService:Create(b,TweenInfo.new(.12),{BackgroundColor3=C.rust}):Play() end)
+ b.MouseLeave:Connect(function() TweenService:Create(b,TweenInfo.new(.12),{BackgroundColor3=primary and C.rust or C.panel}):Play() end)
+ return b
+end
+local function page(name,color)
+ local f=new("Frame",root,{Name=name,Size=UDim2.fromScale(1,1),BackgroundColor3=color or C.ink,BackgroundTransparency=.08,Visible=false})
+ return f
+end
+local function header(parent,title,sub)
+ label(parent,"Kicker","CHRONIQUES D’ARRAKIS     /     DUNE",UDim2.fromScale(.8,.035),UDim2.fromScale(.1,.07),Enum.Font.GothamMedium,C.sand)
+ label(parent,"Heading",title,UDim2.fromScale(.8,.12),UDim2.fromScale(.1,.13),Enum.Font.Garamond,C.paper,Enum.TextXAlignment.Center)
+ if sub then label(parent,"Subheading",sub,UDim2.fromScale(.8,.045),UDim2.fromScale(.1,.25),Enum.Font.Gotham,C.muted,Enum.TextXAlignment.Center) end
+end
+local avatarShouldBeVisible=false
+local function setAvatarVisible(visible) local character=player.Character; if not character then return end; for _,item in ipairs(character:GetDescendants()) do if item:IsA("BasePart") then item.LocalTransparencyModifier=visible and 0 or 1 elseif item:IsA("Decal") then item.Transparency=visible and 0 or 1 end end end
+local function showOnly(p) for _,v in ipairs(root:GetChildren()) do if v:IsA("Frame") then v.Visible=(v==p) end end; avatarShouldBeVisible=(p.Name=="02_HUD" or p.Name=="03_Panel" or p.Name=="04_Pause"); setAvatarVisible(avatarShouldBeVisible); local cam=workspace.CurrentCamera; if cam then if p.Name=="00_Title" or p.Name=="01_Faction" then cam.CameraType=Enum.CameraType.Scriptable; cam.CFrame=CFrame.lookAt(Vector3.new(0,52,260),Vector3.new(0,12,0)) else cam.CameraType=Enum.CameraType.Custom; local ch=player.Character; local hum=ch and ch:FindFirstChildOfClass("Humanoid"); if hum then cam.CameraSubject=hum end end end end
+local function bindCharacter(character) local function apply(item) if item:IsA("BasePart") then item.LocalTransparencyModifier=avatarShouldBeVisible and 0 or 1 elseif item:IsA("Decal") then item.Transparency=avatarShouldBeVisible and 0 or 1 end end; character.DescendantAdded:Connect(function(item) task.defer(apply,item) end); task.defer(function() character:WaitForChild("HumanoidRootPart",10); task.wait(.5); setAvatarVisible(avatarShouldBeVisible) end) end
+if player.Character then bindCharacter(player.Character) end
+player.CharacterAdded:Connect(bindCharacter)
+player.CharacterAppearanceLoaded:Connect(function(character) task.defer(function() task.wait(.25); setAvatarVisible(avatarShouldBeVisible) end) end)
+task.spawn(function() while gui.Parent do if not avatarShouldBeVisible then setAvatarVisible(false) end; task.wait(.25) end end)
+
+-- Portada
+local title=page("00_Title")
+title.BackgroundTransparency=1
+local shade=new("Frame",title,{Name="CinematicShade",Size=UDim2.fromScale(.72,1),BackgroundColor3=C.ink,BackgroundTransparency=.08,BorderSizePixel=0,ZIndex=0})
+local gradient=new("UIGradient",shade,{Rotation=0,Color=ColorSequence.new(Color3.fromRGB(9,11,13),Color3.fromRGB(47,30,22)),Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,.03),NumberSequenceKeypoint.new(.68,.18),NumberSequenceKeypoint.new(1,1)})})
+label(title,"Overline","UNA CRÓNICA DE ARRAKIS     •     SUPERVIVENCIA",UDim2.fromScale(.6,.04),UDim2.fromScale(.08,.2),Enum.Font.GothamMedium,C.sand)
+label(title,"Logo","D U N E",UDim2.fromScale(.72,.22),UDim2.fromScale(.07,.25),Enum.Font.Garamond,C.paper)
+label(title,"Planet","A R R A K I S",UDim2.fromScale(.36,.055),UDim2.fromScale(.095,.47),Enum.Font.GothamMedium,C.sand)
+label(title,"Tagline","Sobrevive en Arrakis. O muere en la arena.",UDim2.fromScale(.58,.065),UDim2.fromScale(.09,.55),Enum.Font.Garamond,C.paper)
+local start=button(title,"Begin","COMENZAR   →",UDim2.fromScale(.28,.075),UDim2.fromScale(.09,.68),true)
+label(title,"Modes","UN JUGADOR     •     PC / VR",UDim2.fromScale(.4,.035),UDim2.fromScale(.09,.89),Enum.Font.Gotham,C.muted)
+
+-- Seleccion de faccion con escudo, ventajas previstas y guia de inicio.
+local faction=page("01_Faction")
+header(faction,"ELIGE TU FACCIÓN","Escoge un estandarte y consulta su doctrina antes de entrar.")
+local cardRow=new("Frame",faction,{Name="Factions",Size=UDim2.fromScale(.56,.48),Position=UDim2.fromScale(.055,.35),BackgroundTransparency=1})
+local cards={
+ {"ATREIDES","Arrakeen",C.atreides,"ARRAKEEN  /  FACCIÓN ATREIDES","Ventajas previstas\nEquipo equilibrado, apoyo aliado y acceso a la ciudad imperial.","Guía de juego\n1. Informa al mando en Arrakeen.\n2. Protege el puerto y la cosechadora.\n3. Explora el Erg en convoy; prioriza rescates.",Enum.Font.GothamMedium},
+ {"HARKONNEN","Carthag",C.harkonnen,"CARTHAG  /  FACCIÓN HARKONNEN","Ventajas previstas\nArmadura pesada, acceso industrial y control de rutas de especia.","Guía de juego\n1. Recibe la cuota de especia en Carthag.\n2. Activa y protege la maquinaria.\n3. Caza patrullas rivales; vuelve antes de la Coriolis.",Enum.Font.GothamBlack},
+ {"FREMEN","Sietch Tabr",C.fremen,"SIETCH TABR  /  FREMEN","Ventajas previstas\nConocimiento del desierto, refugios ocultos y ganchos de monta.","Guía de juego\n1. Consulta a Stilgar en el sietch.\n2. Cruza la arena sin marcar un ritmo fijo.\n3. Protege el agua; usa martilleador y ganchos con cuidado.",Enum.Font.Garamond}
+}
+local factionButtons={}
+for i,d in ipairs(cards) do
+ local b=button(cardRow,d[1],"",UDim2.fromScale(.31,1),UDim2.fromScale((i-1)*.34,0),false)
+ b.BackgroundColor3=d[3]; b.BackgroundTransparency=.24; factionButtons[i]=b
+ b.MouseEnter:Connect(function() TweenService:Create(b,TweenInfo.new(.16),{BackgroundColor3=d[3],BackgroundTransparency=.05}):Play() end)
+ b.MouseLeave:Connect(function() TweenService:Create(b,TweenInfo.new(.16),{BackgroundColor3=d[3],BackgroundTransparency=.24}):Play() end)
+ local seal=new("ViewportFrame",b,{Name="Seal",Size=UDim2.fromScale(.40,.37),Position=UDim2.fromScale(.30,.08),BackgroundColor3=C.ink,BackgroundTransparency=.14,BorderSizePixel=0,LightColor=Color3.fromRGB(255,239,210),Ambient=Color3.fromRGB(125,125,125)}); corner(seal,80); stroke(seal,d[3],.12)
+ local emblemFolder=ReplicatedStorage:WaitForChild("FactionEmblems"); local source=emblemFolder:FindFirstChild(d[1])
+ if source then local display=source:Clone(); display.Parent=seal; local camera=new("Camera",seal,{Name="EmblemCamera",FieldOfView=35}); seal.CurrentCamera=camera; local center,size=display:GetBoundingBox(); local distance=math.max(size.X,size.Y,size.Z)*2.1; camera.CFrame=CFrame.lookAt(center.Position+Vector3.new(distance,0,0),center.Position) end
+ local house=label(b,"HouseName",d[1],UDim2.fromScale(.94,.16),UDim2.fromScale(.03,.52),d[7],C.paper,Enum.TextXAlignment.Center); house.Active=false
+ local base=label(b,"BaseName",d[2],UDim2.fromScale(.9,.10),UDim2.fromScale(.05,.70),Enum.Font.Garamond,C.paper,Enum.TextXAlignment.Center); base.Active=false
+ local prompt=label(b,"SelectPrompt","ELEGIR FACCIÓN",UDim2.fromScale(.9,.08),UDim2.fromScale(.05,.86),Enum.Font.Gotham,C.muted,Enum.TextXAlignment.Center); prompt.Active=false
+end
+local dossier=new("Frame",faction,{Name="FactionDossier",Size=UDim2.fromScale(.31,.48),Position=UDim2.fromScale(.64,.35),BackgroundColor3=C.panel,BackgroundTransparency=.09,BorderSizePixel=0}); corner(dossier,4); stroke(dossier,C.sand,.42)
+local dossierTitle=label(dossier,"HouseTitle","SELECCIONA UN ESTANDAR",UDim2.fromScale(.9,.11),UDim2.fromScale(.05,.035),Enum.Font.GothamMedium,C.sand,Enum.TextXAlignment.Center)
+local dossierHome=label(dossier,"HouseHome","",UDim2.fromScale(.9,.07),UDim2.fromScale(.05,.15),Enum.Font.Gotham,C.paper,Enum.TextXAlignment.Center)
+label(dossier,"BenefitHeading","VENTAJAS PREVISTAS",UDim2.fromScale(.9,.06),UDim2.fromScale(.06,.27),Enum.Font.GothamMedium,C.sand)
+local benefitBody=label(dossier,"Benefits","Selecciona una facción para ver sus ventajas.",UDim2.fromScale(.88,.20),UDim2.fromScale(.06,.33),Enum.Font.Garamond,C.paper)
+label(dossier,"DoctrineHeading","DOCTRINA  /  GUÍA DE INICIO",UDim2.fromScale(.9,.06),UDim2.fromScale(.06,.56),Enum.Font.GothamMedium,C.sand)
+local doctrineBody=label(dossier,"Doctrine","La guia cambia segun la facción elegida.",UDim2.fromScale(.88,.29),UDim2.fromScale(.06,.62),Enum.Font.Garamond,C.paper)
+local dossierHint=label(dossier,"PreviewNote","Las ventajas jugables se activaran en la fase de mecanicas.",UDim2.fromScale(.88,.07),UDim2.fromScale(.06,.92),Enum.Font.Gotham,C.muted,Enum.TextXAlignment.Center)
+local selected=label(faction,"Selection","SELECCIONA UNA FACCIÓN",UDim2.fromScale(.54,.04),UDim2.fromScale(.06,.84),Enum.Font.GothamMedium,C.muted,Enum.TextXAlignment.Center)
+local confirm=button(faction,"ConfirmFaction","ENTRAR EN ARRAKIS  →",UDim2.fromScale(.31,.065),UDim2.fromScale(.64,.86),true); confirm.Active=false; confirm.AutoButtonColor=false; confirm.BackgroundTransparency=.45; confirm.Text="SELECCIONA UNA FACCIÓN"
+local backFaction=button(faction,"Back","← VOLVER",UDim2.fromScale(.16,.055),UDim2.fromScale(.06,.91),false)
+local chosen=nil; local chosenHome=nil
+for i,b in ipairs(factionButtons) do b.MouseButton1Click:Connect(function()
+ chosen=cards[i][1]; selected.Text="FACCIÓN ELEGIDA  /  "..chosen; chosenHome=cards[i][2]; dossierTitle.Text=cards[i][4]; dossierHome.Text=cards[i][2].."  •  BASE PRINCIPAL"; benefitBody.Text=cards[i][5]; doctrineBody.Text=cards[i][6]; dossierHint.Text="Beneficios jugables: se activaran tras crear las mecanicas."; confirm.Active=true; confirm.AutoButtonColor=true; confirm.BackgroundColor3=cards[i][3]; confirm.Text="ENTRAR COMO  "..chosen.."  →"
+ for j,card in ipairs(factionButtons) do local outline=card:FindFirstChildOfClass("UIStroke"); if outline then outline.Transparency=(i==j) and .04 or .48; outline.Thickness=(i==j) and 2 or 1 end end
+ end) end
+-- HUD tras confirmar
+local hud=page("02_HUD",Color3.fromRGB(0,0,0)); hud.BackgroundTransparency=1
+local topbar=new("Frame",hud,{Name="TopBar",Size=UDim2.fromScale(.96,.075),Position=UDim2.fromScale(.02,.025),BackgroundColor3=C.ink,BackgroundTransparency=.18,BorderSizePixel=0}); corner(topbar,3); stroke(topbar,C.sand,.65)
+label(topbar,"House","CASA  /  —",UDim2.fromScale(.25,.55),UDim2.fromScale(.025,.12),Enum.Font.GothamMedium,C.sand)
+label(topbar,"Location","ARRAKIS  •  ZONA DESCONOCIDA",UDim2.fromScale(.42,.55),UDim2.fromScale(.29,.12),Enum.Font.Gotham,C.paper,Enum.TextXAlignment.Center)
+local gameClock=label(topbar,"GameClock","18:00  •  TARDE",UDim2.fromScale(.15,.55),UDim2.fromScale(.74,.12),Enum.Font.GothamMedium,C.sand,Enum.TextXAlignment.Center)
+local function refreshClock() local h=math.floor(Lighting.ClockTime); local m=math.floor((Lighting.ClockTime-h)*60); local phase=(h<5 or h>=20) and "NOCHE" or (h<8) and "AMANECER" or (h<17) and "DIA" or "ATARDECER"; gameClock.Text=string.format("%02d:%02d  •  %s",h,m,phase) end
+refreshClock(); Lighting:GetPropertyChangedSignal("ClockTime"):Connect(refreshClock)
+local pause=button(topbar,"Pause","Ⅱ",UDim2.fromScale(.07,.7),UDim2.fromScale(.91,.15),false)
+local left=new("Frame",hud,{Name="Vitals",Size=UDim2.fromScale(.24,.18),Position=UDim2.fromScale(.025,.77),BackgroundColor3=C.ink,BackgroundTransparency=.18,BorderSizePixel=0}); corner(left,3); stroke(left,C.sand,.65)
+label(left,"VitalsTitle","ESTADO DEL TRAJE",UDim2.fromScale(.9,.22),UDim2.fromScale(.05,.08),Enum.Font.GothamMedium,C.sand)
+for i,d in ipairs({{"VIDA",C.rust},{"ESCUDO",C.sand},{"STILLSUIT",C.green}}) do
+ local y=.35+(i-1)*.2; label(left,d[1],d[1],UDim2.fromScale(.24,.14),UDim2.fromScale(.05,y),Enum.Font.Gotham,C.paper)
+ local bar=new("Frame",left,{Name=d[1].."Bar",Size=UDim2.fromScale(.62,.085),Position=UDim2.fromScale(.32,y+.025),BackgroundColor3=C.panel2,BorderSizePixel=0}); corner(bar,2); local fill=new("Frame",bar,{Name="Fill",Size=UDim2.fromScale(1,1),BackgroundColor3=d[2],BorderSizePixel=0}); corner(fill,2)
+end
+local nav=new("Frame",hud,{Name="Navigation",Size=UDim2.fromScale(.68,.08),Position=UDim2.fromScale(.16,.89),BackgroundTransparency=1})
+local navItems={"MAPA","EQUIPO","MISIONES","TIENDA","REGISTRO"}; local navButtons={}
+for i,n in ipairs(navItems) do navButtons[i]=button(nav,n,n,UDim2.fromScale(.19,1),UDim2.fromScale((i-1)*.205,0),false) end
+
+-- Paneles compartidos para navegación; se conectará el mapa 2D en la siguiente entrega.
+local panel=page("03_Panel",C.ink)
+header(panel,""," ")
+local panelTitle=panel:FindFirstChild("Heading"); local panelSub=panel:FindFirstChild("Subheading")
+local panelBody=label(panel,"PanelBody","",UDim2.fromScale(.7,.3),UDim2.fromScale(.15,.43),Enum.Font.Garamond,C.paper,Enum.TextXAlignment.Center)
+local panelBack=button(panel,"PanelBack","← VOLVER",UDim2.fromScale(.18,.06),UDim2.fromScale(.08,.86),false)local shopPanel=new("Frame",panel,{Name="ShopPanel",Size=UDim2.fromScale(.82,.54),Position=UDim2.fromScale(.09,.30),BackgroundTransparency=1,Visible=false})
+local productIds={0,0,0,0}
+local products={
+ {"INSIGNIA DEL DESIERTO","10 R$","Tinte de destiltraje, insignia de facción y saludo del desierto."},
+ {"DOTACIÓN DE VIAJE","25 R$","Ganchos mejorados, destilador de bolsillo, capa corta y accesorios."},
+ {"VARIANTE DE FACCIÓN","50 R$","Variante cosmética y acceso a zona extra u ornithopter especial."},
+ {"PACK LEGENDARIO","100 R$","Crysknife ceremonial, traje de gala y acceso al Erg profundo."}
+}
+for i,d in ipairs(products) do
+ local col=(i-1)%2; local row=math.floor((i-1)/2); local card=new("Frame",shopPanel,{Name="Product"..i,Size=UDim2.fromScale(.47,.43),Position=UDim2.fromScale(col*.51,row*.48),BackgroundColor3=C.panel,BackgroundTransparency=.08,BorderSizePixel=0}); corner(card,4); stroke(card,C.sand,.48)
+ label(card,"ProductName",d[1],UDim2.fromScale(.92,.20),UDim2.fromScale(.04,.06),Enum.Font.GothamMedium,C.sand)
+ label(card,"Price",d[2],UDim2.fromScale(.25,.18),UDim2.fromScale(.70,.07),Enum.Font.GothamBlack,C.paper,Enum.TextXAlignment.Right)
+ label(card,"Reward",d[3],UDim2.fromScale(.90,.36),UDim2.fromScale(.05,.30),Enum.Font.Garamond,C.paper)
+ local buy=button(card,"Purchase","PRODUCTO PENDIENTE",UDim2.fromScale(.54,.18),UDim2.fromScale(.42,.75),false); buy.Active=false; buy.AutoButtonColor=false; buy.BackgroundTransparency=.45
+ if productIds[i]>0 then buy.Text="VER PRODUCTO"; buy.Active=true; buy.AutoButtonColor=true; buy.BackgroundTransparency=.08; buy.MouseButton1Click:Connect(function() MarketplaceService:PromptProductPurchase(player,productIds[i]) end) end
+end
+local shopNote=label(shopPanel,"ShopPolicy","COMPRA DIRECTA  •  NO SALTA MISIONES DE HISTORIA  •  VIP SOLO CON APROBACIÓN DE NINA",UDim2.fromScale(.98,.06),UDim2.fromScale(.01,.95),Enum.Font.Gotham,C.muted,Enum.TextXAlignment.Center)
+local settingsPanel=new("Frame",panel,{Name="SettingsPanel",Size=UDim2.fromScale(.68,.53),Position=UDim2.fromScale(.16,.31),BackgroundTransparency=1,Visible=false})
+local settingValues={Music=.55,Effects=.70,Sensitivity=1.0,Subtitles=true,ReducedMotion=true}
+local function saveSetting(key,value) settingValues[key]=value; player:SetAttribute("Dune"..key,value) end
+local function addSlider(key,title,y,step,minValue,maxValue,format)
+ local row=new("Frame",settingsPanel,{Name=key,Size=UDim2.fromScale(.98,.13),Position=UDim2.fromScale(.01,y),BackgroundColor3=C.panel,BackgroundTransparency=.18,BorderSizePixel=0}); corner(row,3)
+ label(row,"Title",title,UDim2.fromScale(.50,.75),UDim2.fromScale(.03,.12),Enum.Font.GothamMedium,C.paper)
+ local valueLabel=label(row,"Value",format(settingValues[key]),UDim2.fromScale(.18,.75),UDim2.fromScale(.58,.12),Enum.Font.Gotham,C.sand,Enum.TextXAlignment.Center)
+ local minus=button(row,"Decrease","−",UDim2.fromScale(.08,.74),UDim2.fromScale(.79,.12),false); local plus=button(row,"Increase","+",UDim2.fromScale(.08,.74),UDim2.fromScale(.90,.12),false)
+ local function change(direction) settingValues[key]=math.clamp(math.floor((settingValues[key]+direction*step)*100+.5)/100,minValue,maxValue); saveSetting(key,settingValues[key]); valueLabel.Text=format(settingValues[key]); if key=="Music" then local audio=SoundService:FindFirstChild("DuneMusic"); if audio and audio:IsA("AudioPlayer") then audio.Volume=settingValues[key] elseif audio and audio:IsA("Sound") then audio.Volume=settingValues[key] end elseif key=="Effects" then local audio=SoundService:FindFirstChild("DuneSFX"); if audio and audio:IsA("AudioPlayer") then audio.Volume=settingValues[key] elseif audio and audio:IsA("Sound") then audio.Volume=settingValues[key] end end end
+ minus.MouseButton1Click:Connect(function() change(-1) end); plus.MouseButton1Click:Connect(function() change(1) end)
+end
+addSlider("Music","MÚSICA",.03,.1,0,1,function(v) return tostring(math.floor(v*100+0.5)).."%" end)
+addSlider("Effects","EFECTOS",.18,.1,0,1,function(v) return tostring(math.floor(v*100+0.5)).."%" end)
+addSlider("Sensitivity","SENSIBILIDAD DE CÁMARA",.33,.1,.5,2,function(v) return string.format("%.1fx",v) end)
+local function addToggle(key,title,y)
+ local row=new("Frame",settingsPanel,{Name=key,Size=UDim2.fromScale(.98,.13),Position=UDim2.fromScale(.01,y),BackgroundColor3=C.panel,BackgroundTransparency=.18,BorderSizePixel=0}); corner(row,3)
+ label(row,"Title",title,UDim2.fromScale(.68,.75),UDim2.fromScale(.03,.12),Enum.Font.GothamMedium,C.paper)
+ local value=button(row,"Toggle",settingValues[key] and "ACTIVADO" or "DESACTIVADO",UDim2.fromScale(.27,.75),UDim2.fromScale(.70,.12),false)
+ value.MouseButton1Click:Connect(function() settingValues[key]=not settingValues[key]; saveSetting(key,settingValues[key]); value.Text=settingValues[key] and "ACTIVADO" or "DESACTIVADO" end)
+end
+addToggle("Subtitles","SUBTÍTULOS",.48)
+addToggle("ReducedMotion","REDUCIR SACUDIDAS Y DESTELLOS",.63)
+label(settingsPanel,"SettingsNote","Los ajustes se aplican localmente; controles de juego y guardado se enlazarán con sus sistemas.",UDim2.fromScale(.98,.08),UDim2.fromScale(.01,.82),Enum.Font.Gotham,C.muted,Enum.TextXAlignment.Center)
+local pausePage=page("04_Pause",C.ink); header(pausePage,"PAUSA","La arena espera.")
+local resume=button(pausePage,"Resume","VOLVER AL JUEGO",UDim2.fromScale(.3,.07),UDim2.fromScale(.35,.42),true)
+local pauseFaction=button(pausePage,"Faction","CAMBIAR DE CASA",UDim2.fromScale(.3,.07),UDim2.fromScale(.35,.52),false)
+local pauseControls=button(pausePage,"Controls","CONTROLES",UDim2.fromScale(.3,.07),UDim2.fromScale(.35,.62),false)
+local pauseSettings=button(pausePage,"Settings","AJUSTES DE INTERFAZ",UDim2.fromScale(.3,.07),UDim2.fromScale(.35,.72),false)
+local pauseHome=button(pausePage,"Home","PANTALLA DE TÍTULO",UDim2.fromScale(.3,.07),UDim2.fromScale(.35,.82),false)
+
+start.MouseButton1Click:Connect(function() showOnly(faction) end)
+backFaction.MouseButton1Click:Connect(function() showOnly(title) end)
+confirm.MouseButton1Click:Connect(function() if not chosen then return end; hud:FindFirstChild("TopBar"):FindFirstChild("House").Text="FACCIÓN  /  "..chosen; hud:FindFirstChild("TopBar"):FindFirstChild("Location").Text="ARRAKIS  •  "..string.upper(chosenHome or "ZONA DESCONOCIDA"); showOnly(hud) end)
+pause.MouseButton1Click:Connect(function() showOnly(pausePage) end)
+resume.MouseButton1Click:Connect(function() showOnly(hud) end)
+pauseFaction.MouseButton1Click:Connect(function() showOnly(faction) end)
+local panelReturn=pausePage
+pauseControls.MouseButton1Click:Connect(function() panelReturn=pausePage; panelTitle.Text="CONTROLES"; panelSub.Text=""; panelBody.Text="WASD  •  MOVERSE\nCLICK DERECHO  •  ATACAR\nCLICK IZQUIERDO  •  BLOQUEAR\nCTRL  •  ESQUIVAR     /     E  •  INTERACTUAR\nM  •  MAPA     /     ESC  •  PAUSA\n\nNaves: WASD dirigir, E subir, Q bajar, Shift impulsar, click derecho disparar."; showOnly(panel) end)
+pauseSettings.MouseButton1Click:Connect(function() panelReturn=pausePage; panelTitle.Text="AJUSTES"; panelSub.Text="AUDIO, ACCESIBILIDAD Y CÁMARA"; panelBody.Visible=false; shopPanel.Visible=false; settingsPanel.Visible=true; showOnly(panel) end)
+ pauseHome.MouseButton1Click:Connect(function() showOnly(title) end)
+panelBack.MouseButton1Click:Connect(function() if panelReturn==pausePage then settingsPanel.Visible=false; shopPanel.Visible=false; panelBody.Visible=true end; showOnly(panelReturn) end)
+for i,b in ipairs(navButtons) do b.MouseButton1Click:Connect(function()
+ local n=navItems[i]; panelReturn=hud; panelTitle.Text=n; panelSub.Text="ARRAKIS  /  CARTOGRAFÍA Y EQUIPO"; panelBody.Visible=true; shopPanel.Visible=false; settingsPanel.Visible=false
+ if n=="TIENDA" then panelSub.Text="DOTACIÓN Y OBJETOS DE ARRÁKIS"; panelBody.Visible=false; shopPanel.Visible=true elseif n=="MAPA" then panelBody.Text="MAPA DE ARRAKIS\n\nLa cartografía ilustrada llegará en la siguiente entrega." elseif n=="EQUIPO" then panelBody.Text="EQUIPO\n\nTraje y objetos de la facción seleccionada." elseif n=="MISIONES" then panelBody.Text="MISIONES\n\nNo hay misiones activas." else panelBody.Text="REGISTRO\n\nCrónicas de tu viaje por Arrakis." end
+ showOnly(panel)
+end) end
+
+-- Escala de texto segura para pantallas pequeñas y modo VR.
+local scale=new("UIScale",root,{Scale=1}); local function resize() local cam=workspace.CurrentCamera; if not cam then return end; local v=cam.ViewportSize; scale.Scale=1; if UserInputService.VREnabled then hud:FindFirstChild("Navigation").Position=UDim2.fromScale(.22,.82) end end
+resize(); if workspace.CurrentCamera then workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(resize) end
+showOnly(title)
+
+
+UserInputService.InputBegan:Connect(function(input,processed) if processed then return end; if input.KeyCode==Enum.KeyCode.Escape then if hud.Visible then showOnly(pausePage) elseif pausePage.Visible then showOnly(hud) end end end)
+
+
+
+
+
+
+
+
