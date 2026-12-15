@@ -96,11 +96,3 @@ Precios comunes **10 / 25 / 50 / 100 Robux**, pero **cada juego tiene la suya, a
 - 🐉 **Cómo Entrenar a tu Dragón:** color de silla y pintura de escamas, herramienta vikinga, drakkar / dragón variante / isla extra, pack legendario de Berk. Sala VIP en el Gran Salón y portales en el puerto de Berk. → [`ComoEntrenarADragon/documentacion/MONETIZACION_VIP_COMUNIDAD.md`](ComoEntrenarADragon/documentacion/MONETIZACION_VIP_COMUNIDAD.md)
 
 **Reglas comunes:** nada de pagar para ganar las misiones principales —lo de pago es avance de misiones, ventajas en armas/habilidades o dragones—; precios en Developer Products / Game Passes de cada juego. **VIP solo contactando con Nina**: no se compra solo en el juego, Nina aprueba y se añade el UserId a la lista VIP del servidor. **Una sola comunidad** para los tres juegos, con anuncios, eventos en los tres, normas claras y portales entre experiencias.
-
----
-
-<div align="center">
-
-*Hecho por Nina, con sus IAs. Sin avisar de pushes hasta acabar los tres juegos.* 🤫
-
-</div>
