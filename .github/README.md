@@ -1,5 +1,4 @@
 # ⚙️ .github — Configuración e instrucciones para las IAs
-
 Esta carpeta guarda la configuración de GitHub del repositorio y las instrucciones que deben seguir todas las IAs que trabajan en **Juegos VR · Meta Quest 3** (Marvel · Dune · Cómo Entrenar a tu Dragón).
 
 ## 📂 Qué hay aquí
@@ -21,17 +20,15 @@ Esta carpeta guarda la configuración de GitHub del repositorio y las instruccio
 
 ## 📜 Reglas que ninguna IA se salta
 
-1. **Ramas intocables:** `marvel`, `httyd` y `dune` no las borra ninguna IA. Solo Nina. Cada rama se actualiza según se programe su juego.
-2. **Música intocable:** la música de cada juego vive en su `assets/` y no se toca sin que Nina lo diga.
-3. **Sin pedir permiso por cada edición:** Nina confía en el equipo y no va a estar aprobando cada cambio de GitHub. Se edita, se verifica y se le cuenta el resultado.
-4. **Sin avisar de pushes** hasta acabar los tres juegos.
-5. **Todo en 3D real:** nada de imágenes superpuestas, fondos planos ni soluciones cutres o baratas. Si desde algún ángulo algo se ve plano, está mal y se rehace en 3D.
-6. **Realismo de verdad:** semi-realista/realista, nada de bloques tipo Lego o Minecraft. Lugares fieles a su fuente: Marvel al UCM, Dune a las películas de Villeneuve y al libro, HTTYD a las películas animadas.
-7. **Cada juego es suyo:** objetivo y funcionamiento interno propios. Nada de copiar texto genérico de un juego a otro; la monetización, el VIP y la comunidad se adaptan a cada mundo.
-8. **Orden de construcción de Nina:** primero mundo completo, mapa completo e interfaz con iconos; movimiento y demás funcionamiento al final, mirando los assets.
-9. **Unity → Roblox:** los modelos se hacen en Unity, se exportan en FBX con materiales PBR y se importan en Roblox Studio, donde se monta y publica el juego. Nina no domina Blender y Roblox Studio genera mal.
-10. **Probar antes de afirmar:** se prueba en modo normal (y en VR cuando toque) antes de dar algo por bueno. Nunca inventar resultados de pruebas no hechas; decir qué se probó de verdad.
-11. **Trabajar en su sitio:** cada IA toca solo la carpeta y la rama del juego que le toca, sin duplicar carpetas ni mezclar juegos.
+ **Música intocable:** la música de cada juego vive en su `assets/` y no se toca sin que Nina lo diga.
+ **Sin pedir permiso por cada edición:** Nina confía en el equipo y no va a estar aprobando cada cambio de GitHub. Se edita, se verifica y se le cuenta el resultado.
+ **Sin avisar de pushes** hasta acabar los tres juegos.
+ **Todo en 3D real:** nada de imágenes superpuestas, fondos planos ni soluciones cutres o baratas. Si desde algún ángulo algo se ve plano, está mal y se rehace en 3D.
+ **Realismo de verdad:** semi-realista/realista, nada de bloques tipo Lego o Minecraft. Lugares fieles a su fuente: Marvel al UCM, Dune a las películas de Villeneuve y al libro, HTTYD a las películas animadas.
+ **Cada juego es suyo:** objetivo y funcionamiento interno propios. Nada de copiar texto genérico de un juego a otro; la monetización, el VIP y la comunidad se adaptan a cada mundo.
+ **Orden de construcción de Nina:** primero mundo completo, mapa completo e interfaz con iconos; movimiento y demás funcionamiento al final, mirando los assets.
+ **Probar antes de afirmar:** se prueba en modo normal (y en VR cuando toque) antes de dar algo por bueno. Nunca inventar resultados de pruebas no hechas; decir qué se probó de verdad.
+ **Trabajar en su sitio:** cada IA toca solo la carpeta y la rama del juego que le toca, sin duplicar carpetas ni mezclar juegos.
 
 ## 📌 Encargo pendiente: Claude, el jueves
 
