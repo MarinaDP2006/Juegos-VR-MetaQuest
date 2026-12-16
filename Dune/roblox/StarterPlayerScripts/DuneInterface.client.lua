@@ -52,9 +52,13 @@ title.BackgroundTransparency=1
 local shade=new("Frame",title,{Name="CinematicShade",Size=UDim2.fromScale(.72,1),BackgroundColor3=C.ink,BackgroundTransparency=.08,BorderSizePixel=0,ZIndex=0})
 local gradient=new("UIGradient",shade,{Rotation=0,Color=ColorSequence.new(Color3.fromRGB(9,11,13),Color3.fromRGB(47,30,22)),Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,.03),NumberSequenceKeypoint.new(.68,.18),NumberSequenceKeypoint.new(1,1)})})
 
+local titleIconTexture=nil
 local titleIconId=ReplicatedStorage:GetAttribute("DuneTitleIconId")
-if titleIconId and titleIconId~=0 then
- local icon=new("ImageLabel",title,{Name="TitleIcon",Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Image="rbxassetid://"..tostring(titleIconId),ScaleType=Enum.ScaleType.Crop,ZIndex=0})
+if titleIconId and titleIconId~=0 then titleIconTexture="rbxassetid://"..tostring(titleIconId) end
+local titleIconDecal=ReplicatedStorage:FindFirstChild("DuneTitleIcon")
+if titleIconDecal and titleIconDecal:IsA("Decal") then titleIconTexture=titleIconDecal.Texture end
+if titleIconTexture then
+ local icon=new("ImageLabel",title,{Name="TitleIcon",Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Image=titleIconTexture,ScaleType=Enum.ScaleType.Crop,ZIndex=0})
 end
 label(title,"Overline","UNA CRÓNICA DE ARRAKIS     •     SUPERVIVENCIA",UDim2.fromScale(.6,.04),UDim2.fromScale(.08,.2),Enum.Font.GothamMedium,C.sand)
 label(title,"Logo","D U N E",UDim2.fromScale(.72,.22),UDim2.fromScale(.07,.25),Enum.Font.Garamond,C.paper)
