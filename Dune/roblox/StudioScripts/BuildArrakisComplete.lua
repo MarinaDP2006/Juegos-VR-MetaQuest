@@ -6,7 +6,7 @@ local Terrain = Workspace.Terrain
 local SIZE, HALF = 2000, 1000
 local rng = Random.new(16122026)
 
-for _, name in ipairs({"ArrakisPopulation","ArrakisSquare","ArrakisComplete"}) do
+for _, name in ipairs({"ArrakisPopulation","ArrakisSquare","ArrakisComplete","Arrakis Limestone Outpost","Carthag Blackstone Industrial Outpost","Tabr Sandstone Refuge","Sandstone Water Refuge"}) do
 	local old = Workspace:FindFirstChild(name)
 	if old then old:Destroy() end
 end
@@ -42,6 +42,9 @@ local function part(parent,name,size,cframe,color,material,shape,transparency)
 	p.Material=material or Enum.Material.SmoothPlastic; p.Anchored=true
 	p.TopSurface=Enum.SurfaceType.Smooth; p.BottomSurface=Enum.SurfaceType.Smooth
 	if shape then p.Shape=shape end
+	if shape==Enum.PartType.Cylinder and size.Y>=size.X and name~="CentralWater" then
+		p.CFrame=cframe*CFrame.Angles(0,0,math.rad(90))
+	end
 	if transparency then p.Transparency=transparency end
 	p.Parent=parent; return p
 end
@@ -137,6 +140,7 @@ for i=1,30 do
 end
 -- Sala común subterránea: suelo, techo con agujeros, columnas y cisternas
 local caveY=-34
+Terrain:FillBlock(CFrame.new(0,caveY+30,650),Vector3.new(380,62,380),Enum.Material.Air)
 part(sie,"CaveFloor",Vector3.new(360,4,360),CFrame.new(0,caveY,650),Color3.fromRGB(112,88,64),Enum.Material.Rock)
 for i=1,18 do
 	local a=i/18*math.pi*2
