@@ -31,3 +31,6 @@ Desde la carpeta `Dune/` del repo clonado, ejecuta `rojo serve` y en Roblox Stud
 - `roblox/Shared/DuneWorldConfig.lua` → `ReplicatedStorage/DuneWorldConfig`
 
 Los scripts de `roblox/StudioScripts/` no se sincronizan: son de un solo uso en la Command Bar para construir terreno, materiales y bases.
+
+## Limpieza y población (una sola ejecución en Studio)
+`StudioScripts/CleanAndPopulateArrakis.lua`: pega todo su contenido en View → Command Bar (modo Edit) y ejecútalo una vez. Retira objetos provisionales, crea falda de arena, anillo de rocas y muros invisibles en los bordes, puebla las bases con 10 NPC + Paul Atreides, Feyd-Rautha y Stilgar, y añade cajas, barriles de agua y lámparas. Guarda con Ctrl+S. `ServerScriptService/DuneNPC.server.lua` (sincronizado por Rojo) hace que los NPC deambulen cerca de su puesto en Play.
