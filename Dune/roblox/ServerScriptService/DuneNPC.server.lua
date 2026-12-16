@@ -1,6 +1,6 @@
 -- Dune: rutinas vivas de los NPC de ArrakisPopulation (deambulan cerca de su puesto).
 local Workspace = game:GetService("Workspace")
-local folder = Workspace:WaitForChild("ArrakisPopulation", 30)
+local folder = Workspace:WaitForChild("ArrakisComplete", 30)
 if not folder then return end
 local npcFolder = folder:WaitForChild("NPC", 10)
 if not npcFolder then return end
