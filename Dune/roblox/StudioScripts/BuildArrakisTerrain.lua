@@ -79,29 +79,34 @@ for index = 0, 15 do
 end
 Terrain:FillBlock(CFrame.new(0, -25, 0), Vector3.new(52, 14, 48), Enum.Material.Water)
 
--- Use AI-generated sand texture as a custom terrain slot when it is present.
-local sandVariant = MaterialService:FindFirstChild("DuneArrakisSand")
-local sandSlot
-for slot = 23, 63 do
-	local baseMaterial, variantName = Terrain:GetMaterialSlot(slot)
-	if baseMaterial == SAND and variantName == "DuneArrakisSand" then
-		sandSlot = slot
-		break
+-- Apply the generated AI material variants to terrain sand and rock when their
+-- BaseMaterial matches. If a variant is missing, keep the natural Roblox material.
+local function ensureTerrainSlot(material, variantName, tint)
+	local variant = MaterialService:FindFirstChild(variantName)
+	if not (variant and variant:IsA("MaterialVariant") and variant.BaseMaterial == material) then
+		variant = nil
 	end
-end
-if not sandSlot then
 	for slot = 23, 63 do
-		if Terrain:GetMaterialSlot(slot) == nil then
-			sandSlot = slot
-			Terrain:SetMaterialSlot(slot, SAND, sandVariant and sandVariant.Name or "", Color3.fromRGB(191, 157, 116))
-			break
+		local currentMaterial, currentVariant = Terrain:GetMaterialSlot(slot)
+		if currentMaterial == material and currentVariant == (variant and variant.Name or "") then
+			return slot
 		end
 	end
+	for slot = 23, 63 do
+		if Terrain:GetMaterialSlot(slot) == nil then
+			Terrain:SetMaterialSlot(slot, material, variant and variant.Name or "", tint)
+			return slot
+		end
+	end
+	return nil
 end
 
--- Paint the generated sand slot in bounded voxel batches to avoid a single large memory spike.
-if sandSlot then
-	local painted = 0
+local sandSlot = ensureTerrainSlot(SAND, "DuneArrakisSand", Color3.fromRGB(191, 157, 116))
+local rockSlot = ensureTerrainSlot(ROCK, "DuneShieldRock", Color3.fromRGB(117, 106, 91))
+
+-- Paint the generated variants in bounded voxel batches to avoid a single memory spike.
+if sandSlot or rockSlot then
+	local sandPainted, rockPainted = 0, 0
 	for x0 = -900, 899, 256 do
 		for z0 = -750, 749, 256 do
 			for y0 = -16, 159, 112 do
@@ -110,9 +115,13 @@ if sandSlot then
 				for ix = 1, voxels.Size.X do
 					for iy = 1, voxels.Size.Y do
 						for iz = 1, voxels.Size.Z do
-							if voxels.SolidMaterial[ix][iy][iz] == SAND and voxels.SolidOccupancy[ix][iy][iz] > 0 then
+							local material = voxels.SolidMaterial[ix][iy][iz]
+							if voxels.SolidOccupancy[ix][iy][iz] > 0 and material == SAND and sandSlot then
 								voxels.SolidMaterialIndex[ix][iy][iz] = sandSlot
-								painted += 1
+								sandPainted += 1
+							elseif voxels.SolidOccupancy[ix][iy][iz] > 0 and material == ROCK and rockSlot then
+								voxels.SolidMaterialIndex[ix][iy][iz] = rockSlot
+								rockPainted += 1
 							end
 						end
 					end
@@ -125,7 +134,7 @@ if sandSlot then
 			end
 		end
 	end
-	print("Arrakis sand voxels assigned to custom material slot", sandSlot, "voxels", painted)
+	print("Arrakis terrain materials assigned", "sand slot", sandSlot or "default", "sand voxels", sandPainted, "rock slot", rockSlot or "default", "rock voxels", rockPainted)
 else
 	warn("No free terrain material slot; the map uses default Sand for now.")
 end

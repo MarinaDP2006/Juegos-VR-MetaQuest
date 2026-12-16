@@ -2,7 +2,7 @@
 
 > Sobrevive en Arrakis. O muere en la arena. Elige facción, completa misiones, explora y vive la auténtica experiencia.
 
-Juego **+16, no infantil**. **1 jugador**, juego de historia, no cooperativo ni multijugador. Normal y **VR Meta Quest 3** desde Roblox. Rama de trabajo: `dune` (ninguna IA la borra, solo Nina). Música conservada, no tocar: `RobloxVR/Dune/roblox/assets/musica/dune-music.mp3` hasta moverla a `Dune/assets/`.
+Juego **+16, no infantil**. **1 jugador**, juego de historia, no cooperativo ni multijugador. Normal y **VR Meta Quest 3** desde Roblox. Rama de trabajo: `main`. Música conservada en `assets/musica/dune-music.mp3`.
 
 ## Funcionamiento del juego
 Sobrevive en Arrakis. O muere en la arena. Trajes por facción ajustados al avatar (capucha, tubos, mochila, guantes, botas). Paul, Gurney, Duncan, Stilgar, Chani, Liet-Kynes y Rabban reconocibles. NPC vivos caminando/trabajando por facción, ciudades pobladas, patrullas enemigas que persiguen, atacan y roban especia. Un solo gusano 3D que emerge con animación, montable con ganchos si eres Fremen (martilleador). Tormenta de Coriolis aleatoria y siempre de noche: resguardarse. Naves grandes realistas, interiores, asientos, volante que se mueve y movimiento propio según nave. Crysknife, espadas, escudo pegado al cuerpo. Agua del traje ilimitada, sin comida/agua; si te hieren, respawn/base con objetos para curarse y reequiparse lejos de atacantes, gusano y tormenta. Libre albedrío para misiones, moverse y sobrevivir.
@@ -90,4 +90,4 @@ Sol duro, niebla de arena, tormentas, escala monumental, robots vestidos de pers
 - `enRedes/` — ideas para promover este juego, un archivo por red, de Instagram a TikTok.
 
 ## Cómo se hace
-Roblox Studio (Luau), publicado en Roblox, en modo normal y VR Meta Quest 3. Modelos realistas creados en Unity y exportados en FBX/PBR a Roblox Studio: Unity no publica directo en Roblox, los modelos se hacen fuera y el juego se monta y publica dentro. Todo en 3D real, nada de imágenes superpuestas ni soluciones cutres o baratas. Prioridad: mundo completo, mapa e interfaz primero; movimiento y funcionamiento al final. Encargo para Claude el jueves: aplicar esto empezando por mundo, mapa e interfaz con iconos.
+Roblox Studio (Luau), publicado en Roblox, en modo normal y VR Meta Quest 3. Modelos realistas creados en Unity y exportados en FBX/PBR a Roblox Studio: Unity no publica directo en Roblox, los modelos se hacen fuera y el juego se monta y publica dentro. El orden de trabajo es fijo: interfaz completa → mapa → mundo → mecánicas. Todo debe integrarse en 3D real, con los objetos apoyados en el terreno.

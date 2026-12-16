@@ -1,6 +1,6 @@
 -- DUNE — ARRakis | Interfaz v1
 -- LocalScript: StarterPlayer/StarterPlayerScripts/DuneInterface.client.lua
--- UI y navegación solamente. Sin mapa final, guardado ni mecánicas.
+-- Interfaz, selección de facción y cartografía 2D; sin terreno ni mecánicas conectadas.
 local Players=game:GetService("Players")
 local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local MarketplaceService=game:GetService("MarketplaceService")
@@ -139,6 +139,13 @@ local spiceField=new("Frame",mapCanvas,{Name="SpiceField",Size=UDim2.fromScale(.
 label(mapCanvas,"SpiceLabel","ERG DE LA ESPECIA",UDim2.fromScale(.32,.055),UDim2.fromScale(.62,.80),Enum.Font.GothamMedium,Color3.fromRGB(255,218,162),Enum.TextXAlignment.Center)
 local cisternRim=new("Frame",mapCanvas,{Name="ProtectedCisternRim",Size=UDim2.fromScale(.19,.105),Position=UDim2.fromScale(.405,.445),BackgroundColor3=Color3.fromRGB(101,77,55),BorderSizePixel=0,Rotation=12}); corner(cisternRim,100); stroke(cisternRim,Color3.fromRGB(210,186,147),.22)
 local cisternWater=new("Frame",cisternRim,{Name="Water",Size=UDim2.fromScale(.61,.55),Position=UDim2.fromScale(.195,.22),BackgroundColor3=Color3.fromRGB(54,99,105),BackgroundTransparency=.18,BorderSizePixel=0}); corner(cisternWater,100)
+local function route(name,x,y,width,angle)
+ local line=new("Frame",mapCanvas,{Name=name,AnchorPoint=Vector2.new(.5,.5),Size=UDim2.fromScale(width,.006),Position=UDim2.fromScale(x,y),BackgroundColor3=Color3.fromRGB(230,204,164),BackgroundTransparency=.36,BorderSizePixel=0,Rotation=angle,ZIndex=1})
+ corner(line,8)
+end
+route("CaravanRouteWest",.365,.405,.34,31)
+route("CaravanRouteEast",.635,.405,.34,-31)
+route("CaravanRouteSouth",.50,.635,.30,90)
 local dossier=new("Frame",mapPanel,{Name="MapDossier",Size=UDim2.fromScale(.31,.94),Position=UDim2.fromScale(.69,.01),BackgroundColor3=C.panel,BackgroundTransparency=.08,BorderSizePixel=0}); corner(dossier,4); stroke(dossier,C.sand,.42)
 label(dossier,"MapKicker","CARTOGRAFÍA  /  ARRAKIS",UDim2.fromScale(.90,.08),UDim2.fromScale(.05,.05),Enum.Font.GothamMedium,C.sand)
 local mapLocation=label(dossier,"LocationTitle","ELIGE UNA ZONA",UDim2.fromScale(.90,.13),UDim2.fromScale(.05,.15),Enum.Font.Garamond,C.paper)
@@ -163,6 +170,28 @@ for _,site in ipairs(mapSites) do
  place.TextStrokeTransparency=.55; place.TextStrokeColor3=C.ink
 end
 local shopPanel=new("Frame",panel,{Name="ShopPanel",Size=UDim2.fromScale(.82,.54),Position=UDim2.fromScale(.09,.30),BackgroundTransparency=1,Visible=false})
+local gearPanel=new("Frame",panel,{Name="EquipmentPanel",Size=UDim2.fromScale(.82,.54),Position=UDim2.fromScale(.09,.30),BackgroundTransparency=1,Visible=false})
+local missionPanel=new("Frame",panel,{Name="MissionPanel",Size=UDim2.fromScale(.82,.54),Position=UDim2.fromScale(.09,.30),BackgroundTransparency=1,Visible=false})
+local chroniclePanel=new("Frame",panel,{Name="ChroniclePanel",Size=UDim2.fromScale(.82,.54),Position=UDim2.fromScale(.09,.30),BackgroundTransparency=1,Visible=false})
+local function dossierCard(parent,name,title,body,badge,x,y,w,h,tint)
+ local card=new("Frame",parent,{Name=name,Size=UDim2.fromScale(w,h),Position=UDim2.fromScale(x,y),BackgroundColor3=C.panel,BackgroundTransparency=.08,BorderSizePixel=0}); corner(card,4); stroke(card,tint or C.sand,.48)
+ label(card,"Title",title,UDim2.fromScale(.91,.23),UDim2.fromScale(.045,.07),Enum.Font.GothamMedium,tint or C.sand)
+ label(card,"Body",body,UDim2.fromScale(.91,.39),UDim2.fromScale(.045,.34),Enum.Font.Garamond,C.paper)
+ label(card,"Status",badge,UDim2.fromScale(.91,.17),UDim2.fromScale(.045,.79),Enum.Font.Gotham,C.muted)
+ return card
+end
+dossierCard(gearPanel,"Stillsuit","DESTILTRAJE","Conexiones de humedad, filtro facial y tejido de arena.","DOTACIÓN DE FACCIÓN",0,0,.32,.45,C.sand)
+dossierCard(gearPanel,"Crysknife","CRYSKNIFE","Hoja ritual de material orgánico y funda sellada.","RESERVA",.34,0,.32,.45,C.paper)
+dossierCard(gearPanel,"MakerHooks","MAKER HOOKS","Herramienta de monta y control de anillos del gusano.","USO FREMEN",.68,0,.32,.45,C.fremen)
+dossierCard(gearPanel,"WaterStill","RECIPIENTE DE AGUA","Reserva individual sellada para travesías.","DOTACIÓN PERSONAL",0,.50,.32,.45,C.green)
+dossierCard(gearPanel,"Thumper","MARTILLEADOR","Señuelo mecánico que transmite golpes a la arena.","EQUIPO DE EXPLORACIÓN",.34,.50,.32,.45,C.rust)
+dossierCard(gearPanel,"FlightKit","EQUIPO DE VUELO","Arnés y comunicaciones para transporte en ornithopter.","ACCESO A HANGAR",.68,.50,.32,.45,C.atreides)
+dossierCard(missionPanel,"ContractArrakeen","CUOTA DE ESPECIA","El transporte imperial espera confirmación en Arrakeen.","SEÑAL PENDIENTE",0,0,.32,.92,C.atreides)
+dossierCard(missionPanel,"ContractCarthag","OPERACIÓN CARTHAG","Una ruta de carga atraviesa el sector de extracción.","SEÑAL PENDIENTE",.34,0,.32,.92,C.harkonnen)
+dossierCard(missionPanel,"ContractSietch","AGUA DEL SIETCH","Una cisterna requiere reconocimiento y custodia.","SEÑAL PENDIENTE",.68,0,.32,.92,C.fremen)
+label(chroniclePanel,"ChronicleKicker","REGISTRO DE EXPEDICIÓN",UDim2.fromScale(.9,.08),UDim2.fromScale(.04,.04),Enum.Font.GothamMedium,C.sand)
+dossierCard(chroniclePanel,"ChronicleJourney","TRAVESÍA","Las rutas descubiertas y los lugares visitados aparecerán aquí.","0 REGISTROS",0,.17,.48,.70,C.sand)
+dossierCard(chroniclePanel,"ChronicleFinds","HALLAZGOS","La especia, los archivos y los objetos recuperados aparecerán aquí.","0 HALLAZGOS",.52,.17,.48,.70,C.green)
 local productIds={0,0,0,0}
 local products={
  {"INSIGNIA DEL DESIERTO","10 R$","Tinte de destiltraje, insignia de facción y saludo del desierto."},
@@ -216,15 +245,20 @@ pause.MouseButton1Click:Connect(function() showOnly(pausePage) end)
 resume.MouseButton1Click:Connect(function() showOnly(hud) end)
 pauseFaction.MouseButton1Click:Connect(function() showOnly(faction) end)
 local panelReturn=pausePage
-pauseControls.MouseButton1Click:Connect(function() panelReturn=pausePage; panelTitle.Text="CONTROLES"; panelSub.Text=""; panelBody.Text="WASD  •  MOVERSE\nCLICK DERECHO  •  ATACAR\nCLICK IZQUIERDO  •  BLOQUEAR\nCTRL  •  ESQUIVAR     /     E  •  INTERACTUAR\nM  •  MAPA     /     ESC  •  PAUSA\n\nNaves: WASD dirigir, E subir, Q bajar, Shift impulsar, click derecho disparar."; showOnly(panel) end)
-pauseSettings.MouseButton1Click:Connect(function() panelReturn=pausePage; panelTitle.Text="AJUSTES"; panelSub.Text="AUDIO, ACCESIBILIDAD Y CÁMARA"; panelBody.Visible=false; mapPanel.Visible=false; shopPanel.Visible=false; settingsPanel.Visible=true; showOnly(panel) end)
+pauseControls.MouseButton1Click:Connect(function() panelReturn=pausePage; panelTitle.Text="CONTROLES"; panelSub.Text=""; mapPanel.Visible=false; shopPanel.Visible=false; gearPanel.Visible=false; missionPanel.Visible=false; chroniclePanel.Visible=false; settingsPanel.Visible=false; panelBody.Visible=true; panelBody.Text="WASD  •  MOVERSE\nCLICK DERECHO  •  ATACAR\nCLICK IZQUIERDO  •  BLOQUEAR\nCTRL  •  ESQUIVAR     /     E  •  INTERACTUAR\nM  •  MAPA     /     ESC  •  PAUSA\n\nNaves: WASD dirigir, E subir, Q bajar, Shift impulsar, click derecho disparar."; showOnly(panel) end)
+pauseSettings.MouseButton1Click:Connect(function() panelReturn=pausePage; panelTitle.Text="AJUSTES"; panelSub.Text="AUDIO, ACCESIBILIDAD Y CÁMARA"; panelBody.Visible=false; mapPanel.Visible=false; shopPanel.Visible=false; gearPanel.Visible=false; missionPanel.Visible=false; chroniclePanel.Visible=false; settingsPanel.Visible=true; showOnly(panel) end)
  pauseHome.MouseButton1Click:Connect(function() showOnly(title) end)
-panelBack.MouseButton1Click:Connect(function() if panelReturn==pausePage then settingsPanel.Visible=false; shopPanel.Visible=false; mapPanel.Visible=false; panelBody.Visible=true end; showOnly(panelReturn) end)
-for i,b in ipairs(navButtons) do b.MouseButton1Click:Connect(function()
- local n=navItems[i]; panelReturn=hud; panelTitle.Text=n; panelSub.Text="ARRAKIS  /  CARTOGRAFÍA Y EQUIPO"; panelBody.Visible=true; mapPanel.Visible=false; shopPanel.Visible=false; settingsPanel.Visible=false
- if n=="TIENDA" then panelSub.Text="DOTACIÓN Y OBJETOS DE ARRAKIS"; panelBody.Visible=false; shopPanel.Visible=true elseif n=="MAPA" then panelTitle.Text="CARTOGRAFÍA DE ARRAKIS"; panelSub.Text="TRES TERRITORIOS  /  UNA RESERVA PROTEGIDA  /  EL ERG ABIERTO"; panelBody.Visible=false; mapPanel.Visible=true; chooseMapSite(mapSites[1]) elseif n=="EQUIPO" then panelBody.Text="EQUIPO\n\nTraje y objetos de la facción seleccionada." elseif n=="MISIONES" then panelBody.Text="MISIONES\n\nNo hay misiones activas." else panelBody.Text="REGISTRO\n\nCrónicas de tu viaje por Arrakis." end
+panelBack.MouseButton1Click:Connect(function() if panelReturn==pausePage then settingsPanel.Visible=false; shopPanel.Visible=false; mapPanel.Visible=false; gearPanel.Visible=false; missionPanel.Visible=false; chroniclePanel.Visible=false; panelBody.Visible=true end; showOnly(panelReturn) end)
+local function openNavPanel(n)
+ panelReturn=hud; panelTitle.Text=n; panelSub.Text="ARRAKIS  /  CARTOGRAFÍA Y EQUIPO"; panelBody.Visible=true; mapPanel.Visible=false; shopPanel.Visible=false; gearPanel.Visible=false; missionPanel.Visible=false; chroniclePanel.Visible=false; settingsPanel.Visible=false
+ if n=="TIENDA" then panelSub.Text="DOTACIÓN Y OBJETOS DE ARRAKIS"; panelBody.Visible=false; shopPanel.Visible=true
+ elseif n=="MAPA" then panelTitle.Text="CARTOGRAFÍA DE ARRAKIS"; panelSub.Text="TRES TERRITORIOS  /  UNA RESERVA PROTEGIDA  /  EL ERG ABIERTO"; panelBody.Visible=false; mapPanel.Visible=true; chooseMapSite(mapSites[1])
+ elseif n=="EQUIPO" then panelSub.Text="DOTACIÓN  /  TRAJE, SUPERVIVENCIA Y TRANSPORTE"; panelBody.Visible=false; gearPanel.Visible=true
+ elseif n=="MISIONES" then panelSub.Text="CONTRATOS Y SEÑALES EN ARRAKIS"; panelBody.Visible=false; missionPanel.Visible=true
+ else panelSub.Text="CRÓNICA DE EXPEDICIÓN"; panelBody.Visible=false; chroniclePanel.Visible=true end
  showOnly(panel)
-end) end
+end
+for i,b in ipairs(navButtons) do b.MouseButton1Click:Connect(function() openNavPanel(navItems[i]) end) end
 
 -- Escala de texto segura para pantallas pequeñas y modo VR.
 local scale=new("UIScale",root,{Scale=1}); local function resize() local cam=workspace.CurrentCamera; if not cam then return end; local v=cam.ViewportSize; scale.Scale=1; if UserInputService.VREnabled then hud:FindFirstChild("Navigation").Position=UDim2.fromScale(.22,.82) end end
@@ -232,7 +266,14 @@ resize(); if workspace.CurrentCamera then workspace.CurrentCamera:GetPropertyCha
 showOnly(title)
 
 
-UserInputService.InputBegan:Connect(function(input,processed) if processed then return end; if input.KeyCode==Enum.KeyCode.Escape then if hud.Visible then showOnly(pausePage) elseif pausePage.Visible then showOnly(hud) end end end)
+UserInputService.InputBegan:Connect(function(input,processed)
+ if processed then return end
+ if input.KeyCode==Enum.KeyCode.Escape then
+  if panel.Visible then showOnly(panelReturn) elseif hud.Visible then showOnly(pausePage) elseif pausePage.Visible then showOnly(hud) end
+ elseif input.KeyCode==Enum.KeyCode.M and hud.Visible then
+  openNavPanel("MAPA")
+ end
+end)
 
 
 
