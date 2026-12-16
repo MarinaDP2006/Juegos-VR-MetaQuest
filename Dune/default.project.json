@@ -1,0 +1,19 @@
+{
+  "name": "Dune-Arrakis",
+  "tree": {
+    "$className": "DataModel",
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "$path": "roblox/StarterPlayerScripts"
+      }
+    },
+    "ServerScriptService": {
+      "$path": "roblox/ServerScriptService"
+    },
+    "ReplicatedStorage": {
+      "DuneWorldConfig": {
+        "$path": "roblox/Shared/DuneWorldConfig.lua"
+      }
+    }
+  }
+}

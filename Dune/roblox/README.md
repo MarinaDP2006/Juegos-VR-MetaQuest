@@ -23,3 +23,11 @@ Lee `StudioScripts/README.md` y `StudioScripts/WorldAssetManifest.md` antes de e
 
 ## Pendiente de verificar en Play
 El código está completo para interfaz y mapa, pero aún debe probarse en Roblox Studio (normal y VR Quest 3): ejecución del terreno, colocación de bases, NPC, ornithopters, gusano, música subida a Roblox e IDs de productos de la tienda. Nada de eso se da por verificado hasta verlo en Play.
+
+## Rojo (plugin de Roblox Studio)
+Desde la carpeta `Dune/` del repo clonado, ejecuta `rojo serve` y en Roblox Studio abre el plugin de Rojo y pulsa Connect. El archivo `Dune/default.project.json` sincroniza automáticamente:
+- `roblox/StarterPlayerScripts/` → `StarterPlayer/StarterPlayerScripts` (interfaz)
+- `roblox/ServerScriptService/` → `ServerScriptService` (iluminación)
+- `roblox/Shared/DuneWorldConfig.lua` → `ReplicatedStorage/DuneWorldConfig`
+
+Los scripts de `roblox/StudioScripts/` no se sincronizan: son de un solo uso en la Command Bar para construir terreno, materiales y bases.
