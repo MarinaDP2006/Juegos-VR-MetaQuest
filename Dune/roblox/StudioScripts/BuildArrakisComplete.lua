@@ -51,7 +51,8 @@ local function part(parent,name,size,cframe,color,material,shape,transparency)
 	p.Parent=parent; return p
 end
 local function groundY(x,z)
-	local hit=Workspace:Raycast(Vector3.new(x,260,z),Vector3.new(0,-520,0))
+	local params=RaycastParams.new(); params.FilterType=Enum.RaycastFilterType.Include; params.FilterDescendantsInstances={Terrain}
+	local hit=Workspace:Raycast(Vector3.new(x,260,z),Vector3.new(0,-520,0),params)
 	return hit and hit.Position.Y or 0
 end
 local sandStone=Color3.fromRGB(196,164,120); local paleStone=Color3.fromRGB(222,205,175)
