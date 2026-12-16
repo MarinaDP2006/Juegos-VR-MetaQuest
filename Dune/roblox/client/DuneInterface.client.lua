@@ -51,21 +51,26 @@ local title=page("00_Title")
 title.BackgroundTransparency=1
 local shade=new("Frame",title,{Name="CinematicShade",Size=UDim2.fromScale(.72,1),BackgroundColor3=C.ink,BackgroundTransparency=.08,BorderSizePixel=0,ZIndex=0})
 local gradient=new("UIGradient",shade,{Rotation=0,Color=ColorSequence.new(Color3.fromRGB(9,11,13),Color3.fromRGB(47,30,22)),Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,.03),NumberSequenceKeypoint.new(.68,.18),NumberSequenceKeypoint.new(1,1)})})
+
+local titleIconId=ReplicatedStorage:GetAttribute("DuneTitleIconId")
+if titleIconId and titleIconId~=0 then
+ local icon=new("ImageLabel",title,{Name="TitleIcon",Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Image="rbxassetid://"..tostring(titleIconId),ScaleType=Enum.ScaleType.Crop,ZIndex=0})
+end
 label(title,"Overline","UNA CRÓNICA DE ARRAKIS     •     SUPERVIVENCIA",UDim2.fromScale(.6,.04),UDim2.fromScale(.08,.2),Enum.Font.GothamMedium,C.sand)
 label(title,"Logo","D U N E",UDim2.fromScale(.72,.22),UDim2.fromScale(.07,.25),Enum.Font.Garamond,C.paper)
 label(title,"Planet","A R R A K I S",UDim2.fromScale(.36,.055),UDim2.fromScale(.095,.47),Enum.Font.GothamMedium,C.sand)
 label(title,"Tagline","Sobrevive en Arrakis. O muere en la arena.",UDim2.fromScale(.58,.065),UDim2.fromScale(.09,.55),Enum.Font.Garamond,C.paper)
 local start=button(title,"Begin","COMENZAR   →",UDim2.fromScale(.28,.075),UDim2.fromScale(.09,.68),true)
-label(title,"Modes","UN JUGADOR     •     PC / VR",UDim2.fromScale(.4,.035),UDim2.fromScale(.09,.89),Enum.Font.Gotham,C.muted)
+label(title,"Modes","+16     •     UN JUGADOR     •     PC / VR",UDim2.fromScale(.4,.035),UDim2.fromScale(.09,.89),Enum.Font.Gotham,C.muted)
 
 -- Seleccion de faccion con escudo, ventajas previstas y guia de inicio.
 local faction=page("01_Faction")
 header(faction,"ELIGE TU FACCIÓN","Escoge un estandarte y consulta su doctrina antes de entrar.")
 local cardRow=new("Frame",faction,{Name="Factions",Size=UDim2.fromScale(.56,.48),Position=UDim2.fromScale(.055,.35),BackgroundTransparency=1})
 local cards={
- {"ATREIDES","Arrakeen",C.atreides,"ARRAKEEN  /  FACCIÓN ATREIDES","Ventajas previstas\nEquipo equilibrado, apoyo aliado y acceso a la ciudad imperial.","Guía de juego\n1. Informa al mando en Arrakeen.\n2. Protege el puerto y la cosechadora.\n3. Explora el Erg en convoy; prioriza rescates.",Enum.Font.GothamMedium},
- {"HARKONNEN","Carthag",C.harkonnen,"CARTHAG  /  FACCIÓN HARKONNEN","Ventajas previstas\nArmadura pesada, acceso industrial y control de rutas de especia.","Guía de juego\n1. Recibe la cuota de especia en Carthag.\n2. Activa y protege la maquinaria.\n3. Caza patrullas rivales; vuelve antes de la Coriolis.",Enum.Font.GothamBlack},
- {"FREMEN","Sietch Tabr",C.fremen,"SIETCH TABR  /  FREMEN","Ventajas previstas\nConocimiento del desierto, refugios ocultos y ganchos de monta.","Guía de juego\n1. Consulta a Stilgar en el sietch.\n2. Cruza la arena sin marcar un ritmo fijo.\n3. Protege el agua; usa martilleador y ganchos con cuidado.",Enum.Font.Garamond}
+ {"ATREIDES","Arrakeen",C.atreides,"ARRAKEEN  /  FACCIÓN ATREIDES","Ventajas previstas\nEquipo equilibrado, apoyo aliado y acceso a la ciudad imperial.","Honor, deber y especia. Arrakeen no se entrega: se defiende.",Enum.Font.GothamMedium},
+ {"HARKONNEN","Carthag",C.harkonnen,"CARTHAG  /  FACCIÓN HARKONNEN","Ventajas previstas\nArmadura pesada, acceso industrial y control de rutas de especia.","La especia debe fluir. Carthag cobra su cuota en sangre y acero.",Enum.Font.GothamBlack},
+ {"FREMEN","Sietch Tabr",C.fremen,"SIETCH TABR  /  FREMEN","Ventajas previstas\nConocimiento del desierto, refugios ocultos y ganchos de monta.","El agua es vida. La arena escucha. Shai-Hulud decide.",Enum.Font.Garamond}
 }
 local factionButtons={}
 for i,d in ipairs(cards) do
@@ -86,8 +91,8 @@ local dossierTitle=label(dossier,"HouseTitle","SELECCIONA UN ESTANDAR",UDim2.fro
 local dossierHome=label(dossier,"HouseHome","",UDim2.fromScale(.9,.07),UDim2.fromScale(.05,.15),Enum.Font.Gotham,C.paper,Enum.TextXAlignment.Center)
 label(dossier,"BenefitHeading","VENTAJAS",UDim2.fromScale(.9,.06),UDim2.fromScale(.06,.27),Enum.Font.GothamMedium,C.sand)
 local benefitBody=label(dossier,"Benefits","Selecciona una facción para ver sus ventajas.",UDim2.fromScale(.88,.20),UDim2.fromScale(.06,.33),Enum.Font.Garamond,C.paper)
-label(dossier,"DoctrineHeading","DOCTRINA  /  GUÍA DE INICIO",UDim2.fromScale(.9,.06),UDim2.fromScale(.06,.56),Enum.Font.GothamMedium,C.sand)
-local doctrineBody=label(dossier,"Doctrine","La guia cambia segun la facción elegida.",UDim2.fromScale(.88,.29),UDim2.fromScale(.06,.62),Enum.Font.Garamond,C.paper)
+label(dossier,"DoctrineHeading","DOCTRINA",UDim2.fromScale(.9,.06),UDim2.fromScale(.06,.56),Enum.Font.GothamMedium,C.sand)
+local doctrineBody=label(dossier,"Doctrine","Cada facción ve Arrakis de una forma. Elige la tuya.",UDim2.fromScale(.88,.29),UDim2.fromScale(.06,.62),Enum.Font.Garamond,C.paper)
 local dossierHint=label(dossier,"PreviewNote","Elige bien: cada facción empieza en su base.",UDim2.fromScale(.88,.07),UDim2.fromScale(.06,.92),Enum.Font.Gotham,C.muted,Enum.TextXAlignment.Center)
 local selected=label(faction,"Selection","SELECCIONA UNA FACCIÓN",UDim2.fromScale(.54,.04),UDim2.fromScale(.06,.84),Enum.Font.GothamMedium,C.muted,Enum.TextXAlignment.Center)
 local confirm=button(faction,"ConfirmFaction","ENTRAR EN ARRAKIS  →",UDim2.fromScale(.31,.065),UDim2.fromScale(.64,.86),true); confirm.Active=false; confirm.AutoButtonColor=false; confirm.BackgroundTransparency=.45; confirm.Text="SELECCIONA UNA FACCIÓN"
@@ -162,7 +167,7 @@ local dossier=new("Frame",mapPanel,{Name="MapDossier",Size=UDim2.fromScale(.31,.
 label(dossier,"MapKicker","CARTOGRAFÍA  /  ARRAKIS",UDim2.fromScale(.90,.08),UDim2.fromScale(.05,.05),Enum.Font.GothamMedium,C.sand)
 local mapLocation=label(dossier,"LocationTitle","ELIGE UNA ZONA",UDim2.fromScale(.90,.13),UDim2.fromScale(.05,.15),Enum.Font.Garamond,C.paper)
 local mapDescription=label(dossier,"LocationDescription","Explora las rutas, bases y refugios del mapa. La reserva de agua queda protegida en el centro.",UDim2.fromScale(.90,.37),UDim2.fromScale(.05,.31),Enum.Font.Gotham,C.muted)
-label(dossier,"MapScale","ESCALA  /  MUNDO MEDIO",UDim2.fromScale(.90,.06),UDim2.fromScale(.05,.70),Enum.Font.GothamMedium,C.sand)
+label(dossier,"MapScale","ESCALA  /  CUADRADO COMPLETO",UDim2.fromScale(.90,.06),UDim2.fromScale(.05,.70),Enum.Font.GothamMedium,C.sand)
 label(dossier,"MapLegend","◆  BASES DE FACCIÓN\n●  RESERVA PROTEGIDA\n≈  CAMPO DE ESPECIA\n▲  MURALLA ESCUDO",UDim2.fromScale(.90,.20),UDim2.fromScale(.05,.77),Enum.Font.Gotham,C.paper)
 local mapSites={
  {"ARRAKEEN","Atreides  •  oeste","Ciudad pétrea de la Casa Atreides. Base principal, puerto y muralla exterior.",.23,.32,C.atreides,"A"},
@@ -194,7 +199,7 @@ local worldRegions={
 }
 local function updatePlayerOnMap()
  local character=player.Character; local rootPart=character and character:FindFirstChild("HumanoidRootPart"); if not rootPart then return end
- local u=math.clamp((rootPart.Position.X+900)/1800,.02,.98); local v=math.clamp((rootPart.Position.Z+750)/1500,.02,.98)
+ local u=math.clamp((rootPart.Position.X+1000)/2000,.02,.98); local v=math.clamp((rootPart.Position.Z+1000)/2000,.02,.98)
  playerMarker.Position=UDim2.fromScale(u,v); playerLabel.Position=UDim2.fromScale(math.clamp(u-.06,0,.88),math.clamp(v+.035,0,.94))
  local nearest="ARRAKIS  •  DESIERTO ABIERTO"; local best=math.huge
  for _,region in ipairs(worldRegions) do local dx=rootPart.Position.X-region.x; local dz=rootPart.Position.Z-region.z; local dist=math.sqrt(dx*dx+dz*dz); if dist<region.r and dist<best then best=dist; nearest="ARRAKIS  •  "..region.name end end

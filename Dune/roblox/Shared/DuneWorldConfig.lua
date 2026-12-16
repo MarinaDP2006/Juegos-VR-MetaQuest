@@ -1,23 +1,17 @@
 -- Dune world layout. Copy this ModuleScript to ReplicatedStorage as DuneWorldConfig.
--- World coordinates match the 2D map in DuneInterface.client.lua.
+-- Mapa CUADRADO completo 2000x2000, agua en el centro.
 local WorldConfig = {
-	Version = "arrakis-medium-v1",
-	Bounds = {
-		MinX = -900,
-		MaxX = 900,
-		MinZ = -750,
-		MaxZ = 750,
-		BaseY = -12,
-	},
+	Version = "arrakis-square-v2",
+	Bounds = { MinX = -1000, MaxX = 1000, MinZ = -1000, MaxZ = 1000, BaseY = 0 },
 	ScaleMetersPerStud = 0.28,
 	Regions = {
-		ShieldWall = { Position = Vector3.new(0, 0, -680), Radius = 160 },
-		Arrakeen = { Faction = "ATREIDES", Position = Vector3.new(-520, -12, -280), Facing = Vector3.new(1, 0, 0), Radius = 150 },
-		Carthag = { Faction = "HARKONNEN", Position = Vector3.new(520, -12, -280), Facing = Vector3.new(-1, 0, 0), Radius = 160 },
-		SietchTabr = { Faction = "FREMEN", Position = Vector3.new(0, -12, 450), Facing = Vector3.new(0, 0, -1), Radius = 145 },
-		CentralCistern = { Position = Vector3.new(0, -18, 0), Radius = 58 },
-		SpiceErg = { Position = Vector3.new(500, -12, 300), Radius = 190 },
+		ShieldWall = { Position = Vector3.new(0, 0, -905), Radius = 220 },
+		Arrakeen = { Faction = "ATREIDES", Position = Vector3.new(-620, 0, -620), Radius = 260 },
+		Carthag = { Faction = "HARKONNEN", Position = Vector3.new(620, 0, -620), Radius = 260 },
+		SietchTabr = { Faction = "FREMEN", Position = Vector3.new(0, 0, 650), Radius = 260 },
+		CentralWater = { Position = Vector3.new(0, 0, 0), Radius = 300 },
+		SpiceFieldsWest = { Position = Vector3.new(-650, 0, 420), Radius = 240 },
+		SpiceFieldsEast = { Position = Vector3.new(650, 0, 420), Radius = 240 },
 	},
 }
-
 return WorldConfig
