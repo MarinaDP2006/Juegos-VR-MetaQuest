@@ -182,8 +182,8 @@ for _,site in ipairs(mapSites) do
  local marker=button(mapCanvas,"Marker_"..site[1],site[7],UDim2.fromScale(.064,.09),UDim2.fromScale(site[4]-.032,site[5]-.045),false)
  marker.BackgroundColor3=site[6]; marker.BackgroundTransparency=.04; marker.Font=Enum.Font.GothamBlack; marker.TextColor3=C.paper; marker.TextScaled=true; corner(marker,100); stroke(marker,C.paper,.22)
  marker.Activated:Connect(function() chooseMapSite(site) end)
- local place=label(mapCanvas,"Label_"..site[1],site[1],UDim2.fromScale(.27,.055),UDim2.fromScale(math.clamp(site[4]-.10,0,.72),site[5]+.05),Enum.Font.GothamMedium,C.paper,Enum.TextXAlignment.Center)
- place.TextStrokeTransparency=.55; place.TextStrokeColor3=C.ink
+ local place=label(mapCanvas,"Label_"..site[1],site[1],UDim2.fromScale(.24,.04),UDim2.fromScale(math.clamp(site[4]-.12,0,.75),math.clamp(site[5]+.055,0,.94)),Enum.Font.GothamMedium,C.paper,Enum.TextXAlignment.Center)
+ place.TextScaled=false; place.TextSize=12; place.TextStrokeTransparency=.35; place.TextStrokeColor3=C.ink; place.ZIndex=5
 end
 
 local playerMarker=new("TextLabel",mapCanvas,{Name="PlayerMarker",Text="◆",Size=UDim2.fromScale(.055,.075),AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),BackgroundTransparency=1,Font=Enum.Font.GothamBlack,TextColor3=Color3.fromRGB(255,240,190),TextScaled=true,TextStrokeTransparency=.25,TextStrokeColor3=C.ink,ZIndex=10})
