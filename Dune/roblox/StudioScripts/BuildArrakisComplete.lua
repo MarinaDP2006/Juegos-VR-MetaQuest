@@ -11,6 +11,8 @@ for _, name in ipairs({"ArrakisPopulation","ArrakisSquare","ArrakisComplete","Ar
 	if old then old:Destroy() end
 end
 Terrain:Clear()
+local baseplate = Workspace:FindFirstChild("Baseplate")
+if baseplate then baseplate:Destroy() end
 Terrain:FillBlock(CFrame.new(0,-26,0), Vector3.new(SIZE,52,SIZE), Enum.Material.Sand)
 local baseCenters = {Vector3.new(-620,0,-620), Vector3.new(620,0,-620), Vector3.new(0,0,650)}
 local function clearOf(x,z,r)
