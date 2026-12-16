@@ -8,6 +8,7 @@ local SoundService=game:GetService("SoundService")
 local TweenService=game:GetService("TweenService")
 local UserInputService=game:GetService("UserInputService")
 local Lighting=game:GetService("Lighting")
+local RunService=game:GetService("RunService")
 local player=Players.LocalPlayer
 local gui=Instance.new("ScreenGui")
 gui.Name="DuneInterface"; gui.IgnoreGuiInset=true; gui.ResetOnSpawn=false; gui.DisplayOrder=20; gui.Parent=player:WaitForChild("PlayerGui")
@@ -73,7 +74,7 @@ for i,d in ipairs(cards) do
  b.MouseEnter:Connect(function() TweenService:Create(b,TweenInfo.new(.16),{BackgroundColor3=d[3],BackgroundTransparency=.05}):Play() end)
  b.MouseLeave:Connect(function() TweenService:Create(b,TweenInfo.new(.16),{BackgroundColor3=d[3],BackgroundTransparency=.24}):Play() end)
  local seal=new("ViewportFrame",b,{Name="Seal",Size=UDim2.fromScale(.40,.37),Position=UDim2.fromScale(.30,.08),BackgroundColor3=C.ink,BackgroundTransparency=.14,BorderSizePixel=0,LightColor=Color3.fromRGB(255,239,210),Ambient=Color3.fromRGB(125,125,125)}); corner(seal,80); stroke(seal,d[3],.12)
- local emblemFolder=ReplicatedStorage:WaitForChild("FactionEmblems"); local source=emblemFolder:FindFirstChild(d[1])
+ local emblemFolder=ReplicatedStorage:FindFirstChild("FactionEmblems"); local source=emblemFolder and emblemFolder:FindFirstChild(d[1])
  if source then local display=source:Clone(); display.Parent=seal; local camera=new("Camera",seal,{Name="EmblemCamera",FieldOfView=35}); seal.CurrentCamera=camera; local center,size=display:GetBoundingBox(); local distance=math.max(size.X,size.Y,size.Z)*2.1; camera.CFrame=CFrame.lookAt(center.Position+Vector3.new(distance,0,0),center.Position) end
  local house=label(b,"HouseName",d[1],UDim2.fromScale(.94,.16),UDim2.fromScale(.03,.52),d[7],C.paper,Enum.TextXAlignment.Center); house.Active=false
  local base=label(b,"BaseName",d[2],UDim2.fromScale(.9,.10),UDim2.fromScale(.05,.70),Enum.Font.Garamond,C.paper,Enum.TextXAlignment.Center); base.Active=false
@@ -110,6 +111,17 @@ for i,d in ipairs({{"VIDA",C.rust},{"ESCUDO",C.sand},{"STILLSUIT",C.green}}) do
  local y=.35+(i-1)*.2; label(left,d[1],d[1],UDim2.fromScale(.24,.14),UDim2.fromScale(.05,y),Enum.Font.Gotham,C.paper)
  local bar=new("Frame",left,{Name=d[1].."Bar",Size=UDim2.fromScale(.62,.085),Position=UDim2.fromScale(.32,y+.025),BackgroundColor3=C.panel2,BorderSizePixel=0}); corner(bar,2); local fill=new("Frame",bar,{Name="Fill",Size=UDim2.fromScale(1,1),BackgroundColor3=d[2],BorderSizePixel=0}); corner(fill,2)
 end
+
+local function setVital(name,value)
+ local bar=left:FindFirstChild(name.."Bar"); local fill=bar and bar:FindFirstChild("Fill"); if fill then fill.Size=UDim2.fromScale(math.clamp(value,0,1),1) end
+end
+local function bindVitals(character)
+ local humanoid=character:WaitForChild("Humanoid",10); if not humanoid then return end
+ local function refresh() setVital("VIDA",humanoid.Health/math.max(humanoid.MaxHealth,1)) end
+ refresh(); humanoid.HealthChanged:Connect(refresh)
+end
+if player.Character then task.spawn(bindVitals,player.Character) end
+player.CharacterAdded:Connect(function(character) task.spawn(bindVitals,character) end)
 local nav=new("Frame",hud,{Name="Navigation",Size=UDim2.fromScale(.68,.08),Position=UDim2.fromScale(.16,.89),BackgroundTransparency=1})
 local navItems={"MAPA","EQUIPO","MISIONES","TIENDA","REGISTRO"}; local navButtons={}
 for i,n in ipairs(navItems) do navButtons[i]=button(nav,n,n,UDim2.fromScale(.19,1),UDim2.fromScale((i-1)*.205,0),false) end
@@ -136,7 +148,6 @@ end
 local shieldWall=new("Frame",mapCanvas,{Name="ShieldWall",Size=UDim2.fromScale(.76,.035),Position=UDim2.fromScale(.11,.12),BackgroundColor3=Color3.fromRGB(53,50,45),BackgroundTransparency=.08,BorderSizePixel=0,Rotation=-5}); corner(shieldWall,5)
 label(mapCanvas,"ShieldWallLabel","MURALLA ESCUDO",UDim2.fromScale(.38,.045),UDim2.fromScale(.30,.075),Enum.Font.GothamMedium,C.paper,Enum.TextXAlignment.Center)
 local spiceField=new("Frame",mapCanvas,{Name="SpiceField",Size=UDim2.fromScale(.20,.10),Position=UDim2.fromScale(.69,.69),BackgroundColor3=Color3.fromRGB(179,103,49),BackgroundTransparency=.28,BorderSizePixel=0,Rotation=-16}); corner(spiceField,100); stroke(spiceField,Color3.fromRGB(225,160,91),.25)
-label(mapCanvas,"SpiceLabel","ERG DE LA ESPECIA",UDim2.fromScale(.32,.055),UDim2.fromScale(.62,.80),Enum.Font.GothamMedium,Color3.fromRGB(255,218,162),Enum.TextXAlignment.Center)
 local cisternRim=new("Frame",mapCanvas,{Name="ProtectedCisternRim",Size=UDim2.fromScale(.19,.105),Position=UDim2.fromScale(.405,.445),BackgroundColor3=Color3.fromRGB(101,77,55),BorderSizePixel=0,Rotation=12}); corner(cisternRim,100); stroke(cisternRim,Color3.fromRGB(210,186,147),.22)
 local cisternWater=new("Frame",cisternRim,{Name="Water",Size=UDim2.fromScale(.61,.55),Position=UDim2.fromScale(.195,.22),BackgroundColor3=Color3.fromRGB(54,99,105),BackgroundTransparency=.18,BorderSizePixel=0}); corner(cisternWater,100)
 local function route(name,x,y,width,angle)
@@ -157,7 +168,11 @@ local mapSites={
  {"CARTHAG","Harkonnen  •  este","Fortaleza industrial Harkonnen. Maquinaria y rutas de extracción de especia.",.76,.32,C.harkonnen,"H"},
  {"SIETCH TABR","Fremen  •  sur","Refugio Fremen excavado en roca. Punto de partida para cruzar la arena profunda.",.50,.80,C.fremen,"F"},
  {"RESERVA CENTRAL","Cisterna protegida","Pequeña reserva de agua sellada y vigilada por los Fremen.",.50,.51,Color3.fromRGB(79,142,146),"W"},
- {"ERG DE LA ESPECIA","Cuenca oriental","Zona abierta de especia. La vibración puede atraer al gusano.",.79,.72,Color3.fromRGB(196,123,65),"✦"}
+ {"ERG DE LA ESPECIA","Cuenca oriental","Zona abierta de especia. La vibración puede atraer al gusano.",.79,.72,Color3.fromRGB(196,123,65),"S"},
+ {"MURALLA ESCUDO","Cañones del norte","Cadena rocosa que protege las ciudades de las tormentas y marca rutas seguras entre cañones.",.50,.13,Color3.fromRGB(82,78,70),"▲"},
+ {"ZONA DE ATERRIZAJE","Puerto exterior","Plataformas para ornithopters y transportes. Revisa el viento antes de despegar.",.18,.55,C.atreides,"✈"},
+ {"REFUGIO DEL DESIERTO","Refugio de tormenta","Cavidad sellada con agua y equipo de emergencia para noches de Coriolis.",.34,.68,C.fremen,"⌂"},
+ {"CAMPOS DE ESPECIA","Cosechadoras","Cosechadoras y ornithopters trabajando sobre arena rica en especia. La vibración atrae al gusano.",.63,.58,Color3.fromRGB(179,103,49),"≈"}
 }
 local function chooseMapSite(site)
  mapLocation.Text=site[1]; mapDescription.Text=site[2].."\n\n"..site[3]
@@ -169,6 +184,23 @@ for _,site in ipairs(mapSites) do
  local place=label(mapCanvas,"Label_"..site[1],site[1],UDim2.fromScale(.27,.055),UDim2.fromScale(math.clamp(site[4]-.10,0,.72),site[5]+.05),Enum.Font.GothamMedium,C.paper,Enum.TextXAlignment.Center)
  place.TextStrokeTransparency=.55; place.TextStrokeColor3=C.ink
 end
+
+local playerMarker=new("TextLabel",mapCanvas,{Name="PlayerMarker",Text="◆",Size=UDim2.fromScale(.055,.075),AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),BackgroundTransparency=1,Font=Enum.Font.GothamBlack,TextColor3=Color3.fromRGB(255,240,190),TextScaled=true,TextStrokeTransparency=.25,TextStrokeColor3=C.ink,ZIndex=10})
+local playerLabel=label(mapCanvas,"PlayerLabel","TÚ",UDim2.fromScale(.12,.045),UDim2.fromScale(.44,.54),Enum.Font.GothamBlack,C.paper,Enum.TextXAlignment.Center); playerLabel.TextStrokeTransparency=.35; playerLabel.ZIndex=10
+local worldRegions={
+ {name="ARRAKEEN",x=-520,z=-280,r=170},{name="CARTHAG",x=520,z=-280,r=180},{name="SIETCH TABR",x=0,z=450,r=165},
+ {name="RESERVA CENTRAL",x=0,z=0,r=80},{name="ERG DE LA ESPECIA",x=500,z=300,r=210},{name="MURALLA ESCUDO",x=0,z=-680,r=190}
+}
+local function updatePlayerOnMap()
+ local character=player.Character; local rootPart=character and character:FindFirstChild("HumanoidRootPart"); if not rootPart then return end
+ local u=math.clamp((rootPart.Position.X+900)/1800,.02,.98); local v=math.clamp((rootPart.Position.Z+750)/1500,.02,.98)
+ playerMarker.Position=UDim2.fromScale(u,v); playerLabel.Position=UDim2.fromScale(math.clamp(u-.06,0,.88),math.clamp(v+.035,0,.94))
+ local nearest="ARRAKIS  •  DESIERTO ABIERTO"; local best=math.huge
+ for _,region in ipairs(worldRegions) do local dx=rootPart.Position.X-region.x; local dz=rootPart.Position.Z-region.z; local dist=math.sqrt(dx*dx+dz*dz); if dist<region.r and dist<best then best=dist; nearest="ARRAKIS  •  "..region.name end end
+ local top=hud:FindFirstChild("TopBar"); local loc=top and top:FindFirstChild("Location"); if loc and hud.Visible then loc.Text=nearest end
+ local cam=workspace.CurrentCamera; if cam then local look=cam.CFrame.LookVector; playerMarker.Rotation=math.deg(math.atan2(look.X,-look.Z)) end
+end
+RunService.RenderStepped:Connect(function() if mapPanel.Visible or hud.Visible then updatePlayerOnMap() end end)
 local shopPanel=new("Frame",panel,{Name="ShopPanel",Size=UDim2.fromScale(.82,.54),Position=UDim2.fromScale(.09,.30),BackgroundTransparency=1,Visible=false})
 local gearPanel=new("Frame",panel,{Name="EquipmentPanel",Size=UDim2.fromScale(.82,.54),Position=UDim2.fromScale(.09,.30),BackgroundTransparency=1,Visible=false})
 local missionPanel=new("Frame",panel,{Name="MissionPanel",Size=UDim2.fromScale(.82,.54),Position=UDim2.fromScale(.09,.30),BackgroundTransparency=1,Visible=false})
@@ -189,6 +221,21 @@ dossierCard(gearPanel,"FlightKit","EQUIPO DE VUELO","Arnés y comunicaciones par
 dossierCard(missionPanel,"ContractArrakeen","CUOTA DE ESPECIA","El transporte imperial espera confirmación en Arrakeen.","SEÑAL PENDIENTE",0,0,.32,.92,C.atreides)
 dossierCard(missionPanel,"ContractCarthag","OPERACIÓN CARTHAG","Una ruta de carga atraviesa el sector de extracción.","SEÑAL PENDIENTE",.34,0,.32,.92,C.harkonnen)
 dossierCard(missionPanel,"ContractSietch","AGUA DEL SIETCH","Una cisterna requiere reconocimiento y custodia.","SEÑAL PENDIENTE",.68,0,.32,.92,C.fremen)
+
+local missionList=label(missionPanel,"MissionList","Elige una facción para ver sus 10 misiones.",UDim2.fromScale(.96,.82),UDim2.fromScale(.02,.08),Enum.Font.Gotham,C.paper)
+missionList.TextScaled=false; missionList.TextSize=17; missionList.TextYAlignment=Enum.TextYAlignment.Top
+local factionMissions={
+ ATREIDES={"Audiencia en Arrakeen","Puerto espacial","Cosechadora en peligro","Patrulla de ornitóptero","Espía en la ciudad","Agua y orden","Emboscada en el Erg","El palacio","Contraataque","Honor Atreides"},
+ HARKONNEN={"Cuota de especia","Carthag en marcha","Caza de fremen","Castigo ejemplar","Tormenta útil","Prisioneros","Sabotaje Atreides","La bestia Rabban","Gusano provocado","Dominio de Arrakis"},
+ FREMEN={"Ritmo en la arena","Agua para el sietch","Primera monta","Especia robada","Noche de Coriolis","Duelo de crysknife","Ojos de Ibad","La Muralla Escudo","Sabotaje en Carthag","El nombre del desierto"}
+}
+for _,child in ipairs(missionPanel:GetChildren()) do if child:IsA("Frame") then child.Visible=false end end
+local function refreshMissions()
+ local list=chosen and factionMissions[chosen]; if not list then return end
+ local lines={"10 MISIONES  •  EN ORDEN  •  SIN HACER UNA NO HACES LA OTRA",""}
+ for i,name in ipairs(list) do table.insert(lines,string.format("%02d. %s%s",i,name,i==1 and "   ← ACTUAL" or "")) end
+ missionList.Text=table.concat(lines,"\n")
+end
 label(chroniclePanel,"ChronicleKicker","REGISTRO DE EXPEDICIÓN",UDim2.fromScale(.9,.08),UDim2.fromScale(.04,.04),Enum.Font.GothamMedium,C.sand)
 dossierCard(chroniclePanel,"ChronicleJourney","TRAVESÍA","Las rutas descubiertas y los lugares visitados aparecerán aquí.","0 REGISTROS",0,.17,.48,.70,C.sand)
 dossierCard(chroniclePanel,"ChronicleFinds","HALLAZGOS","La especia, los archivos y los objetos recuperados aparecerán aquí.","0 HALLAZGOS",.52,.17,.48,.70,C.green)
@@ -240,7 +287,7 @@ local pauseHome=button(pausePage,"Home","PANTALLA DE TÍTULO",UDim2.fromScale(.3
 
 start.MouseButton1Click:Connect(function() showOnly(faction) end)
 backFaction.MouseButton1Click:Connect(function() showOnly(title) end)
-confirm.MouseButton1Click:Connect(function() if not chosen then return end; hud:FindFirstChild("TopBar"):FindFirstChild("House").Text="FACCIÓN  /  "..chosen; hud:FindFirstChild("TopBar"):FindFirstChild("Location").Text="ARRAKIS  •  "..string.upper(chosenHome or "ZONA DESCONOCIDA"); showOnly(hud) end)
+confirm.MouseButton1Click:Connect(function() if not chosen then return end; hud:FindFirstChild("TopBar"):FindFirstChild("House").Text="FACCIÓN  /  "..chosen; hud:FindFirstChild("TopBar"):FindFirstChild("Location").Text="ARRAKIS  •  "..string.upper(chosenHome or "ZONA DESCONOCIDA"); refreshMissions(); showOnly(hud) end)
 pause.MouseButton1Click:Connect(function() showOnly(pausePage) end)
 resume.MouseButton1Click:Connect(function() showOnly(hud) end)
 pauseFaction.MouseButton1Click:Connect(function() showOnly(faction) end)
