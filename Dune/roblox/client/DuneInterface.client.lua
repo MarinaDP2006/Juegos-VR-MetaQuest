@@ -33,7 +33,7 @@ local function page(name,color)
  return f
 end
 local function header(parent,title,sub)
- label(parent,"Kicker","CHRONIQUES D’ARRAKIS     /     DUNE",UDim2.fromScale(.8,.035),UDim2.fromScale(.1,.07),Enum.Font.GothamMedium,C.sand)
+ label(parent,"Kicker","CRÓNICAS DE ARRAKIS     /     DUNE",UDim2.fromScale(.8,.035),UDim2.fromScale(.1,.07),Enum.Font.GothamMedium,C.sand)
  label(parent,"Heading",title,UDim2.fromScale(.8,.12),UDim2.fromScale(.1,.13),Enum.Font.Garamond,C.paper,Enum.TextXAlignment.Center)
  if sub then label(parent,"Subheading",sub,UDim2.fromScale(.8,.045),UDim2.fromScale(.1,.25),Enum.Font.Gotham,C.muted,Enum.TextXAlignment.Center) end
 end
@@ -75,6 +75,7 @@ for i,d in ipairs(cards) do
  b.MouseLeave:Connect(function() TweenService:Create(b,TweenInfo.new(.16),{BackgroundColor3=d[3],BackgroundTransparency=.24}):Play() end)
  local seal=new("ViewportFrame",b,{Name="Seal",Size=UDim2.fromScale(.40,.37),Position=UDim2.fromScale(.30,.08),BackgroundColor3=C.ink,BackgroundTransparency=.14,BorderSizePixel=0,LightColor=Color3.fromRGB(255,239,210),Ambient=Color3.fromRGB(125,125,125)}); corner(seal,80); stroke(seal,d[3],.12)
  local emblemFolder=ReplicatedStorage:FindFirstChild("FactionEmblems"); local source=emblemFolder and emblemFolder:FindFirstChild(d[1])
+ if not source then local glyph=label(seal,"Glyph",d[1]=="ATREIDES" and "♜" or d[1]=="HARKONNEN" and "☀" or "☾",UDim2.fromScale(.9,.9),UDim2.fromScale(.05,.05),Enum.Font.Garamond,C.paper,Enum.TextXAlignment.Center); glyph.Active=false end
  if source then local display=source:Clone(); display.Parent=seal; local camera=new("Camera",seal,{Name="EmblemCamera",FieldOfView=35}); seal.CurrentCamera=camera; local center,size=display:GetBoundingBox(); local distance=math.max(size.X,size.Y,size.Z)*2.1; camera.CFrame=CFrame.lookAt(center.Position+Vector3.new(distance,0,0),center.Position) end
  local house=label(b,"HouseName",d[1],UDim2.fromScale(.94,.16),UDim2.fromScale(.03,.52),d[7],C.paper,Enum.TextXAlignment.Center); house.Active=false
  local base=label(b,"BaseName",d[2],UDim2.fromScale(.9,.10),UDim2.fromScale(.05,.70),Enum.Font.Garamond,C.paper,Enum.TextXAlignment.Center); base.Active=false
@@ -83,17 +84,17 @@ end
 local dossier=new("Frame",faction,{Name="FactionDossier",Size=UDim2.fromScale(.31,.48),Position=UDim2.fromScale(.64,.35),BackgroundColor3=C.panel,BackgroundTransparency=.09,BorderSizePixel=0}); corner(dossier,4); stroke(dossier,C.sand,.42)
 local dossierTitle=label(dossier,"HouseTitle","SELECCIONA UN ESTANDAR",UDim2.fromScale(.9,.11),UDim2.fromScale(.05,.035),Enum.Font.GothamMedium,C.sand,Enum.TextXAlignment.Center)
 local dossierHome=label(dossier,"HouseHome","",UDim2.fromScale(.9,.07),UDim2.fromScale(.05,.15),Enum.Font.Gotham,C.paper,Enum.TextXAlignment.Center)
-label(dossier,"BenefitHeading","VENTAJAS PREVISTAS",UDim2.fromScale(.9,.06),UDim2.fromScale(.06,.27),Enum.Font.GothamMedium,C.sand)
+label(dossier,"BenefitHeading","VENTAJAS",UDim2.fromScale(.9,.06),UDim2.fromScale(.06,.27),Enum.Font.GothamMedium,C.sand)
 local benefitBody=label(dossier,"Benefits","Selecciona una facción para ver sus ventajas.",UDim2.fromScale(.88,.20),UDim2.fromScale(.06,.33),Enum.Font.Garamond,C.paper)
 label(dossier,"DoctrineHeading","DOCTRINA  /  GUÍA DE INICIO",UDim2.fromScale(.9,.06),UDim2.fromScale(.06,.56),Enum.Font.GothamMedium,C.sand)
 local doctrineBody=label(dossier,"Doctrine","La guia cambia segun la facción elegida.",UDim2.fromScale(.88,.29),UDim2.fromScale(.06,.62),Enum.Font.Garamond,C.paper)
-local dossierHint=label(dossier,"PreviewNote","Las ventajas jugables se activaran en la fase de mecanicas.",UDim2.fromScale(.88,.07),UDim2.fromScale(.06,.92),Enum.Font.Gotham,C.muted,Enum.TextXAlignment.Center)
+local dossierHint=label(dossier,"PreviewNote","Elige bien: cada facción empieza en su base.",UDim2.fromScale(.88,.07),UDim2.fromScale(.06,.92),Enum.Font.Gotham,C.muted,Enum.TextXAlignment.Center)
 local selected=label(faction,"Selection","SELECCIONA UNA FACCIÓN",UDim2.fromScale(.54,.04),UDim2.fromScale(.06,.84),Enum.Font.GothamMedium,C.muted,Enum.TextXAlignment.Center)
 local confirm=button(faction,"ConfirmFaction","ENTRAR EN ARRAKIS  →",UDim2.fromScale(.31,.065),UDim2.fromScale(.64,.86),true); confirm.Active=false; confirm.AutoButtonColor=false; confirm.BackgroundTransparency=.45; confirm.Text="SELECCIONA UNA FACCIÓN"
 local backFaction=button(faction,"Back","← VOLVER",UDim2.fromScale(.16,.055),UDim2.fromScale(.06,.91),false)
 local chosen=nil; local chosenHome=nil
 for i,b in ipairs(factionButtons) do b.MouseButton1Click:Connect(function()
- chosen=cards[i][1]; selected.Text="FACCIÓN ELEGIDA  /  "..chosen; chosenHome=cards[i][2]; dossierTitle.Text=cards[i][4]; dossierHome.Text=cards[i][2].."  •  BASE PRINCIPAL"; benefitBody.Text=cards[i][5]; doctrineBody.Text=cards[i][6]; dossierHint.Text="Beneficios jugables: se activaran tras crear las mecanicas."; confirm.Active=true; confirm.AutoButtonColor=true; confirm.BackgroundColor3=cards[i][3]; confirm.Text="ENTRAR COMO  "..chosen.."  →"
+ chosen=cards[i][1]; selected.Text="FACCIÓN ELEGIDA  /  "..chosen; chosenHome=cards[i][2]; dossierTitle.Text=cards[i][4]; dossierHome.Text=cards[i][2].."  •  BASE PRINCIPAL"; benefitBody.Text=cards[i][5]; doctrineBody.Text=cards[i][6]; dossierHint.Text="Tu base y tu primera misión te esperan en Arrakis."; confirm.Active=true; confirm.AutoButtonColor=true; confirm.BackgroundColor3=cards[i][3]; confirm.Text="ENTRAR COMO  "..chosen.."  →"
  for j,card in ipairs(factionButtons) do local outline=card:FindFirstChildOfClass("UIStroke"); if outline then outline.Transparency=(i==j) and .04 or .48; outline.Thickness=(i==j) and 2 or 1 end end
  end) end
 -- HUD tras confirmar
@@ -105,7 +106,7 @@ local gameClock=label(topbar,"GameClock","18:00  •  TARDE",UDim2.fromScale(.15
 local function refreshClock() local h=math.floor(Lighting.ClockTime); local m=math.floor((Lighting.ClockTime-h)*60); local phase=(h<5 or h>=20) and "NOCHE" or (h<8) and "AMANECER" or (h<17) and "DIA" or "ATARDECER"; gameClock.Text=string.format("%02d:%02d  •  %s",h,m,phase) end
 refreshClock(); Lighting:GetPropertyChangedSignal("ClockTime"):Connect(refreshClock)
 local pause=button(topbar,"Pause","Ⅱ",UDim2.fromScale(.07,.7),UDim2.fromScale(.91,.15),false)
-local left=new("Frame",hud,{Name="Vitals",Size=UDim2.fromScale(.24,.18),Position=UDim2.fromScale(.025,.77),BackgroundColor3=C.ink,BackgroundTransparency=.18,BorderSizePixel=0}); corner(left,3); stroke(left,C.sand,.65)
+local left=new("Frame",hud,{Name="Vitals",Size=UDim2.fromScale(.22,.145),Position=UDim2.fromScale(.025,.735),BackgroundColor3=C.ink,BackgroundTransparency=.18,BorderSizePixel=0}); corner(left,3); stroke(left,C.sand,.65)
 label(left,"VitalsTitle","ESTADO DEL TRAJE",UDim2.fromScale(.9,.22),UDim2.fromScale(.05,.08),Enum.Font.GothamMedium,C.sand)
 for i,d in ipairs({{"VIDA",C.rust},{"ESCUDO",C.sand},{"STILLSUIT",C.green}}) do
  local y=.35+(i-1)*.2; label(left,d[1],d[1],UDim2.fromScale(.24,.14),UDim2.fromScale(.05,y),Enum.Font.Gotham,C.paper)
@@ -122,7 +123,7 @@ local function bindVitals(character)
 end
 if player.Character then task.spawn(bindVitals,player.Character) end
 player.CharacterAdded:Connect(function(character) task.spawn(bindVitals,character) end)
-local nav=new("Frame",hud,{Name="Navigation",Size=UDim2.fromScale(.68,.08),Position=UDim2.fromScale(.16,.89),BackgroundTransparency=1})
+local nav=new("Frame",hud,{Name="Navigation",Size=UDim2.fromScale(.62,.075),Position=UDim2.fromScale(.27,.895),BackgroundTransparency=1})
 local navItems={"MAPA","EQUIPO","MISIONES","TIENDA","REGISTRO"}; local navButtons={}
 for i,n in ipairs(navItems) do navButtons[i]=button(nav,n,n,UDim2.fromScale(.19,1),UDim2.fromScale((i-1)*.205,0),false) end
 
@@ -222,6 +223,7 @@ dossierCard(missionPanel,"ContractArrakeen","CUOTA DE ESPECIA","El transporte im
 dossierCard(missionPanel,"ContractCarthag","OPERACIÓN CARTHAG","Una ruta de carga atraviesa el sector de extracción.","SEÑAL PENDIENTE",.34,0,.32,.92,C.harkonnen)
 dossierCard(missionPanel,"ContractSietch","AGUA DEL SIETCH","Una cisterna requiere reconocimiento y custodia.","SEÑAL PENDIENTE",.68,0,.32,.92,C.fremen)
 
+local missionBg=new("Frame",missionPanel,{Name="Backdrop",Size=UDim2.fromScale(1,1),BackgroundColor3=C.panel,BackgroundTransparency=.06,BorderSizePixel=0}); corner(missionBg,4); stroke(missionBg,C.sand,.45)
 local missionList=label(missionPanel,"MissionList","Elige una facción para ver sus 10 misiones.",UDim2.fromScale(.96,.82),UDim2.fromScale(.02,.08),Enum.Font.Gotham,C.paper)
 missionList.TextScaled=false; missionList.TextSize=17; missionList.TextYAlignment=Enum.TextYAlignment.Top
 local factionMissions={
@@ -277,7 +279,7 @@ local function addToggle(key,title,y)
 end
 addToggle("Subtitles","SUBTÍTULOS",.48)
 addToggle("ReducedMotion","REDUCIR SACUDIDAS Y DESTELLOS",.63)
-label(settingsPanel,"SettingsNote","Los ajustes se aplican localmente; controles de juego y guardado se enlazarán con sus sistemas.",UDim2.fromScale(.98,.08),UDim2.fromScale(.01,.82),Enum.Font.Gotham,C.muted,Enum.TextXAlignment.Center)
+label(settingsPanel,"SettingsNote","Los ajustes se aplican al momento en tu partida.",UDim2.fromScale(.98,.08),UDim2.fromScale(.01,.82),Enum.Font.Gotham,C.muted,Enum.TextXAlignment.Center)
 local pausePage=page("04_Pause",C.ink); header(pausePage,"PAUSA","La arena espera.")
 local resume=button(pausePage,"Resume","VOLVER AL JUEGO",UDim2.fromScale(.3,.07),UDim2.fromScale(.35,.42),true)
 local pauseFaction=button(pausePage,"Faction","CAMBIAR DE CASA",UDim2.fromScale(.3,.07),UDim2.fromScale(.35,.52),false)
@@ -287,7 +289,7 @@ local pauseHome=button(pausePage,"Home","PANTALLA DE TÍTULO",UDim2.fromScale(.3
 
 start.MouseButton1Click:Connect(function() showOnly(faction) end)
 backFaction.MouseButton1Click:Connect(function() showOnly(title) end)
-confirm.MouseButton1Click:Connect(function() if not chosen then return end; hud:FindFirstChild("TopBar"):FindFirstChild("House").Text="FACCIÓN  /  "..chosen; hud:FindFirstChild("TopBar"):FindFirstChild("Location").Text="ARRAKIS  •  "..string.upper(chosenHome or "ZONA DESCONOCIDA"); refreshMissions(); showOnly(hud) end)
+confirm.MouseButton1Click:Connect(function() if not chosen then return end; hud:FindFirstChild("TopBar"):FindFirstChild("House").Text="FACCIÓN  /  "..chosen; hud:FindFirstChild("TopBar"):FindFirstChild("Location").Text="ARRAKIS  •  "..string.upper(chosenHome or "ZONA DESCONOCIDA"); refreshMissions(); local spawns={ATREIDES=Vector3.new(-520,40,-280),HARKONNEN=Vector3.new(520,40,-280),FREMEN=Vector3.new(0,40,450)}; local character=player.Character; local rootPart=character and character:FindFirstChild("HumanoidRootPart"); if rootPart and spawns[chosen] then local origin=spawns[chosen]; local hit=workspace:Raycast(origin,Vector3.new(0,-160,0)); rootPart.CFrame=CFrame.new(hit and (hit.Position+Vector3.new(0,5,0)) or origin) end; showOnly(hud) end)
 pause.MouseButton1Click:Connect(function() showOnly(pausePage) end)
 resume.MouseButton1Click:Connect(function() showOnly(hud) end)
 pauseFaction.MouseButton1Click:Connect(function() showOnly(faction) end)
