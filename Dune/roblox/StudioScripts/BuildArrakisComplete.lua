@@ -264,7 +264,7 @@ for i=1,4 do
 end
 for i=1,24 do
 	local a=i/24*math.pi*2
-	local tooth=part(worm,"Tooth",Vector3.new(2.2,9,2.2),CFrame.new(650+math.cos(a)*27,-70+math.sin(a)*27,92)*CFrame.Angles(math.sin(a)*0.5,0,-math.cos(a)*0.5),Color3.fromRGB(232,222,198),Enum.Material.Bone)
+	local tooth=part(worm,"Tooth",Vector3.new(2.2,9,2.2),CFrame.new(650+math.cos(a)*27,-70+math.sin(a)*27,92)*CFrame.Angles(math.sin(a)*0.5,0,-math.cos(a)*0.5),Color3.fromRGB(232,222,198),Enum.Material.SmoothPlastic)
 end
 local seat=Instance.new("Seat"); seat.Name="WormSeat"; seat.Size=Vector3.new(5,1,5); seat.CFrame=CFrame.new(650,-32,220)
 seat.Color=fremen; seat.Material=Enum.Material.Leather; seat.Anchored=true; seat.Parent=worm
