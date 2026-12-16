@@ -114,12 +114,55 @@ local nav=new("Frame",hud,{Name="Navigation",Size=UDim2.fromScale(.68,.08),Posit
 local navItems={"MAPA","EQUIPO","MISIONES","TIENDA","REGISTRO"}; local navButtons={}
 for i,n in ipairs(navItems) do navButtons[i]=button(nav,n,n,UDim2.fromScale(.19,1),UDim2.fromScale((i-1)*.205,0),false) end
 
--- Paneles compartidos para navegación; se conectará el mapa 2D en la siguiente entrega.
+-- Paneles compartidos para navegación.
 local panel=page("03_Panel",C.ink)
 header(panel,""," ")
 local panelTitle=panel:FindFirstChild("Heading"); local panelSub=panel:FindFirstChild("Subheading")
 local panelBody=label(panel,"PanelBody","",UDim2.fromScale(.7,.3),UDim2.fromScale(.15,.43),Enum.Font.Garamond,C.paper,Enum.TextXAlignment.Center)
-local panelBack=button(panel,"PanelBack","← VOLVER",UDim2.fromScale(.18,.06),UDim2.fromScale(.08,.86),false)local shopPanel=new("Frame",panel,{Name="ShopPanel",Size=UDim2.fromScale(.82,.54),Position=UDim2.fromScale(.09,.30),BackgroundTransparency=1,Visible=false})
+local panelBack=button(panel,"PanelBack","← VOLVER",UDim2.fromScale(.18,.06),UDim2.fromScale(.08,.86),false)
+local mapPanel=new("Frame",panel,{Name="MapPanel",Size=UDim2.fromScale(.84,.58),Position=UDim2.fromScale(.08,.30),BackgroundTransparency=1,Visible=false})
+local mapCanvas=new("Frame",mapPanel,{Name="ArrakisMap",Size=UDim2.fromScale(.66,.94),Position=UDim2.fromScale(0,.01),BackgroundColor3=Color3.fromRGB(105,79,56),BorderSizePixel=0,ClipsDescendants=true})
+corner(mapCanvas,4); stroke(mapCanvas,C.sand,.22)
+new("UIGradient",mapCanvas,{Rotation=28,Color=ColorSequence.new(Color3.fromRGB(126,99,70),Color3.fromRGB(61,49,39))})
+-- Lineas topograficas suaves: relieve y corredores de viento, no una plancha uniforme.
+for i=1,7 do
+ local contour=new("Frame",mapCanvas,{Name="Contour"..i,Size=UDim2.fromScale(.39+i*.046,.16+i*.044),Position=UDim2.fromScale(.15-i*.025,.10+i*.025),BackgroundTransparency=1,BorderSizePixel=0,Rotation=-18+i*5})
+ corner(contour,100); stroke(contour,Color3.fromRGB(220,190,145),.73+i*.018)
+end
+for i=1,5 do
+ local ridge=new("Frame",mapCanvas,{Name="DuneRidge"..i,Size=UDim2.fromScale(.83-i*.05,.008),Position=UDim2.fromScale(.07+i*.025,.20+i*.125),BackgroundColor3=Color3.fromRGB(215,178,132),BackgroundTransparency=.68,BorderSizePixel=0,Rotation=-12+i*4})
+ corner(ridge,10)
+end
+local shieldWall=new("Frame",mapCanvas,{Name="ShieldWall",Size=UDim2.fromScale(.76,.035),Position=UDim2.fromScale(.11,.12),BackgroundColor3=Color3.fromRGB(53,50,45),BackgroundTransparency=.08,BorderSizePixel=0,Rotation=-5}); corner(shieldWall,5)
+label(mapCanvas,"ShieldWallLabel","MURALLA ESCUDO",UDim2.fromScale(.38,.045),UDim2.fromScale(.30,.075),Enum.Font.GothamMedium,C.paper,Enum.TextXAlignment.Center)
+local spiceField=new("Frame",mapCanvas,{Name="SpiceField",Size=UDim2.fromScale(.20,.10),Position=UDim2.fromScale(.69,.69),BackgroundColor3=Color3.fromRGB(179,103,49),BackgroundTransparency=.28,BorderSizePixel=0,Rotation=-16}); corner(spiceField,100); stroke(spiceField,Color3.fromRGB(225,160,91),.25)
+label(mapCanvas,"SpiceLabel","ERG DE LA ESPECIA",UDim2.fromScale(.32,.055),UDim2.fromScale(.62,.80),Enum.Font.GothamMedium,Color3.fromRGB(255,218,162),Enum.TextXAlignment.Center)
+local cisternRim=new("Frame",mapCanvas,{Name="ProtectedCisternRim",Size=UDim2.fromScale(.19,.105),Position=UDim2.fromScale(.405,.445),BackgroundColor3=Color3.fromRGB(101,77,55),BorderSizePixel=0,Rotation=12}); corner(cisternRim,100); stroke(cisternRim,Color3.fromRGB(210,186,147),.22)
+local cisternWater=new("Frame",cisternRim,{Name="Water",Size=UDim2.fromScale(.61,.55),Position=UDim2.fromScale(.195,.22),BackgroundColor3=Color3.fromRGB(54,99,105),BackgroundTransparency=.18,BorderSizePixel=0}); corner(cisternWater,100)
+local dossier=new("Frame",mapPanel,{Name="MapDossier",Size=UDim2.fromScale(.31,.94),Position=UDim2.fromScale(.69,.01),BackgroundColor3=C.panel,BackgroundTransparency=.08,BorderSizePixel=0}); corner(dossier,4); stroke(dossier,C.sand,.42)
+label(dossier,"MapKicker","CARTOGRAFÍA  /  ARRAKIS",UDim2.fromScale(.90,.08),UDim2.fromScale(.05,.05),Enum.Font.GothamMedium,C.sand)
+local mapLocation=label(dossier,"LocationTitle","ELIGE UNA ZONA",UDim2.fromScale(.90,.13),UDim2.fromScale(.05,.15),Enum.Font.Garamond,C.paper)
+local mapDescription=label(dossier,"LocationDescription","Explora las rutas, bases y refugios del mapa. La reserva de agua queda protegida en el centro.",UDim2.fromScale(.90,.37),UDim2.fromScale(.05,.31),Enum.Font.Gotham,C.muted)
+label(dossier,"MapScale","ESCALA  /  MUNDO MEDIO",UDim2.fromScale(.90,.06),UDim2.fromScale(.05,.70),Enum.Font.GothamMedium,C.sand)
+label(dossier,"MapLegend","◆  BASES DE FACCIÓN\n●  RESERVA PROTEGIDA\n≈  CAMPO DE ESPECIA\n▲  MURALLA ESCUDO",UDim2.fromScale(.90,.20),UDim2.fromScale(.05,.77),Enum.Font.Gotham,C.paper)
+local mapSites={
+ {"ARRAKEEN","Atreides  •  oeste","Ciudad pétrea de la Casa Atreides. Base principal, puerto y muralla exterior.",.23,.32,C.atreides,"A"},
+ {"CARTHAG","Harkonnen  •  este","Fortaleza industrial Harkonnen. Maquinaria y rutas de extracción de especia.",.76,.32,C.harkonnen,"H"},
+ {"SIETCH TABR","Fremen  •  sur","Refugio Fremen excavado en roca. Punto de partida para cruzar la arena profunda.",.50,.80,C.fremen,"F"},
+ {"RESERVA CENTRAL","Cisterna protegida","Pequeña reserva de agua sellada y vigilada por los Fremen.",.50,.51,Color3.fromRGB(79,142,146),"W"},
+ {"ERG DE LA ESPECIA","Cuenca oriental","Zona abierta de especia. La vibración puede atraer al gusano.",.79,.72,Color3.fromRGB(196,123,65),"✦"}
+}
+local function chooseMapSite(site)
+ mapLocation.Text=site[1]; mapDescription.Text=site[2].."\n\n"..site[3]
+end
+for _,site in ipairs(mapSites) do
+ local marker=button(mapCanvas,"Marker_"..site[1],site[7],UDim2.fromScale(.064,.09),UDim2.fromScale(site[4]-.032,site[5]-.045),false)
+ marker.BackgroundColor3=site[6]; marker.BackgroundTransparency=.04; marker.Font=Enum.Font.GothamBlack; marker.TextColor3=C.paper; marker.TextScaled=true; corner(marker,100); stroke(marker,C.paper,.22)
+ marker.Activated:Connect(function() chooseMapSite(site) end)
+ local place=label(mapCanvas,"Label_"..site[1],site[1],UDim2.fromScale(.27,.055),UDim2.fromScale(math.clamp(site[4]-.10,0,.72),site[5]+.05),Enum.Font.GothamMedium,C.paper,Enum.TextXAlignment.Center)
+ place.TextStrokeTransparency=.55; place.TextStrokeColor3=C.ink
+end
+local shopPanel=new("Frame",panel,{Name="ShopPanel",Size=UDim2.fromScale(.82,.54),Position=UDim2.fromScale(.09,.30),BackgroundTransparency=1,Visible=false})
 local productIds={0,0,0,0}
 local products={
  {"INSIGNIA DEL DESIERTO","10 R$","Tinte de destiltraje, insignia de facción y saludo del desierto."},
@@ -174,12 +217,12 @@ resume.MouseButton1Click:Connect(function() showOnly(hud) end)
 pauseFaction.MouseButton1Click:Connect(function() showOnly(faction) end)
 local panelReturn=pausePage
 pauseControls.MouseButton1Click:Connect(function() panelReturn=pausePage; panelTitle.Text="CONTROLES"; panelSub.Text=""; panelBody.Text="WASD  •  MOVERSE\nCLICK DERECHO  •  ATACAR\nCLICK IZQUIERDO  •  BLOQUEAR\nCTRL  •  ESQUIVAR     /     E  •  INTERACTUAR\nM  •  MAPA     /     ESC  •  PAUSA\n\nNaves: WASD dirigir, E subir, Q bajar, Shift impulsar, click derecho disparar."; showOnly(panel) end)
-pauseSettings.MouseButton1Click:Connect(function() panelReturn=pausePage; panelTitle.Text="AJUSTES"; panelSub.Text="AUDIO, ACCESIBILIDAD Y CÁMARA"; panelBody.Visible=false; shopPanel.Visible=false; settingsPanel.Visible=true; showOnly(panel) end)
+pauseSettings.MouseButton1Click:Connect(function() panelReturn=pausePage; panelTitle.Text="AJUSTES"; panelSub.Text="AUDIO, ACCESIBILIDAD Y CÁMARA"; panelBody.Visible=false; mapPanel.Visible=false; shopPanel.Visible=false; settingsPanel.Visible=true; showOnly(panel) end)
  pauseHome.MouseButton1Click:Connect(function() showOnly(title) end)
-panelBack.MouseButton1Click:Connect(function() if panelReturn==pausePage then settingsPanel.Visible=false; shopPanel.Visible=false; panelBody.Visible=true end; showOnly(panelReturn) end)
+panelBack.MouseButton1Click:Connect(function() if panelReturn==pausePage then settingsPanel.Visible=false; shopPanel.Visible=false; mapPanel.Visible=false; panelBody.Visible=true end; showOnly(panelReturn) end)
 for i,b in ipairs(navButtons) do b.MouseButton1Click:Connect(function()
- local n=navItems[i]; panelReturn=hud; panelTitle.Text=n; panelSub.Text="ARRAKIS  /  CARTOGRAFÍA Y EQUIPO"; panelBody.Visible=true; shopPanel.Visible=false; settingsPanel.Visible=false
- if n=="TIENDA" then panelSub.Text="DOTACIÓN Y OBJETOS DE ARRÁKIS"; panelBody.Visible=false; shopPanel.Visible=true elseif n=="MAPA" then panelBody.Text="MAPA DE ARRAKIS\n\nLa cartografía ilustrada llegará en la siguiente entrega." elseif n=="EQUIPO" then panelBody.Text="EQUIPO\n\nTraje y objetos de la facción seleccionada." elseif n=="MISIONES" then panelBody.Text="MISIONES\n\nNo hay misiones activas." else panelBody.Text="REGISTRO\n\nCrónicas de tu viaje por Arrakis." end
+ local n=navItems[i]; panelReturn=hud; panelTitle.Text=n; panelSub.Text="ARRAKIS  /  CARTOGRAFÍA Y EQUIPO"; panelBody.Visible=true; mapPanel.Visible=false; shopPanel.Visible=false; settingsPanel.Visible=false
+ if n=="TIENDA" then panelSub.Text="DOTACIÓN Y OBJETOS DE ARRAKIS"; panelBody.Visible=false; shopPanel.Visible=true elseif n=="MAPA" then panelTitle.Text="CARTOGRAFÍA DE ARRAKIS"; panelSub.Text="TRES TERRITORIOS  /  UNA RESERVA PROTEGIDA  /  EL ERG ABIERTO"; panelBody.Visible=false; mapPanel.Visible=true; chooseMapSite(mapSites[1]) elseif n=="EQUIPO" then panelBody.Text="EQUIPO\n\nTraje y objetos de la facción seleccionada." elseif n=="MISIONES" then panelBody.Text="MISIONES\n\nNo hay misiones activas." else panelBody.Text="REGISTRO\n\nCrónicas de tu viaje por Arrakis." end
  showOnly(panel)
 end) end
 
